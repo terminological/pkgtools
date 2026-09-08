@@ -21,16 +21,20 @@ fix_unqualified_fns_bulk(
 
 - pkg:
 
-  the package
+  the package (default `` `.` `` \[character\])
 
 - rDirectories:
 
   the locations of the R code to fix (by default R scripts, tests, but
-  not data-raw or vignettes)
+  not data-raw or vignettes) (default
+  `` `c(here::here("R"), here::here("tests/testthat"))` ``
+  \[character\])
 
 - prioritise:
 
-  a list of package names to pick from first
+  a list of package names to pick from first (default
+  `` `c("dplyr", "rlang", "stringr", "forcats", "ggplot2", "purrr", "tidyr", "readr", "stats", "utils")` ``
+  \[character\])
 
 ## Value
 

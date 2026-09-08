@@ -22,12 +22,13 @@ migrate_to_pins(pkg = ".", board = "data", migrate = NULL)
 
 - board:
 
-  the board name (this is generally not exposed to user)
+  the board name (this is generally not exposed to user) (default
+  `` `data` `` \[character\])
 
 - migrate:
 
   either "\*" for all data files, a list of names or if null the user
-  will be asked interactively.
+  will be asked interactively. (default `` `NULL` `` \[NULL\])
 
 ## Value
 

@@ -185,6 +185,12 @@ add_param_defaults = function(blocks, topics) {
       # A hand-written default note stands; never double the annotation.
       if (any(grepl("(default", cur, fixed = TRUE))) next
 
+      # In Rd files a % starts a comment to end of line; the annotation
+      # (a formatted R call or value) can legitimately contain % (e.g.
+      # sprintf patterns), so escape it. The annotation bypasses roxygen2's
+      # markdown->Rd conversion, which would otherwise have done this.
+      d = gsub("%", "\\%", d, fixed = TRUE)
+
       # Multi-line descriptions are character vectors; append the
       # annotation as its own line so Rd renders it as a new paragraph.
       val[[full_name]] = if (length(cur) == 1) {

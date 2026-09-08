@@ -1,7 +1,11 @@
 # Support for `@unit` tags
 
 The `@unit` tag can be used in `roxygen2` documentation of a function to
-define unit testing code. This code will be written to a testthat file.
+define unit testing code. This code is written to a testthat file by the
+`pkgtools_unit` roclet (see
+[`pkgtools_unit()`](https://terminological.github.io/pkgtools/reference/pkgtools_unit.md)),
+and is rendered into the `.Rd` file as a "Unit tests" section by this
+method.
 
 ## Usage
 
@@ -30,6 +34,17 @@ an
 [`roxygen2::rd_section`](https://roxygen2.r-lib.org/reference/rd_section.html)
 (see `roxygen2` documentation)
 
+## Details
+
+This method is intentionally pure: it only builds the Rd section.
+Writing the testthat file used to happen here as a side effect of Rd
+rendering, which meant (a) it had to walk roxygen2's call stack with
+`.search_call_stack()` to recover the roxy block it came from, and (b)
+`@noRd` blocks never reached it at all, because roxygen2's
+`block_to_rd()` returns early for `@noRd` before any tag method runs.
+The roclet receives the block directly, so both problems are gone (see
+design/implementation_notes.md).
+
 ## Unit tests
 
 
@@ -40,7 +55,7 @@ an
 
 ``` r
 # An example function definition:
-fn_definition <- "
+fn_definition = "
 #' This is a title
 #'
 #' This is the description.
@@ -60,7 +75,7 @@ f <- function() {
 # writes this to an .Rd file. This function is not intended to be used
 # outside of a call to `devtools::document`.
 
-fn_definition = gsub("@","@",fn_definition)
+fn_definition = gsub("@", "@", fn_definition)
 tmp = roxygen2::parse_text(fn_definition)
 print(tmp[[1]])
 #> <roxy_block> [<text>:11]

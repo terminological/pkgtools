@@ -25,7 +25,7 @@ find_and_replace(
 
 - pkg:
 
-  the package to scan
+  the package to scan (default `` `.` `` \[character\])
 
 - rDirectories:
 

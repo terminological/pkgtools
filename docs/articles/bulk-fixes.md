@@ -326,7 +326,7 @@ This is useful for:
 The function also optionally runs:
 
 - `spelling::spell_check_package()` (if spelling is installed)
-- [`urlchecker::url_check()`](https://rdrr.io/pkg/urlchecker/man/url_check.html)
+- [`urlchecker::url_check()`](https://urlchecker.r-lib.org/reference/url_check.html)
   (if urlchecker is installed)
 
 ## Workflow Example
@@ -361,11 +361,11 @@ gert::git_commit("fix package linting issues")
 handles roxygen2-based documentation but does **not** fix code-level
 issues. `pkgtools`’s fix functions are complementary:
 
-| Tool                                                                                                                      | Fixes | Documentation  |
-|---------------------------------------------------------------------------------------------------------------------------|-------|----------------|
-| [`devtools::document()`](https://devtools.r-lib.org/reference/document.html)                                              | No    | Yes (Rd files) |
-| [`pkgtools::fix_check()`](https://terminological.github.io/pkgtools/reference/fix_check.md)                               | Yes   | No             |
-| [`pkgtools::fix_unqualified_fns_bulk()`](https://terminological.github.io/pkgtools/reference/fix_unqualified_fns_bulk.md) | Yes   | No             |
+| Tool | Fixes | Documentation |
+|----|----|----|
+| [`devtools::document()`](https://devtools.r-lib.org/reference/document.html) | No | Yes (Rd files) |
+| [`pkgtools::fix_check()`](https://terminological.github.io/pkgtools/reference/fix_check.md) | Yes | No |
+| [`pkgtools::fix_unqualified_fns_bulk()`](https://terminological.github.io/pkgtools/reference/fix_unqualified_fns_bulk.md) | Yes | No |
 
 Use both in your workflow:
 
@@ -409,17 +409,17 @@ undeclared variables.
 
 ## Related Functions
 
-| Function                                                                                                        | Purpose                           |
-|-----------------------------------------------------------------------------------------------------------------|-----------------------------------|
-| [`fix_check()`](https://terminological.github.io/pkgtools/reference/fix_check.md)                               | Run all fixes in sequence         |
-| [`fix_unqualified_fns_bulk()`](https://terminological.github.io/pkgtools/reference/fix_unqualified_fns_bulk.md) | Add namespace prefixes            |
-| [`fix_unqualified_fns()`](https://terminological.github.io/pkgtools/reference/fix_unqualified_fns.md)           | Interactive per-file fixing       |
-| [`fix_dependencies()`](https://terminological.github.io/pkgtools/reference/fix_dependencies.md)                 | Fix Imports/Suggests              |
-| [`fix_global_variables()`](https://terminological.github.io/pkgtools/reference/fix_global_variables.md)         | Update globals.R                  |
-| [`fix_utf8_encoding()`](https://terminological.github.io/pkgtools/reference/fix_utf8_encoding.md)               | Escape non-ASCII characters       |
-| [`fix_non_standard_files()`](https://terminological.github.io/pkgtools/reference/fix_non_standard_files.md)     | Update .Rbuildignore              |
-| [`qcheck()`](https://terminological.github.io/pkgtools/reference/qcheck.md)                                     | Quick check without running code  |
-| [`undo()`](https://terminological.github.io/pkgtools/reference/undo.md)                                         | Roll back last pkgtools operation |
+| Function | Purpose |
+|----|----|
+| [`fix_check()`](https://terminological.github.io/pkgtools/reference/fix_check.md) | Run all fixes in sequence |
+| [`fix_unqualified_fns_bulk()`](https://terminological.github.io/pkgtools/reference/fix_unqualified_fns_bulk.md) | Add namespace prefixes |
+| [`fix_unqualified_fns()`](https://terminological.github.io/pkgtools/reference/fix_unqualified_fns.md) | Interactive per-file fixing |
+| [`fix_dependencies()`](https://terminological.github.io/pkgtools/reference/fix_dependencies.md) | Fix Imports/Suggests |
+| [`fix_global_variables()`](https://terminological.github.io/pkgtools/reference/fix_global_variables.md) | Update globals.R |
+| [`fix_utf8_encoding()`](https://terminological.github.io/pkgtools/reference/fix_utf8_encoding.md) | Escape non-ASCII characters |
+| [`fix_non_standard_files()`](https://terminological.github.io/pkgtools/reference/fix_non_standard_files.md) | Update .Rbuildignore |
+| [`qcheck()`](https://terminological.github.io/pkgtools/reference/qcheck.md) | Quick check without running code |
+| [`undo()`](https://terminological.github.io/pkgtools/reference/undo.md) | Roll back last pkgtools operation |
 
 ## Funding
 

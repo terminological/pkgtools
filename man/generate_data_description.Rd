@@ -15,10 +15,10 @@ generate_data_description(
 \arguments{
 \item{data}{an arbitrary R object}
 
-\item{title}{the dataset title (default \code{`sprintf("The `%s` dataset", name)`})}
+\item{title}{the dataset title (default \code{`sprintf("The `\%s` dataset", name)`})}
 
 \item{description}{one or more paragraphs of description (blank lines
-separate paragraphs) (default \code{`sprintf("`%s` dataset description", name)`})}
+separate paragraphs) (default \code{`sprintf("`\%s` dataset description", name)`})}
 
 \item{url}{optional source URL (default \code{`http://example.com`} [character])}
 

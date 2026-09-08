@@ -80,12 +80,12 @@ workflow is to assign keyboard shortcuts.
 2.  Click the **Add New** button
 3.  Fill in the dialog:
 
-| Field       | Value for `run_commented_code` | Value for `switch_standalone_snapshot` | Value for `switch_expect_equals` |
-|-------------|--------------------------------|----------------------------------------|----------------------------------|
-| **Name**    | Execute commented code         | Hash-based test case                   | Equals-based test case           |
-| **Command** | `run_commented_code`           | `switch_standalone_snapshot`           | `switch_expect_equals`           |
-| **Binding** | Ctrl + Enter                   | Ctrl + P                               | Ctrl + O                         |
-| **Where**   | Editor                         | Editor                                 | Editor                           |
+| Field | Value for `run_commented_code` | Value for `switch_standalone_snapshot` | Value for `switch_expect_equals` |
+|----|----|----|----|
+| **Name** | Execute commented code | Hash-based test case | Equals-based test case |
+| **Command** | `run_commented_code` | `switch_standalone_snapshot` | `switch_expect_equals` |
+| **Binding** | Ctrl + Enter | Ctrl + P | Ctrl + O |
+| **Where** | Editor | Editor | Editor |
 
 4.  Click **Apply** then **OK**
 

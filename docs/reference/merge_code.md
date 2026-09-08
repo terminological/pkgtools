@@ -31,26 +31,27 @@ merge_code(
 - old:
 
   character vector of code lines. Content of the old / LHS version.
+  (default `` `NULL` `` \[NULL\])
 
 - lhs:
 
-  the title of the LHS
+  the title of the LHS (default `` `original` `` \[character\])
 
 - rhs:
 
-  the title of the RHS
+  the title of the RHS (default `` `suggested` `` \[character\])
 
 - accept:
 
-  the button text for the LHS
+  the button text for the LHS (default `` `Save` `` \[character\])
 
 - rhs_accept:
 
-  the button text for the RHS
+  the button text for the RHS (default `` `Accept all` `` \[character\])
 
 - mode:
 
-  the language mode
+  the language mode (default `` `r` `` \[character\])
 
 ## Value
 

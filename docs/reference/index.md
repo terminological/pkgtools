@@ -50,13 +50,11 @@ git repository and make changes that may need manual reversion
 
   Undo a bulk `pkgtools` operation
 
+- [`use_pkgtools()`](https://terminological.github.io/pkgtools/reference/use_pkgtools.md)
+  : Set up a package for pkgtools roxygen tags
+
 - [`use_template()`](https://terminological.github.io/pkgtools/reference/use_template.md)
   : Use a template file
-
-- [`use_unit_test()`](https://terminological.github.io/pkgtools/reference/use_unit_test.md)
-  :
-
-  Set up a package for pkgtools `@unit` tag usage
 
 ## Support for analysis projects
 
@@ -130,10 +128,15 @@ Some additional tools to help general editing tasks.
 Custom roxygen tags for adding unit tests and documenting formal
 paramters
 
+- [`pkgtools_unit()`](https://terminological.github.io/pkgtools/reference/pkgtools_unit.md)
+  :
+
+  Roclet for `@unit` testthat file generation
+
 - [`roxy_tag_parse(`*`<roxy_tag_dparam>`*`)`](https://terminological.github.io/pkgtools/reference/roxy_tag_parse.roxy_tag_dparam.md)
   :
 
-  Parser for `@dparam` tags
+  Parser for `@dparam` tags (deprecated alias of `@param`)
 
 - [`roxy_tag_parse(`*`<roxy_tag_unit>`*`)`](https://terminological.github.io/pkgtools/reference/roxy_tag_parse.roxy_tag_unit.md)
   :
@@ -143,7 +146,7 @@ paramters
 - [`roxy_tag_rd(`*`<roxy_tag_dparam>`*`)`](https://terminological.github.io/pkgtools/reference/roxy_tag_rd.roxy_tag_dparam.md)
   :
 
-  Support for `@dparam` tags
+  Support for `@dparam` tags (deprecated alias of `@param`)
 
 - [`roxy_tag_rd(`*`<roxy_tag_unit>`*`)`](https://terminological.github.io/pkgtools/reference/roxy_tag_rd.roxy_tag_unit.md)
   :
@@ -152,5 +155,9 @@ paramters
 
 ## Others
 
+- [`.data_description_template`](https://terminological.github.io/pkgtools/reference/dot-data_description_template.md)
+  : title
 - [`generate_data_description()`](https://terminological.github.io/pkgtools/reference/generate_data_description.md)
   : Auto generate data documentation
+- [`pkgtools_rd()`](https://terminological.github.io/pkgtools/reference/pkgtools_rd.md)
+  : Use this roclet for pkgtools tags and extensions

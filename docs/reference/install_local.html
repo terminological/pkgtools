@@ -19,7 +19,7 @@ r-universe."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">pkgtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@ r-universe."></head><body>
     <li><a class="dropdown-item" href="../articles/rstudio-addins.html">RStudio Addins and Keyboard Shortcuts</a></li>
     <li><a class="dropdown-item" href="../articles/standalone-files.html">Standalone Files</a></li>
     <li><a class="dropdown-item" href="../articles/bulk-fixes.html">Bulk Fixes for Package Development</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit and @dparam</a></li>
+    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -83,60 +83,63 @@ managed analysis project without specifically being deployed to <code>CRAN</code
 <dd><p>the package (defaults to <code>.</code>)</p></dd>
 
 
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Arguments passed on to <code><a href="https://remotes.r-lib.org/reference/install_local.html" class="external-link">remotes::install_local</a></code></p><dl><dt><code>subdir</code></dt>
-<dd><p>subdirectory within url bundle that contains the R package.</p></dd>
-
-    <dt><code>dependencies</code></dt>
-<dd><p>Which dependencies do you want to check?
-Can be a character vector (selecting from "Depends", "Imports",
-"LinkingTo", "Suggests", or "Enhances"), or a logical vector.</p>
-<p><code>TRUE</code> is shorthand for "Depends", "Imports", "LinkingTo" and
-"Suggests". <code>NA</code> is shorthand for "Depends", "Imports" and "LinkingTo"
-and is the default. <code>FALSE</code> is shorthand for no dependencies (i.e.
-just check this package, not its dependencies).</p>
-<p>The value "soft" means the same as <code>TRUE</code>, "hard" means the same as <code>NA</code>.</p>
-<p>You can also specify dependencies from one or more additional fields,
-common ones include:</p><ul><li><p>Config/Needs/website - for dependencies used in building the pkgdown site.</p></li>
-<li><p>Config/Needs/coverage for dependencies used in calculating test coverage.</p></li>
-</ul></dd>
-
-    <dt><code>build</code></dt>
-<dd><p>If <code>TRUE</code> build the package before installing.</p></dd>
-
-    <dt><code>build_opts</code></dt>
-<dd><p>Options to pass to <code>R CMD build</code>, only used when <code>build</code> is <code>TRUE</code>.</p></dd>
-
-    <dt><code>build_manual</code></dt>
-<dd><p>If <code>FALSE</code>, don't build PDF manual ('–no-manual').</p></dd>
-
-    <dt><code>build_vignettes</code></dt>
-<dd><p>If <code>FALSE</code>, don't build package vignettes ('–no-build-vignettes').</p></dd>
-
-    <dt><code>repos</code></dt>
-<dd><p>A character vector giving repositories to use.</p></dd>
-
-    <dt><code>type</code></dt>
-<dd><p>Type of package to <code>update</code>.</p></dd>
-
-
-</dl></dd>
-
-
 <dt id="arg-force">force<a class="anchor" aria-label="anchor" href="#arg-force"></a></dt>
-<dd><p>do the install regardless of versions</p></dd>
+<dd><p>do the install regardless of versions (default <code>`TRUE`</code> [logical])</p></dd>
 
 
 <dt id="arg-upgrade">upgrade<a class="anchor" aria-label="anchor" href="#arg-upgrade"></a></dt>
-<dd><p>upgrade out of data CRAN packages</p></dd>
+<dd><p>upgrade out of data CRAN packages (default <code>`never`</code> [character])</p></dd>
 
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
-<dd><p>do it quietly</p></dd>
+<dd><p>do it quietly (default <code>`TRUE`</code> [logical])</p></dd>
 
 
 <dt id="arg-wd">wd<a class="anchor" aria-label="anchor" href="#arg-wd"></a></dt>
 <dd><p>the project root directory of the current project (defaults to <code><a href="https://here.r-lib.org/reference/here.html" class="external-link">here::here()</a></code>)</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Additional named arguments passed on to <code><a href="https://remotes.r-lib.org/reference/install_local.html" class="external-link">remotes::install_local</a></code></p><dl><dt><code>subdir</code></dt>
+<dd><p>subdirectory within url bundle that contains the R package.</p></dd>
+
+<dt><code>dependencies</code></dt>
+<dd><p>Which dependencies do you want to check?
+Can be a character vector (selecting from "Depends", "Imports",
+"LinkingTo", "Suggests", or "Enhances"), or a logical vector.</p>
+<p>TRUE is shorthand for "Depends", "Imports", "LinkingTo" and
+"Suggests". NA is shorthand for "Depends", "Imports" and "LinkingTo"
+and is the default. FALSE is shorthand for no dependencies (i.e.
+just check this package, not its dependencies).</p>
+<p>The value "soft" means the same as TRUE, "hard" means the same as NA.</p>
+<p>You can also specify dependencies from one or more additional fields,
+common ones include:</p>
+<p>Config/Needs/website - for dependencies used in building the pkgdown site.
+ Config/Needs/coverage for dependencies used in calculating test coverage.</p></dd>
+
+<dt><code>build</code></dt>
+<dd><p>If TRUE build the package before installing.</p></dd>
+
+<dt><code>build_opts</code></dt>
+<dd><p>Options to pass to R CMD build, only used when build is TRUE.</p></dd>
+
+<dt><code>build_manual</code></dt>
+<dd><p>If FALSE, don't build PDF manual ('–no-manual').</p></dd>
+
+<dt><code>build_vignettes</code></dt>
+<dd><p>If FALSE, don't build package vignettes ('–no-build-vignettes').</p></dd>
+
+<dt><code>repos</code></dt>
+<dd><p>A character vector giving repositories to use.</p></dd>
+
+<dt><code>type</code></dt>
+<dd><p>Type of package to update.</p></dd>
+
+<dt><code>...</code></dt>
+<dd><p>Other arguments passed on to utils::install.packages().</p></dd>
+
+
+</dl></dd>
 
 </dl></div>
     <div class="section level2">
@@ -186,7 +189,7 @@ removed by hand.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

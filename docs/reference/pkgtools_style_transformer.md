@@ -15,7 +15,8 @@ pkgtools_style_transformer(..., width = 70)
 
 - width:
 
-  the max width of the code (excludes indent hence approximate)
+  the max width of the code (excludes indent hence approximate) (default
+  `` `70` `` \[numeric\])
 
 ## Unit tests
 

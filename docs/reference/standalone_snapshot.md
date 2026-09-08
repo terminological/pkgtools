@@ -19,11 +19,13 @@ standalone_snapshot(obj, .clip = interactive(), .as = deparse(substitute(obj)))
 
 - .clip:
 
-  copy the result to the clipboard (needs `clipr`)
+  copy the result to the clipboard (needs `clipr`) (default
+  `` `interactive()` `` \[logical\])
 
 - .as:
 
-  what name to use for the comparison
+  what name to use for the comparison (default
+  `` `deparse(substitute(obj))` `` \[character\])
 
 ## Value
 

@@ -15,7 +15,8 @@ sync_standalone_to_master(git_dir = fs::path_home("Git"))
 
 - git_dir:
 
-  absolute or relative path to git base directory (e.g. ~/Git)
+  absolute or relative path to git base directory (e.g. ~/Git) (default
+  `` `fs::path_home("Git")` `` \[fs_path\])
 
 ## Value
 

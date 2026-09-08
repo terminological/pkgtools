@@ -13,7 +13,7 @@ matched .insert_before marker (or at the end if that is not found)"></head><body
 
     <a class="navbar-brand me-2" href="../index.html">pkgtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,7 +28,7 @@ matched .insert_before marker (or at the end if that is not found)"></head><body
     <li><a class="dropdown-item" href="../articles/rstudio-addins.html">RStudio Addins and Keyboard Shortcuts</a></li>
     <li><a class="dropdown-item" href="../articles/standalone-files.html">Standalone Files</a></li>
     <li><a class="dropdown-item" href="../articles/bulk-fixes.html">Bulk Fixes for Package Development</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit and @dparam</a></li>
+    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -81,7 +81,7 @@ matched <code>.insert_before</code> marker (or at the end if that is not found)<
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
-<dd><p>a name for the block</p></dd>
+<dd><p>a name for the block (default <code>`block`</code> [character])</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -92,23 +92,23 @@ matched <code>.insert_before</code> marker (or at the end if that is not found)<
 <dd><p>a glue specification for the marker of the start of the
 block to be replaced. May use any of the whisker variables e.g. <code>"# {name} start ----"</code>. This can also be given as a numeric index, were particularly
 0 is the beginning of the input and -1 is the end. If numeric it is start
-inclusive.</p></dd>
+inclusive. (default <code>`# {name} start ----`</code> [character])</p></dd>
 
 
 <dt id="arg--end-glue">.end_glue<a class="anchor" aria-label="anchor" href="#arg--end-glue"></a></dt>
 <dd><p>a glue specification for the marker of the end of the
 block to be replaced. May use any of the whisker variables e.g.
-<code>"# {name} end ----"</code> or numeric as above. If numeric it is end inclusive.</p></dd>
+<code>"# {name} end ----"</code> or numeric as above. If numeric it is end inclusive. (default <code>`# {name} end ----`</code> [character])</p></dd>
 
 
 <dt id="arg--insert-before">.insert_before<a class="anchor" aria-label="anchor" href="#arg--insert-before"></a></dt>
 <dd><p>a marker for where in the file to insert a block if no
-matching start and end markers are found.</p></dd>
+matching start and end markers are found. (default <code>`# insert before ----`</code> [character])</p></dd>
 
 
 <dt id="arg--parse-fn">.parse_fn<a class="anchor" aria-label="anchor" href="#arg--parse-fn"></a></dt>
 <dd><p>a function that takes the matching block in the source and
-extracts a named list of data from it. The default returns an empty list.</p></dd>
+extracts a named list of data from it. The default returns an empty list. (default <code>`~list()`</code> [formula])</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -169,7 +169,7 @@ write the file</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

@@ -13,7 +13,7 @@ fix_dependencies(pkg = ".", check)
 
 - pkg:
 
-  the package to scan
+  the package to scan (default `` `.` `` \[character\])
 
 - check:
 

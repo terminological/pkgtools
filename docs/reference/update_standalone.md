@@ -15,7 +15,8 @@ update_standalone(repo = NULL, license = NULL, dependencies = NULL)
 
 - repo:
 
-  the github repository e.g. `organisation/project`
+  the github repository e.g. `organisation/project` (default
+  `` `NULL` `` \[NULL\])
 
 - license:
 
@@ -24,6 +25,7 @@ update_standalone(repo = NULL, license = NULL, dependencies = NULL)
 - dependencies:
 
   a optional list of standalone filenames in the same repository
+  (default `` `NULL` `` \[NULL\])
 
 ## Value
 

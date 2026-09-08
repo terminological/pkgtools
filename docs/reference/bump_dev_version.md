@@ -15,7 +15,7 @@ bump_dev_version(pkg = ".")
 
 - pkg:
 
-  the path to the package
+  the path to the package (default `` `.` `` \[character\])
 
 ## Value
 

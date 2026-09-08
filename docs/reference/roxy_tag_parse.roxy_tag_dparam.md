@@ -1,7 +1,10 @@
-# Parser for `@dparam` tags
+# Parser for `@dparam` tags (deprecated alias of `@param`)
 
-Replaces the default behaviour of a `@param` tag and documents default
-parameters automatically.
+`@dparam` is a deprecated alias of `@param`: since pkgtools 1.1.0 the
+default-value annotation is applied to plain `@param` tags by the
+`pkgtools_rd` roclet (see design/dparam-as-param.md). This parser exists
+only for backward compatibility and is identical to the built-in
+`@param` parse; the tag will be removed in pkgtools 2.0.
 
 ## Usage
 

@@ -13,7 +13,7 @@ delete_backups(pkg = ".")
 
 - pkg:
 
-  the package to delete files from.
+  the package to delete files from. (default `` `.` `` \[character\])
 
 ## Value
 

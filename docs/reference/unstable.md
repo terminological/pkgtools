@@ -24,64 +24,7 @@ unstable(
 
   the package local development repository path. This assumes you have
   all your other package code in a sibling directory, e.g. `~/Git/pkg1`,
-  `~/Git/pkg2`
-
-- ...:
-
-  Arguments passed on to
-  [`remotes::install_local`](https://remotes.r-lib.org/reference/install_local.html)
-
-  `subdir`
-
-  :   subdirectory within url bundle that contains the R package.
-
-  `dependencies`
-
-  :   Which dependencies do you want to check? Can be a character vector
-      (selecting from "Depends", "Imports", "LinkingTo", "Suggests", or
-      "Enhances"), or a logical vector.
-
-      `TRUE` is shorthand for "Depends", "Imports", "LinkingTo" and
-      "Suggests". `NA` is shorthand for "Depends", "Imports" and
-      "LinkingTo" and is the default. `FALSE` is shorthand for no
-      dependencies (i.e. just check this package, not its dependencies).
-
-      The value "soft" means the same as `TRUE`, "hard" means the same
-      as `NA`.
-
-      You can also specify dependencies from one or more additional
-      fields, common ones include:
-
-      - Config/Needs/website - for dependencies used in building the
-        pkgdown site.
-
-      - Config/Needs/coverage for dependencies used in calculating test
-        coverage.
-
-  `build`
-
-  :   If `TRUE` build the package before installing.
-
-  `build_opts`
-
-  :   Options to pass to `R CMD build`, only used when `build` is
-      `TRUE`.
-
-  `build_manual`
-
-  :   If `FALSE`, don't build PDF manual ('–no-manual').
-
-  `build_vignettes`
-
-  :   If `FALSE`, don't build package vignettes ('–no-build-vignettes').
-
-  `repos`
-
-  :   A character vector giving repositories to use.
-
-  `type`
-
-  :   Type of package to `update`.
+  `~/Git/pkg2` (default `` `.` `` \[character\])
 
 - force:
 
@@ -104,7 +47,66 @@ unstable(
 
 - load_lib:
 
-  load the package using a library command
+  load the package using a library command (default `` `TRUE` ``
+  \[logical\])
+
+- ...:
+
+  Additional named arguments passed on to
+  [`remotes::install_local`](https://remotes.r-lib.org/reference/install_local.html)
+
+  `subdir`
+
+  :   subdirectory within url bundle that contains the R package.
+
+  `dependencies`
+
+  :   Which dependencies do you want to check? Can be a character vector
+      (selecting from "Depends", "Imports", "LinkingTo", "Suggests", or
+      "Enhances"), or a logical vector.
+
+      TRUE is shorthand for "Depends", "Imports", "LinkingTo" and
+      "Suggests". NA is shorthand for "Depends", "Imports" and
+      "LinkingTo" and is the default. FALSE is shorthand for no
+      dependencies (i.e. just check this package, not its dependencies).
+
+      The value "soft" means the same as TRUE, "hard" means the same as
+      NA.
+
+      You can also specify dependencies from one or more additional
+      fields, common ones include:
+
+      Config/Needs/website - for dependencies used in building the
+      pkgdown site. Config/Needs/coverage for dependencies used in
+      calculating test coverage.
+
+  `build`
+
+  :   If TRUE build the package before installing.
+
+  `build_opts`
+
+  :   Options to pass to R CMD build, only used when build is TRUE.
+
+  `build_manual`
+
+  :   If FALSE, don't build PDF manual ('–no-manual').
+
+  `build_vignettes`
+
+  :   If FALSE, don't build package vignettes ('–no-build-vignettes').
+
+  `repos`
+
+  :   A character vector giving repositories to use.
+
+  `type`
+
+  :   Type of package to update.
+
+  `...`
+
+  :   Other arguments passed on to utils::install.packages().
 
 ## Value
 

@@ -17,7 +17,7 @@ with a function call of the same name."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">pkgtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,7 @@ with a function call of the same name."></head><body>
     <li><a class="dropdown-item" href="../articles/rstudio-addins.html">RStudio Addins and Keyboard Shortcuts</a></li>
     <li><a class="dropdown-item" href="../articles/standalone-files.html">Standalone Files</a></li>
     <li><a class="dropdown-item" href="../articles/bulk-fixes.html">Bulk Fixes for Package Development</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit and @dparam</a></li>
+    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -74,12 +74,12 @@ with a function call of the same name.</p>
 
 
 <dt id="arg-board">board<a class="anchor" aria-label="anchor" href="#arg-board"></a></dt>
-<dd><p>the board name (this is generally not exposed to user)</p></dd>
+<dd><p>the board name (this is generally not exposed to user) (default <code>`data`</code> [character])</p></dd>
 
 
 <dt id="arg-migrate">migrate<a class="anchor" aria-label="anchor" href="#arg-migrate"></a></dt>
 <dd><p>either "*" for all data files, a list of names or if null the
-user will be asked interactively.</p></dd>
+user will be asked interactively. (default <code>`NULL`</code> [NULL])</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -107,7 +107,7 @@ user will be asked interactively.</p></dd>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

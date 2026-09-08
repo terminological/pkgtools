@@ -1,7 +1,10 @@
-# Support for `@dparam` tags
+# Support for `@dparam` tags (deprecated alias of `@param`)
 
-Replaces the default behaviour of a `@param` tag and documents default
-parameters automatically.
+`@dparam` is a deprecated alias of `@param`, kept for backward
+compatibility and to be removed in pkgtools 2.0. It renders exactly like
+a `@param` tag (a param section, description as-is); the default-value
+annotation is added later by `add_param_defaults()` in the `pkgtools_rd`
+roclet's process phase, so both tags behave identically.
 
 ## Usage
 

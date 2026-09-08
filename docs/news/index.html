@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pkgtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,7 +22,7 @@
     <li><a class="dropdown-item" href="../articles/rstudio-addins.html">RStudio Addins and Keyboard Shortcuts</a></li>
     <li><a class="dropdown-item" href="../articles/standalone-files.html">Standalone Files</a></li>
     <li><a class="dropdown-item" href="../articles/bulk-fixes.html">Bulk Fixes for Package Development</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit and @dparam</a></li>
+    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -40,6 +40,44 @@
       <small>Source: <a href="https://github.com/terminological/pkgtools/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="pkgtools-110">pkgtools 1.1.0<a class="anchor" aria-label="anchor" href="#pkgtools-110"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-1-0"></a></h3>
+<ul><li>
+<code>@param</code> tags are now automatically annotated with the parameter’s default value when the <code>pkgtools_rd</code> roclet is registered (e.g. via <code><a href="../reference/use_pkgtools.html">use_pkgtools()</a></code>). Parameters without defaults are left unchanged, so the only documentation diff on first regeneration is the added annotations. For multi-object topics (e.g. S3 methods) the annotation is only added when all objects agree on the default.</li>
+<li>
+<code>@dparam</code> is now a deprecated alias of <code>@param</code> (identical behaviour); migrate existing <code>@dparam</code> tags to <code>@param</code>. <code>@dparam</code> will be removed in pkgtools 2.0.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-1-1-0">Fixed<a class="anchor" aria-label="anchor" href="#fixed-1-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/doc_formals.html">doc_formals()</a></code> could return a multi-line string for long default values (<code><a href="https://rdrr.io/r/base/format.html" class="external-link">format()</a></code> wraps at 80 columns); it now returns a single line.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.0" id="pkgtools-100">pkgtools 1.0.0<a class="anchor" aria-label="anchor" href="#pkgtools-100"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-1-0-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-0-0"></a></h3>
+<ul><li>
+<strong><code>@unit</code> test file generation now requires the new <code>pkgtools_unit</code> roclet.</strong> Generation previously happened as a side effect of the rd roclet’s <code>roxy_tag_rd.roxy_tag_unit</code> tag method; it is now a dedicated roclet that runs in roxygen2’s output phase. Register it via <code>Roxygen: list(..., roclets = c("collate", "pkgtools_rd",   "pkgtools_unit", "namespace"))</code> in DESCRIPTION, or simply run <code><a href="../reference/use_pkgtools.html">use_pkgtools()</a></code> on your package to update the Roxygen field. Packages that do not register the roclet will silently stop regenerating their <code>tests/testthat/test-unit-*.R</code> files on <code><a href="../reference/document.html">document()</a></code>.</li>
+<li>
+<code>use_unit_test()</code> has been renamed <code><a href="../reference/use_pkgtools.html">use_pkgtools()</a></code> and now also registers the <code>pkgtools_rd</code> and <code>pkgtools_unit</code> roclets.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-1-0-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-0-0"></a></h3>
+<ul><li>
+<code>@noRd</code> functions with <code>@unit</code> tags now get test files generated. The old tag-based approach could not see <code>@noRd</code> blocks (roxygen2 skips them before tag methods run); the roclet iterates parsed blocks directly.</li>
+<li>
+<code>pkgtools_unit</code> implements <code>roclet_clean()</code>, so <code>clean = TRUE</code> document runs remove generated <code>test-unit-*.R</code> files and the metadata CSV before regenerating.</li>
+<li>
+<code>unit-test-metadata.csv</code> now stores home-relative paths instead of absolute ones, so it is portable across machines.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-1-0-0">Fixed<a class="anchor" aria-label="anchor" href="#fixed-1-0-0"></a></h3>
+<ul><li>Malformed <code>@unit</code> blocks in the <code>import-standalone-*.R</code> files: stray source header lines (title + <code>@noRd</code>) that had been appended inside the <code>@unit</code> body made the tag value unparseable R, aborting <code><a href="../reference/document.html">document()</a></code> when the affected topics were (re)generated. The <code>@noRd</code> tags were moved above the <code>@unit</code> tag.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="pkgtools-030">pkgtools 0.3.0<a class="anchor" aria-label="anchor" href="#pkgtools-030"></a></h2>
 <ul><li>Added comprehensive unit test suite (211 tests) covering exported and internal functions.</li>
@@ -62,7 +100,8 @@
 <li>Added <code>.Rbuildignore</code> entries for sandbox artifacts and non-standard files.</li>
 <li>Moved <code>knitr</code> and <code>ggplot2</code> from Imports to Suggests (used only in vignettes and examples).</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
@@ -70,7 +109,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

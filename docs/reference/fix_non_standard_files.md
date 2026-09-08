@@ -12,7 +12,7 @@ fix_non_standard_files(pkg = ".", check)
 
 - pkg:
 
-  the package location
+  the package location (default `` `.` `` \[character\])
 
 - check:
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pkgtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,7 +22,7 @@
     <li><a class="dropdown-item" href="../articles/rstudio-addins.html">RStudio Addins and Keyboard Shortcuts</a></li>
     <li><a class="dropdown-item" href="../articles/standalone-files.html">Standalone Files</a></li>
     <li><a class="dropdown-item" href="../articles/bulk-fixes.html">Bulk Fixes for Package Development</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit and @dparam</a></li>
+    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -135,17 +135,17 @@
 
         <dt>
 
+          <code><a href="use_pkgtools.html">use_pkgtools()</a></code>
+
+        </dt>
+        <dd>Set up a package for pkgtools roxygen tags</dd>
+
+        <dt>
+
           <code><a href="use_template.html">use_template()</a></code>
 
         </dt>
         <dd>Use a template file</dd>
-
-        <dt>
-
-          <code><a href="use_unit_test.html">use_unit_test()</a></code>
-
-        </dt>
-        <dd>Set up a package for pkgtools <code>@unit</code> tag usage</dd>
       </dl></div><div class="section level2">
       <h2 id="support-for-analysis-projects">Support for analysis projects<a class="anchor" aria-label="anchor" href="#support-for-analysis-projects"></a></h2>
 
@@ -283,10 +283,17 @@
 
       <dl><dt>
 
+          <code><a href="pkgtools_unit.html">pkgtools_unit()</a></code>
+
+        </dt>
+        <dd>Roclet for <code>@unit</code> testthat file generation</dd>
+
+        <dt>
+
           <code><a href="roxy_tag_parse.roxy_tag_dparam.html">roxy_tag_parse(<i>&lt;roxy_tag_dparam&gt;</i>)</a></code>
 
         </dt>
-        <dd>Parser for <code>@dparam</code> tags</dd>
+        <dd>Parser for <code>@dparam</code> tags (deprecated alias of <code>@param</code>)</dd>
 
         <dt>
 
@@ -300,7 +307,7 @@
           <code><a href="roxy_tag_rd.roxy_tag_dparam.html">roxy_tag_rd(<i>&lt;roxy_tag_dparam&gt;</i>)</a></code>
 
         </dt>
-        <dd>Support for <code>@dparam</code> tags</dd>
+        <dd>Support for <code>@dparam</code> tags (deprecated alias of <code>@param</code>)</dd>
 
         <dt>
 
@@ -320,10 +327,24 @@
 
       <dl><dt>
 
+          <code><a href="dot-data_description_template.html">.data_description_template</a></code>
+
+        </dt>
+        <dd>title</dd>
+
+        <dt>
+
           <code><a href="generate_data_description.html">generate_data_description()</a></code>
 
         </dt>
         <dd>Auto generate data documentation</dd>
+
+        <dt>
+
+          <code><a href="pkgtools_rd.html">pkgtools_rd()</a></code>
+
+        </dt>
+        <dd>Use this roclet for pkgtools tags and extensions</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
@@ -334,7 +355,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

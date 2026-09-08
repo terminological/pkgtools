@@ -17,6 +17,7 @@
 <url><loc>https://terminological.github.io/pkgtools/reference/doc_formals.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/document.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/dot-create_skeleton.html</loc></url>
+<url><loc>https://terminological.github.io/pkgtools/reference/dot-data_description_template.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/dot-delete_fenced_block.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/dot-glue_detect_output.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/dot-glue_recover_pieces.html</loc></url>
@@ -37,7 +38,9 @@
 <url><loc>https://terminological.github.io/pkgtools/reference/migrate_to_pins.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/pipe.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/pkgtools-package.html</loc></url>
+<url><loc>https://terminological.github.io/pkgtools/reference/pkgtools_rd.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/pkgtools_style_transformer.html</loc></url>
+<url><loc>https://terminological.github.io/pkgtools/reference/pkgtools_unit.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/qcheck.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/roxy_tag_parse.roxy_tag_dparam.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/roxy_tag_parse.roxy_tag_unit.html</loc></url>
@@ -53,6 +56,7 @@
 <url><loc>https://terminological.github.io/pkgtools/reference/undo.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/unstable.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/update_standalone.html</loc></url>
+<url><loc>https://terminological.github.io/pkgtools/reference/use_pkgtools.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/use_standalone.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/use_template.html</loc></url>
 <url><loc>https://terminological.github.io/pkgtools/reference/use_unit_test.html</loc></url>

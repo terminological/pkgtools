@@ -20,7 +20,8 @@ document(project.dir = ".", roclets = NULL, quiet = FALSE)
 
 - project.dir:
 
-  the directory of the current (non package project)
+  the directory of the current (non package project) (default `` `.` ``
+  \[character\])
 
 - roclets:
 

@@ -63,7 +63,8 @@ use_standalone(
 
 - git_dir:
 
-  The directory to the users collection of Git projects
+  The directory to the users collection of Git projects (default
+  `` `fs::path_home("Git")` `` \[fs_path\])
 
 ## Details
 

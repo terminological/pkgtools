@@ -13,7 +13,7 @@ R/generated-*.R."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">pkgtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,7 +28,7 @@ R/generated-*.R."></head><body>
     <li><a class="dropdown-item" href="../articles/rstudio-addins.html">RStudio Addins and Keyboard Shortcuts</a></li>
     <li><a class="dropdown-item" href="../articles/standalone-files.html">Standalone Files</a></li>
     <li><a class="dropdown-item" href="../articles/bulk-fixes.html">Bulk Fixes for Package Development</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit and @dparam</a></li>
+    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -65,7 +65,7 @@ if <code>.template_name</code> is not specified. The resulting file is written t
 
 <dl><dt id="arg--template-name">.template_name<a class="anchor" aria-label="anchor" href="#arg--template-name"></a></dt>
 <dd><p>if not given a dialog will be presented with the
-options</p></dd>
+options (default <code>`NULL`</code> [NULL])</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -76,11 +76,11 @@ if <code>name="myname"</code>. The first value of this list will be used for
 
 
 <dt id="arg--overwrite">.overwrite<a class="anchor" aria-label="anchor" href="#arg--overwrite"></a></dt>
-<dd><p>overwrte the destination file if it exists</p></dd>
+<dd><p>overwrte the destination file if it exists (default <code>`FALSE`</code> [logical])</p></dd>
 
 
 <dt id="arg--destfile">.destfile<a class="anchor" aria-label="anchor" href="#arg--destfile"></a></dt>
-<dd><p>if given will write the expanded template here.</p></dd>
+<dd><p>if given will write the expanded template here. (default <code>`NULL`</code> [NULL])</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -106,7 +106,7 @@ if <code>name="myname"</code>. The first value of this list will be used for
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

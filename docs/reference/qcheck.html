@@ -13,7 +13,7 @@ urlchecker::url_check() if those packages are installed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">pkgtools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,7 +28,7 @@ urlchecker::url_check() if those packages are installed."></head><body>
     <li><a class="dropdown-item" href="../articles/rstudio-addins.html">RStudio Addins and Keyboard Shortcuts</a></li>
     <li><a class="dropdown-item" href="../articles/standalone-files.html">Standalone Files</a></li>
     <li><a class="dropdown-item" href="../articles/bulk-fixes.html">Bulk Fixes for Package Development</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit and @dparam</a></li>
+    <li><a class="dropdown-item" href="../articles/custom-roxygen-tags.html">Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -51,7 +51,7 @@ urlchecker::url_check() if those packages are installed."></head><body>
     <p>Runs <code>R CMD check</code> with <code>--no-examples --no-tests --ignore-vignettes</code> to
 catch structural issues (imports, global variables, encoding) without
 executing code. Also optionally runs <code>spelling::spell_check_package()</code> and
-<code><a href="https://rdrr.io/pkg/urlchecker/man/url_check.html" class="external-link">urlchecker::url_check()</a></code> if those packages are installed.</p>
+<code><a href="https://urlchecker.r-lib.org/reference/url_check.html" class="external-link">urlchecker::url_check()</a></code> if those packages are installed.</p>
     </div>
 
     <div class="section level2">
@@ -64,81 +64,84 @@ executing code. Also optionally runs <code>spelling::spell_check_package()</code
 
 
 <dl><dt id="arg-pkg">pkg<a class="anchor" aria-label="anchor" href="#arg-pkg"></a></dt>
-<dd><p>the path of the package to check</p></dd>
+<dd><p>the path of the package to check (default <code>`.`</code> [character])</p></dd>
+
+
+<dt id="arg-args">args<a class="anchor" aria-label="anchor" href="#arg-args"></a></dt>
+<dd><p>additional r cmd check args (default <code>``</code> [character])</p></dd>
+
+
+<dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
+<dd><p>do it without producing messages (default <code>`FALSE`</code> [logical])</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Arguments passed on to <code><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">devtools::check</a></code></p><dl><dt><code>document</code></dt>
-<dd><p>By default (<code>NULL</code>) will document if your installed
-roxygen2 version matches the version declared in the <code>DESCRIPTION</code>
-file. Use <code>TRUE</code> or <code>FALSE</code> to override the default.</p></dd>
+<dd><p>Additional named arguments passed on to <code><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">devtools::check</a></code></p><dl><dt><code>document</code></dt>
+<dd><p>By default (NULL) will document if your installed
+roxygen2 version matches the version declared in the DESCRIPTION
+file. Use TRUE or FALSE to override the default.</p></dd>
 
-    <dt><code>build_args</code></dt>
-<dd><p>Additional arguments passed to <code>R CMD build</code></p></dd>
+<dt><code>build_args</code></dt>
+<dd><p>Additional arguments passed to R CMD build</p></dd>
 
-    <dt><code>manual</code></dt>
-<dd><p>If <code>FALSE</code>, don't build and check manual (<code>--no-manual</code>).</p></dd>
+<dt><code>...</code></dt>
+<dd><p>Additional arguments passed on to pkgbuild::build().</p></dd>
 
-    <dt><code>cran</code></dt>
-<dd><p>if <code>TRUE</code> (the default), check using the same settings as CRAN
+<dt><code>manual</code></dt>
+<dd><p>If FALSE, don't build and check manual (–no-manual).</p></dd>
+
+<dt><code>cran</code></dt>
+<dd><p>if TRUE (the default), check using the same settings as CRAN
 uses. Because this is a moving target and is not uniform across all of
 CRAN's machine, this is on a "best effort" basis. It is more complicated
-than simply setting <code>--as-cran</code>.</p></dd>
+than simply setting –as-cran.</p></dd>
 
-    <dt><code>remote</code></dt>
-<dd><p>Sets <code>_R_CHECK_CRAN_INCOMING_REMOTE_</code> env var. If <code>TRUE</code>,
+<dt><code>remote</code></dt>
+<dd><p>Sets _R_CHECK_CRAN_INCOMING_REMOTE_ env var. If TRUE,
 performs a number of CRAN incoming checks that require remote access.</p></dd>
 
-    <dt><code>incoming</code></dt>
-<dd><p>Sets <code>_R_CHECK_CRAN_INCOMING_</code> env var. If <code>TRUE</code>, performs a
+<dt><code>incoming</code></dt>
+<dd><p>Sets _R_CHECK_CRAN_INCOMING_ env var. If TRUE, performs a
 number of CRAN incoming checks.</p></dd>
 
-    <dt><code>force_suggests</code></dt>
-<dd><p>Sets <code>_R_CHECK_FORCE_SUGGESTS_</code>. If <code>FALSE</code> (the
+<dt><code>force_suggests</code></dt>
+<dd><p>Sets _R_CHECK_FORCE_SUGGESTS_. If FALSE (the
 default), check will proceed even if all suggested packages aren't found.</p></dd>
 
-    <dt><code>run_dont_test</code></dt>
-<dd><p>Sets <code>--run-donttest</code> so that examples surrounded in
-<code>\donttest{}</code> are also run. When <code>cran = TRUE</code>, this only affects R 3.6 and
-earlier; in R 4.0, code in <code>\donttest{}</code> is always run as part of CRAN
+<dt><code>run_dont_test</code></dt>
+<dd><p>Sets –run-donttest so that examples surrounded in
+ are also run. When cran = TRUE, this only affects R 3.6 and
+earlier; in R 4.0, code in  is always run as part of CRAN
 submission.</p></dd>
 
-    <dt><code>env_vars</code></dt>
-<dd><p>Environment variables set during <code>R CMD check</code></p></dd>
+<dt><code>env_vars</code></dt>
+<dd><p>Environment variables set during R CMD check</p></dd>
 
-    <dt><code>check_dir</code></dt>
+<dt><code>check_dir</code></dt>
 <dd><p>Path to a directory where the check is performed.
-If this is not <code>NULL</code>, then the a temporary directory is used, that
+If this is not NULL, then the a temporary directory is used, that
 is cleaned up when the returned object is garbage collected.</p></dd>
 
-    <dt><code>cleanup</code></dt>
-<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> See <code>check_dir</code> for details.</p></dd>
+<dt><code>cleanup</code></dt>
+<dd><p>htmlhttps://lifecycle.r-lib.org/articles/stages.html#deprecatedlifecycle-deprecated.svgoptions: alt='[Deprecated]'[Deprecated] See check_dir for details.</p></dd>
 
-    <dt><code>vignettes</code></dt>
-<dd><p>If <code>FALSE</code>, do not build or check vignettes, equivalent to
-using <code>args = '--ignore-vignettes'</code> and <code>build_args = '--no-build-vignettes'</code>.</p></dd>
+<dt><code>vignettes</code></dt>
+<dd><p>If FALSE, do not build or check vignettes, equivalent to
+using args = '–ignore-vignettes' and build_args = '–no-build-vignettes'.</p></dd>
 
-    <dt><code>error_on</code></dt>
-<dd><p>Whether to throw an error on <code>R CMD check</code> failures. Note
+<dt><code>error_on</code></dt>
+<dd><p>Whether to throw an error on R CMD check failures. Note
 that the check is always completed (unless a timeout happens), and the
 error is only thrown after completion.</p>
-<p><code>error_on</code> is passed through to <code><a href="http://r-lib.github.io/rcmdcheck/reference/rcmdcheck.html" class="external-link">rcmdcheck::rcmdcheck()</a></code>, which is the
+<p>error_on is passed through to rcmdcheck::rcmdcheck(), which is the
 definitive source for what the different values mean. If not specified by
-the user, both <code>check()</code> and <code>check_built()</code> default to <code>error_on = "never"</code> in interactive use and <code>"warning"</code> in a non-interactive setting.</p></dd>
+the user, both check() and check_built() default to error_on = "never" in interactive use and "warning" in a non-interactive setting.</p></dd>
 
-    <dt><code>path</code></dt>
+<dt><code>path</code></dt>
 <dd><p>Path to built package.</p></dd>
 
 
 </dl></dd>
-
-
-<dt id="arg-args">args<a class="anchor" aria-label="anchor" href="#arg-args"></a></dt>
-<dd><p>additional r cmd check args</p></dd>
-
-
-<dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
-<dd><p>do it without producing messages</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -163,7 +166,7 @@ the user, both <code>check()</code> and <code>check_built()</code> default to <c
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

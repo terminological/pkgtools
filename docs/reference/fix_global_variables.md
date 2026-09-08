@@ -13,7 +13,7 @@ fix_global_variables(pkg = ".", check)
 
 - pkg:
 
-  the package location
+  the package location (default `` `.` `` \[character\])
 
 - check:
 

@@ -15,7 +15,8 @@ use_template(.template_name = NULL, ..., .overwrite = FALSE, .destfile = NULL)
 
 - .template_name:
 
-  if not given a dialog will be presented with the options
+  if not given a dialog will be presented with the options (default
+  `` `NULL` `` \[NULL\])
 
 - ...:
 
@@ -26,11 +27,13 @@ use_template(.template_name = NULL, ..., .overwrite = FALSE, .destfile = NULL)
 
 - .overwrite:
 
-  overwrte the destination file if it exists
+  overwrte the destination file if it exists (default `` `FALSE` ``
+  \[logical\])
 
 - .destfile:
 
-  if given will write the expanded template here.
+  if given will write the expanded template here. (default `` `NULL` ``
+  \[NULL\])
 
 ## Value
 

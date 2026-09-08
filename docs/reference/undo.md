@@ -15,7 +15,7 @@ undo(pkg = ".")
 
 - pkg:
 
-  the package
+  the package (default `` `.` `` \[character\])
 
 ## Value
 

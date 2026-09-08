@@ -1,7 +1,10 @@
 # Document default formal parameters in a function
 
-this is intended to be used in a Roxygen tag to document the default
-value or allowable values of a function
+This formats the default value (or allowable values) of a function
+parameter as Rd text. Since pkgtools 1.1.0 it is called automatically
+for every `@param` tag when the `pkgtools_rd` roclet is registered (see
+design/dparam-as-param.md); call it directly only to build the
+annotation by hand (the pre-1.1.0 workflow).
 
 ## Usage
 
@@ -17,7 +20,8 @@ doc_formals(fn, param = NULL, dname = deparse(substitute(param)))
 
 - param:
 
-  a parameter (usually the same as the param block)
+  a parameter (usually the same as the param block) (default
+  `` `NULL` `` \[NULL\])
 
 ## Value
 

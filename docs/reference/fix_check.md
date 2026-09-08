@@ -15,7 +15,7 @@ fix_check(pkg = ".")
 
 - pkg:
 
-  the package to fix
+  the package to fix (default `` `.` `` \[character\])
 
 ## Value
 

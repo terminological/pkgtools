@@ -16,7 +16,7 @@ fix_utf8_encoding(pkg = ".", check)
 
 - pkg:
 
-  the package to scan
+  the package to scan (default `` `.` `` \[character\])
 
 - check:
 

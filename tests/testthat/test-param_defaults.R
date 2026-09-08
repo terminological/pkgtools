@@ -186,6 +186,33 @@ test_that("@param ... is left untouched", {
   expect_true(any(rd == "\\item{...}{passed on}"))
 })
 
+test_that("defaults containing % are Rd-escaped", {
+  # In Rd files a % starts a comment to end of line; a raw % in the
+  # annotation would swallow the closing braces and break the whole file.
+  fix_dir = .fresh_fixture_dir("pct")
+  on.exit(unlink(fix_dir, recursive = TRUE), add = TRUE)
+  .make_param_fixture(fix_dir, c(
+    "#' An example",
+    "#'",
+    "#' @param x a pattern",
+    "#' @return NULL",
+    "f9 = function(x = \"a%sb\") NULL"
+  ))
+
+  rd_file = file.path(fix_dir, "man", "f9.Rd")
+  roxygen2::roxygenise(fix_dir)
+  rd = readr::read_lines(rd_file)
+  x_line = rd[grepl("\\item\\{x\\}", rd)]
+  expect_true(any(grepl("\\\\%s", x_line)))
+  # The file must still parse with every section intact (an unescaped %
+  # swallows the closing braces, so later sections would be dropped).
+  parsed = tools::parse_Rd(rd_file)
+  tags = sapply(parsed, function(x) attr(x, "Rd_tag"))
+  expect_true("\\usage" %in% tags)
+  expect_true("\\arguments" %in% tags)
+  expect_true("\\description" %in% tags)
+})
+
 test_that("multi-object topic with agreeing defaults is annotated once", {
   fix_dir = .fresh_fixture_dir("agree")
   on.exit(unlink(fix_dir, recursive = TRUE), add = TRUE)

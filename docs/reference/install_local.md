@@ -28,9 +28,28 @@ install_local(
 
   the package (defaults to `.`)
 
+- force:
+
+  do the install regardless of versions (default `` `TRUE` ``
+  \[logical\])
+
+- upgrade:
+
+  upgrade out of data CRAN packages (default `` `never` ``
+  \[character\])
+
+- quiet:
+
+  do it quietly (default `` `TRUE` `` \[logical\])
+
+- wd:
+
+  the project root directory of the current project (defaults to
+  [`here::here()`](https://here.r-lib.org/reference/here.html))
+
 - ...:
 
-  Arguments passed on to
+  Additional named arguments passed on to
   [`remotes::install_local`](https://remotes.r-lib.org/reference/install_local.html)
 
   `subdir`
@@ -43,39 +62,36 @@ install_local(
       (selecting from "Depends", "Imports", "LinkingTo", "Suggests", or
       "Enhances"), or a logical vector.
 
-      `TRUE` is shorthand for "Depends", "Imports", "LinkingTo" and
-      "Suggests". `NA` is shorthand for "Depends", "Imports" and
-      "LinkingTo" and is the default. `FALSE` is shorthand for no
+      TRUE is shorthand for "Depends", "Imports", "LinkingTo" and
+      "Suggests". NA is shorthand for "Depends", "Imports" and
+      "LinkingTo" and is the default. FALSE is shorthand for no
       dependencies (i.e. just check this package, not its dependencies).
 
-      The value "soft" means the same as `TRUE`, "hard" means the same
-      as `NA`.
+      The value "soft" means the same as TRUE, "hard" means the same as
+      NA.
 
       You can also specify dependencies from one or more additional
       fields, common ones include:
 
-      - Config/Needs/website - for dependencies used in building the
-        pkgdown site.
-
-      - Config/Needs/coverage for dependencies used in calculating test
-        coverage.
+      Config/Needs/website - for dependencies used in building the
+      pkgdown site. Config/Needs/coverage for dependencies used in
+      calculating test coverage.
 
   `build`
 
-  :   If `TRUE` build the package before installing.
+  :   If TRUE build the package before installing.
 
   `build_opts`
 
-  :   Options to pass to `R CMD build`, only used when `build` is
-      `TRUE`.
+  :   Options to pass to R CMD build, only used when build is TRUE.
 
   `build_manual`
 
-  :   If `FALSE`, don't build PDF manual ('–no-manual').
+  :   If FALSE, don't build PDF manual ('–no-manual').
 
   `build_vignettes`
 
-  :   If `FALSE`, don't build package vignettes ('–no-build-vignettes').
+  :   If FALSE, don't build package vignettes ('–no-build-vignettes').
 
   `repos`
 
@@ -83,24 +99,11 @@ install_local(
 
   `type`
 
-  :   Type of package to `update`.
+  :   Type of package to update.
 
-- force:
+  `...`
 
-  do the install regardless of versions
-
-- upgrade:
-
-  upgrade out of data CRAN packages
-
-- quiet:
-
-  do it quietly
-
-- wd:
-
-  the project root directory of the current project (defaults to
-  [`here::here()`](https://here.r-lib.org/reference/here.html))
+  :   Other arguments passed on to utils::install.packages().
 
 ## Details
 
