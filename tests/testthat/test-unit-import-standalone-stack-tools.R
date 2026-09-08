@@ -11,9 +11,9 @@ test_that(".find_namespace unit test", {
   # Do not edit here - follow the link to the source file.
   # or navigate to topic with <F2>
   F2 = .find_namespace
-  
 
-  env <- .find_namespace(rlang::abort)
+
+  env = .find_namespace(rlang::abort)
   testthat::expect_equal(unname(getNamespaceName(env)), "rlang")
   
   # TODO: this test fails when running in testthat environment but not otherwise
@@ -22,11 +22,11 @@ test_that(".find_namespace unit test", {
   # env2 = .find_namespace(env$f)
   # testthat::expect_null(.find_namespace(env$f))
 
-  # generates a failure if the overall test is failing with a link to the 
+  # generates a failure if the overall test is failing with a link to the
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(140, 1, 140+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(141, 1, 141+1, 1))
   )
 })
 
@@ -39,21 +39,21 @@ test_that(".lax_as_function unit test", {
   # Do not edit here - follow the link to the source file.
   # or navigate to topic with <F2>
   F2 = .lax_as_function
-  
 
-  f1 <- .lax_as_function(tolower)
-  f2 <- .lax_as_function(~ tolower(.x))
-  f3 <- .lax_as_function("hello world")
+
+  f1 = .lax_as_function(tolower)
+  f2 = .lax_as_function(~ tolower(.x))
+  f3 = .lax_as_function("hello world")
   
   testthat::expect_equal(f1, tolower)
   testthat::expect_equal(f2("HELLO WORLD"), f1("HELLO WORLD"))
   testthat::expect_equal(f3, f1("HELLO WORLD"))
 
-  # generates a failure if the overall test is failing with a link to the 
+  # generates a failure if the overall test is failing with a link to the
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(26, 1, 26+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(27, 1, 27+1, 1))
   )
 })
 
@@ -66,9 +66,9 @@ test_that(".get_fn_name unit test", {
   # Do not edit here - follow the link to the source file.
   # or navigate to topic with <F2>
   F2 = .get_fn_name
-  
 
-  f <- tolower
+
+  f = tolower
   
   testthat::expect_equal(
     .get_fn_name(f),
@@ -85,11 +85,11 @@ test_that(".get_fn_name unit test", {
     "<unknown>"
   )
 
-  # generates a failure if the overall test is failing with a link to the 
+  # generates a failure if the overall test is failing with a link to the
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(49, 1, 49+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(50, 1, 50+1, 1))
   )
 })
 
@@ -102,28 +102,28 @@ test_that(".search_call_stack unit test", {
   # Do not edit here - follow the link to the source file.
   # or navigate to topic with <F2>
   F2 = .search_call_stack
-  
 
-  h <- function() {
-    df <- .search_call_stack(.class = "data.frame")
+
+  h = function() {
+    df = .search_call_stack(.class = "data.frame")
     return(nrow(df))
   }
   
-  g <- function() {
+  g = function() {
     h()
   }
   
-  f <- function(x) {
+  f = function(x) {
     g()
   }
   
   testthat::expect_equal(f(datasets::iris), nrow(datasets::iris))
 
-  # generates a failure if the overall test is failing with a link to the 
+  # generates a failure if the overall test is failing with a link to the
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(94, 1, 94+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-stack-tools.R"), c(95, 1, 95+1, 1))
   )
 })
 

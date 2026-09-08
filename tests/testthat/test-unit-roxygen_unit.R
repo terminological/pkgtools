@@ -28,7 +28,7 @@ test_that("roxy_tag_rd.roxy_tag_unit unit test", {
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/roxygen_unit.R"), c(58, 1, 58+1, 1))
+    srcref = srcref(srcfile("../../R/roxygen_unit.R"), c(68, 1, 68+1, 1))
   )
 })
 

@@ -1,9 +1,15 @@
 #' Set up a package for pkgtools `@unit` tag usage
 #'
 #' This function amends `DESCRIPTION` to register pkgtools as a build-time
-#' dependency and adds `pkgtools` to the Roxygen `packages` field. Call it
-#' once when setting up a new package that will use `@unit` and `@dparam`
-#' custom roxygen tags, and to override `@inherit_dot_params` behaviour.
+#' dependency, adds `pkgtools` to the Roxygen `packages` field, and registers
+#' the `pkgtools_rd` and `pkgtools_unit` roclets. Call it once when setting
+#' up a new package that will use `@unit` and `@dparam` custom roxygen tags,
+#' `@inheritDotParams`, or to override `@inherit_dot_params` behaviour.
+#'
+#' The roclets are required for the generated features to work:
+#' `pkgtools_unit` writes the `testthat` files generated from `@unit` tags
+#' (including for `@noRd` functions), and `pkgtools_rd` adds the
+#' `@inheritDotParams` extension to Rd rendering.
 #'
 #' @param path character path to the package
 #' @concept usethis
@@ -20,10 +26,19 @@ use_pkgtools = function(path = ".") {
   cli::cli_alert_info("Registering pkgtools usage in DESCRIPTION")
 
   current_roxy = desc::desc_get("Roxygen", file = path)[[1]]
+  # The roclets pkgtools registers. pkgtools_unit must be listed for @unit
+  # test file generation to happen at all (it replaced the old side effect
+  # in roxy_tag_rd.roxy_tag_unit); pkgtools_rd provides @inheritDotParams.
+  # Qualified pkgtools:: names are used because roxygen2 resolves roclet
+  # names by eval() against the search path: roxygenise() only does
+  # loadNamespace("pkgtools") (via the packages field below), which loads
+  # the namespace without attaching it, so unqualified names only resolve
+  # when pkgtools happens to be attached (e.g. an IDE load_all session).
+  pkgtools_roclets = c("collate", "pkgtools::pkgtools_rd", "pkgtools::pkgtools_unit", "namespace")
   if (is.na(current_roxy)) {
     desc::desc_set(
       "Roxygen",
-      'list(markdown = TRUE, roclets = c("collate", "pkgtools_rd", "namespace"), packages = "pkgtools")',
+      'list(markdown = TRUE, roclets = c("collate", "pkgtools::pkgtools_rd", "pkgtools::pkgtools_unit", "namespace"), packages = "pkgtools")',
       file = path
     )
   } else {
@@ -34,7 +49,7 @@ use_pkgtools = function(path = ".") {
       "pkgtools"
     )
     new[["roclets"]] = unique(union(
-      c("collate", "pkgtools_rd", "namespace"),
+      pkgtools_roclets,
       current[["roclets"]]
     ))
 

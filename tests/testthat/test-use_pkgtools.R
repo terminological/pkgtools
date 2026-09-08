@@ -1,4 +1,4 @@
-test_that("use_unit_test adds pkgtools to Roxygen packages", {
+test_that("use_pkgtools adds pkgtools to Roxygen packages", {
   test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
   dir.create(file.path(test_dir, "R"), recursive = TRUE)
 
@@ -9,7 +9,7 @@ test_that("use_unit_test adds pkgtools to Roxygen packages", {
     file.path(test_dir, "DESCRIPTION")
   )
 
-  pkgtools::use_unit_test(test_dir)
+  pkgtools::use_pkgtools(test_dir)
 
   desc_content <- readLines(file.path(test_dir, "DESCRIPTION"))
   expect_true(any(grepl("pkgtools", desc_content)))
@@ -18,7 +18,7 @@ test_that("use_unit_test adds pkgtools to Roxygen packages", {
   unlink(test_dir, recursive = TRUE)
 })
 
-test_that("use_unit_test does not duplicate pkgtools", {
+test_that("use_pkgtools does not duplicate pkgtools", {
   test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
   dir.create(file.path(test_dir, "R"), recursive = TRUE)
 
@@ -28,7 +28,7 @@ test_that("use_unit_test does not duplicate pkgtools", {
     file.path(test_dir, "DESCRIPTION")
   )
 
-  pkgtools::use_unit_test(test_dir)
+  pkgtools::use_pkgtools(test_dir)
 
   desc_content <- readLines(file.path(test_dir, "DESCRIPTION"))
   pkgtools_count <- sum(grepl('pkgtools"', desc_content))
@@ -37,7 +37,7 @@ test_that("use_unit_test does not duplicate pkgtools", {
   unlink(test_dir, recursive = TRUE)
 })
 
-test_that("use_unit_test adds Config/Needs/build", {
+test_that("use_pkgtools adds Config/Needs/build", {
   test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
   dir.create(file.path(test_dir, "R"), recursive = TRUE)
 
@@ -46,7 +46,7 @@ test_that("use_unit_test adds Config/Needs/build", {
     file.path(test_dir, "DESCRIPTION")
   )
 
-  pkgtools::use_unit_test(test_dir)
+  pkgtools::use_pkgtools(test_dir)
 
   desc_content <- readLines(file.path(test_dir, "DESCRIPTION"))
   expect_true(any(grepl("Config/Needs/build", desc_content)))
@@ -54,7 +54,7 @@ test_that("use_unit_test adds Config/Needs/build", {
   unlink(test_dir, recursive = TRUE)
 })
 
-test_that("use_unit_test preserves existing Roxygen config", {
+test_that("use_pkgtools preserves existing Roxygen config", {
   test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
   dir.create(file.path(test_dir, "R"), recursive = TRUE)
 
@@ -64,7 +64,7 @@ test_that("use_unit_test preserves existing Roxygen config", {
     file.path(test_dir, "DESCRIPTION")
   )
 
-  pkgtools::use_unit_test(test_dir)
+  pkgtools::use_pkgtools(test_dir)
 
   desc_content <- readLines(file.path(test_dir, "DESCRIPTION"))
   expect_true(any(grepl("otherpkg", desc_content)))

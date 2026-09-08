@@ -11,18 +11,18 @@ test_that(".singleton unit test", {
   # Do not edit here - follow the link to the source file.
   # or navigate to topic with <F2>
   F2 = .singleton
-  
 
-  fixed_rnorm <- .singleton(rnorm(10))
-  a <- fixed_rnorm()
-  b <- fixed_rnorm()
+
+  fixed_rnorm = .singleton(rnorm(10))
+  a = fixed_rnorm()
+  b = fixed_rnorm()
   testthat::expect_equal(a, b)
 
-  # generates a failure if the overall test is failing with a link to the 
+  # generates a failure if the overall test is failing with a link to the
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-singleton.R"), c(30, 1, 30+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-singleton.R"), c(31, 1, 31+1, 1))
   )
 })
 

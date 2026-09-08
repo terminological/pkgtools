@@ -21,6 +21,7 @@
 #'
 #' @returns a list of lists
 #' @keywords internal
+#' @noRd
 #'
 #' @unit
 #'
@@ -41,9 +42,6 @@
 #'   mtcars_list[[1]]$details[[1]]$name,
 #'   mtcars_nest$details[[1]]$name[[1]]
 #' )
-#'
-#' Convert a nested dataframe to a multilevel list
-#' @noRd
 .df_to_list_of_lists = function(df) {
   if (nrow(df) == 1) {
     list = as.list(df)
@@ -75,6 +73,7 @@
 #'
 #' @returns a dataframe with each sublist nested as a dataframe
 #' @keywords internal
+#' @noRd
 #'
 #' @unit
 #' iris_list = .df_to_list_of_lists(iris)
@@ -94,9 +93,6 @@
 #'   mtcars_nest2$details[[2]],
 #'   mtcars_nest$details[[2]]
 #' )
-#'
-#' Convert a multilevel list to a nested dataframe
-#' @noRd
 .list_of_lists_to_df = function(list) {
   list_lengths = sapply(list, length)
   is_unnamed = is.null(names(list))

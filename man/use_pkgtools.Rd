@@ -14,9 +14,16 @@ Nothing: called for file system side effects.
 }
 \description{
 This function amends \code{DESCRIPTION} to register pkgtools as a build-time
-dependency and adds \code{pkgtools} to the Roxygen \code{packages} field. Call it
-once when setting up a new package that will use \verb{@unit} and \verb{@dparam}
-custom roxygen tags, and to override \verb{@inherit_dot_params} behaviour.
+dependency, adds \code{pkgtools} to the Roxygen \code{packages} field, and registers
+the \code{pkgtools_rd} and \code{pkgtools_unit} roclets. Call it once when setting
+up a new package that will use \verb{@unit} and \verb{@dparam} custom roxygen tags,
+\verb{@inheritDotParams}, or to override \verb{@inherit_dot_params} behaviour.
+}
+\details{
+The roclets are required for the generated features to work:
+\code{pkgtools_unit} writes the \code{testthat} files generated from \verb{@unit} tags
+(including for \verb{@noRd} functions), and \code{pkgtools_rd} adds the
+\verb{@inheritDotParams} extension to Rd rendering.
 }
 \examples{
 if (FALSE) {

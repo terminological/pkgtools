@@ -1,3 +1,38 @@
+# pkgtools 1.0.0
+
+## Breaking changes
+
+- **`@unit` test file generation now requires the new `pkgtools_unit`
+  roclet.** Generation previously happened as a side effect of the rd
+  roclet's `roxy_tag_rd.roxy_tag_unit` tag method; it is now a dedicated
+  roclet that runs in roxygen2's output phase. Register it via
+  `Roxygen: list(..., roclets = c("collate", "pkgtools_rd",
+  "pkgtools_unit", "namespace"))` in DESCRIPTION, or simply run
+  `use_pkgtools()` on your package to update the Roxygen field.
+  Packages that do not register the roclet will silently stop regenerating
+  their `tests/testthat/test-unit-*.R` files on `document()`.
+- `use_unit_test()` has been renamed `use_pkgtools()` and now also registers
+  the `pkgtools_rd` and `pkgtools_unit` roclets.
+
+## New features
+
+- `@noRd` functions with `@unit` tags now get test files generated. The old
+  tag-based approach could not see `@noRd` blocks (roxygen2 skips them
+  before tag methods run); the roclet iterates parsed blocks directly.
+- `pkgtools_unit` implements `roclet_clean()`, so `clean = TRUE` document
+  runs remove generated `test-unit-*.R` files and the metadata CSV before
+  regenerating.
+- `unit-test-metadata.csv` now stores home-relative paths instead of
+  absolute ones, so it is portable across machines.
+
+## Fixed
+
+- Malformed `@unit` blocks in the `import-standalone-*.R` files: stray source
+  header lines (title + `@noRd`) that had been appended inside the `@unit`
+  body made the tag value unparseable R, aborting `document()` when the
+  affected topics were (re)generated. The `@noRd` tags were moved above the
+  `@unit` tag.
+
 # pkgtools 0.3.0
 
 - Added comprehensive unit test suite (211 tests) covering exported and internal functions.

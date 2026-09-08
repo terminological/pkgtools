@@ -18,8 +18,19 @@ an \code{roxygen2::rd_section} (see \code{roxygen2} documentation)
 }
 \description{
 The \verb{@unit} tag can be used in \code{roxygen2} documentation
-of a function to define unit testing code. This code will be written to a
-testthat file.
+of a function to define unit testing code. This code is written to a
+testthat file by the \code{pkgtools_unit} roclet (see \code{\link[=pkgtools_unit]{pkgtools_unit()}}), and
+is rendered into the \code{.Rd} file as a "Unit tests" section by this method.
+}
+\details{
+This method is intentionally pure: it only builds the Rd section.
+Writing the testthat file used to happen here as a side effect of Rd
+rendering, which meant (a) it had to walk roxygen2's call stack with
+\code{.search_call_stack()} to recover the roxy block it came from, and
+(b) \verb{@noRd} blocks never reached it at all, because roxygen2's
+\code{block_to_rd()} returns early for \verb{@noRd} before any tag method runs.
+The roclet receives the block directly, so both problems are gone (see
+design/implementation_notes.md).
 }
 \examples{
 # An example function definition:

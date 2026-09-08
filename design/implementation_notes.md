@@ -1,7 +1,10 @@
 # Implementation Notes: A Roclet for `@unit` Test Generation
 
 Date: 2026-09-08
-Status: design notes (not yet implemented)
+Status: **Option B implemented on `feature/unit-roclet`** (pkgtools 1.0.0).
+`R/roxygen_unit_roclet.R` holds the `pkgtools_unit` roclet, the spec
+extraction, and the `.write_unit_tests()` writer; `roxy_tag_rd.roxy_tag_unit`
+is now pure Rd rendering.
 
 ## Background
 
