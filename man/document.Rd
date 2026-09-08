@@ -7,7 +7,7 @@
 document(project.dir = ".", roclets = NULL, quiet = FALSE)
 }
 \arguments{
-\item{project.dir}{the directory of the current (non package project)}
+\item{project.dir}{the directory of the current (non package project) (default \code{`.`} [character])}
 
 \item{roclets}{Character vector of roclet names to use with package.
 The default, \code{NULL}, uses the roxygen \code{roclets} option,

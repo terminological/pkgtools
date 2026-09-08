@@ -20,24 +20,24 @@
 
 \item{.template}{the whisker template as a character vector}
 
-\item{name}{a name for the block}
+\item{name}{a name for the block (default \code{`block`} [character])}
 
 \item{...}{additional named parameters supplied to the whisker template}
 
 \item{.start_glue}{a glue specification for the marker of the start of the
 block to be replaced. May use any of the whisker variables e.g. \code{"# {name} start ----"}. This can also be given as a numeric index, were particularly
 0 is the beginning of the input and -1 is the end. If numeric it is start
-inclusive.}
+inclusive. (default \code{`# {name} start ----`} [character])}
 
 \item{.end_glue}{a glue specification for the marker of the end of the
 block to be replaced. May use any of the whisker variables e.g.
-\code{"# {name} end ----"} or numeric as above. If numeric it is end inclusive.}
+\code{"# {name} end ----"} or numeric as above. If numeric it is end inclusive. (default \code{`# {name} end ----`} [character])}
 
 \item{.insert_before}{a marker for where in the file to insert a block if no
-matching start and end markers are found.}
+matching start and end markers are found. (default \code{`# insert before ----`} [character])}
 
 \item{.parse_fn}{a function that takes the matching block in the source and
-extracts a named list of data from it. The default returns an empty list.}
+extracts a named list of data from it. The default returns an empty list. (default \code{`~list()`} [formula])}
 }
 \value{
 A character vector of the updated content of the file. Does not

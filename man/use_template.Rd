@@ -8,16 +8,16 @@ use_template(.template_name = NULL, ..., .overwrite = FALSE, .destfile = NULL)
 }
 \arguments{
 \item{.template_name}{if not given a dialog will be presented with the
-options}
+options (default \code{`NULL`} [NULL])}
 
 \item{...}{supplied as parameters to the template. template placeholders such
 as \code{`xxx.#name#_yyy`}, will be substituted with \code{xxx.myname_yyy}
 if \code{name="myname"}. The first value of this list will be used for
 \code{`##`} placeholders}
 
-\item{.overwrite}{overwrte the destination file if it exists}
+\item{.overwrite}{overwrte the destination file if it exists (default \code{`FALSE`} [logical])}
 
-\item{.destfile}{if given will write the expanded template here.}
+\item{.destfile}{if given will write the expanded template here. (default \code{`NULL`} [NULL])}
 }
 \value{
 the written file name

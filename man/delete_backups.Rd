@@ -7,7 +7,7 @@
 delete_backups(pkg = ".")
 }
 \arguments{
-\item{pkg}{the package to delete files from.}
+\item{pkg}{the package to delete files from. (default \code{`.`} [character])}
 }
 \value{
 nothing - called for side effects

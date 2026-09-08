@@ -1,7 +1,10 @@
 #' Document default formal parameters in a function
 #'
-#' this is intended to be used in a Roxygen tag to document the
-#' default value or allowable values of a function
+#' This formats the default value (or allowable values) of a function
+#' parameter as Rd text. Since pkgtools 1.1.0 it is called automatically
+#' for every `@param` tag when the `pkgtools_rd` roclet is registered (see
+#' design/dparam-as-param.md); call it directly only to build the annotation
+#' by hand (the pre-1.1.0 workflow).
 #'
 #' @param fn a function in the current package
 #' @param param a parameter (usually the same as the param block)
@@ -63,7 +66,9 @@ doc_formals = function(
   if (missing(.call_x)) {
     return("")
   }
-  src = format(.call_x)
+  # format() wraps long calls at 80 columns; collapse to a single line so
+  # the returned annotation is always a single string.
+  src = paste(format(.call_x), collapse = " ")
   x = try(eval(.call_x, rlang::fn_env(fn)), silent = TRUE)
   if (inherits(x, "try-error")) {
     # couldnt evaluate x - just return the formatted call

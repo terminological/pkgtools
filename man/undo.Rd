@@ -7,7 +7,7 @@
 undo(pkg = ".")
 }
 \arguments{
-\item{pkg}{the package}
+\item{pkg}{the package (default \code{`.`} [character])}
 }
 \value{
 nothing - called for side effects

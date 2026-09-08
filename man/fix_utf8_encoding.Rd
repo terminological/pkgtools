@@ -7,7 +7,7 @@
 fix_utf8_encoding(pkg = ".", check)
 }
 \arguments{
-\item{pkg}{the package to scan}
+\item{pkg}{the package to scan (default \code{`.`} [character])}
 
 \item{check}{output of a \code{devtools::check()} command
 (will check automatically if not provided)}

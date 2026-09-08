@@ -20,17 +20,17 @@ merge_code(
 
 \item{new}{character vector of code lines. Content of the changed / RHS version.}
 
-\item{old}{character vector of code lines. Content of the old / LHS version.}
+\item{old}{character vector of code lines. Content of the old / LHS version. (default \code{`NULL`} [NULL])}
 
-\item{lhs}{the title of the LHS}
+\item{lhs}{the title of the LHS (default \code{`original`} [character])}
 
-\item{rhs}{the title of the RHS}
+\item{rhs}{the title of the RHS (default \code{`suggested`} [character])}
 
-\item{accept}{the button text for the LHS}
+\item{accept}{the button text for the LHS (default \code{`Save`} [character])}
 
-\item{rhs_accept}{the button text for the RHS}
+\item{rhs_accept}{the button text for the RHS (default \code{`Accept all`} [character])}
 
-\item{mode}{the language mode}
+\item{mode}{the language mode (default \code{`r`} [character])}
 }
 \value{
 Character string of the merged content, or stops with an error if cancelled.

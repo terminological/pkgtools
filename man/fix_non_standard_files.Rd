@@ -7,7 +7,7 @@
 fix_non_standard_files(pkg = ".", check)
 }
 \arguments{
-\item{pkg}{the package location}
+\item{pkg}{the package location (default \code{`.`} [character])}
 
 \item{check}{the results of a \code{devtools::check} command
 (will check automatically if not provided)}

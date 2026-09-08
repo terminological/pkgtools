@@ -2,7 +2,7 @@
 % Please edit documentation in R/roxygen_param.R
 \name{roxy_tag_rd.roxy_tag_dparam}
 \alias{roxy_tag_rd.roxy_tag_dparam}
-\title{Support for \verb{@dparam} tags}
+\title{Support for \verb{@dparam} tags (deprecated alias of \verb{@param})}
 \usage{
 \method{roxy_tag_rd}{roxy_tag_dparam}(x, base_path, env)
 }
@@ -17,8 +17,11 @@
 an \code{roxygen2::rd_section} (see \code{roxygen2} documentation)
 }
 \description{
-Replaces the default behaviour of a \verb{@param} tag and documents default
-parameters automatically.
+\verb{@dparam} is a deprecated alias of \verb{@param}, kept for backward
+compatibility and to be removed in pkgtools 2.0. It renders exactly like
+a \verb{@param} tag (a param section, description as-is); the default-value
+annotation is added later by \code{add_param_defaults()} in the \code{pkgtools_rd}
+roclet's process phase, so both tags behave identically.
 }
 \examples{
 # An example function definition:

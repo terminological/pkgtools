@@ -1,3 +1,22 @@
+# pkgtools 1.1.0
+
+## New features
+
+- `@param` tags are now automatically annotated with the parameter's
+  default value when the `pkgtools_rd` roclet is registered (e.g. via
+  `use_pkgtools()`). Parameters without defaults are left unchanged, so the
+  only documentation diff on first regeneration is the added annotations.
+  For multi-object topics (e.g. S3 methods) the annotation is only added
+  when all objects agree on the default.
+- `@dparam` is now a deprecated alias of `@param` (identical behaviour);
+  migrate existing `@dparam` tags to `@param`. `@dparam` will be removed in
+  pkgtools 2.0.
+
+## Fixed
+
+- `doc_formals()` could return a multi-line string for long default values
+  (`format()` wraps at 80 columns); it now returns a single line.
+
 # pkgtools 1.0.0
 
 ## Breaking changes

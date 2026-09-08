@@ -7,7 +7,7 @@
 pkgtools_style_transformer(..., width = 70)
 }
 \arguments{
-\item{width}{the max width of the code (excludes indent hence approximate)}
+\item{width}{the max width of the code (excludes indent hence approximate) (default \code{`70`} [numeric])}
 }
 \description{
 This transformer is adapted from \verb{https://github.com/gadenbuie/grkstyle}

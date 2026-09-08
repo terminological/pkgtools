@@ -7,11 +7,11 @@
 qcheck(pkg = ".", ..., args = "", quiet = FALSE)
 }
 \arguments{
-\item{pkg}{the path of the package to check}
+\item{pkg}{the path of the package to check (default \code{`.`} [character])}
 
-\item{args}{additional r cmd check args}
+\item{args}{additional r cmd check args (default \code{``} [character])}
 
-\item{quiet}{do it without producing messages}
+\item{quiet}{do it without producing messages (default \code{`FALSE`} [logical])}
 
 \item{...}{
   Additional named arguments passed on to \code{\link[devtools:check]{devtools::check}}\describe{

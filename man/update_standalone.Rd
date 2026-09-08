@@ -7,11 +7,11 @@
 update_standalone(repo = NULL, license = NULL, dependencies = NULL)
 }
 \arguments{
-\item{repo}{the github repository e.g. \code{organisation/project}}
+\item{repo}{the github repository e.g. \code{organisation/project} (default \code{`NULL`} [NULL])}
 
 \item{license}{a license URL (defaults to \verb{https://unlicense.org})}
 
-\item{dependencies}{a optional list of standalone filenames in the same repository}
+\item{dependencies}{a optional list of standalone filenames in the same repository (default \code{`NULL`} [NULL])}
 }
 \value{
 nothing, updates the RStudio editor content

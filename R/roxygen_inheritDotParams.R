@@ -96,7 +96,15 @@ roclet_process.roclet_pkgtools_rd = function(x, blocks, env, base_path) {
   for (depth in 1:3) {
     lapply(topics, inherit_dot_params, topics, env)
   }
+  # Restore the topic names dropped by the lapply() above - the next step
+  # needs the named list.
   names(topics) = topicNames
+  # Document default values for @param / @dparam tags using doc_formals()
+  # (design/dparam-as-param.md). Runs after the @inheritDotParams loop so
+  # the `...` entries it manages are final. Skipped automatically when the
+  # package does not register pkgtools_rd, because this hook only runs as
+  # part of this roclet's process method.
+  topics = add_param_defaults(blocks, topics)
   return(topics)
 }
 

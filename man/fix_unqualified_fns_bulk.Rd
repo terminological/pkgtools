@@ -12,12 +12,12 @@ fix_unqualified_fns_bulk(
 )
 }
 \arguments{
-\item{pkg}{the package}
+\item{pkg}{the package (default \code{`.`} [character])}
 
 \item{rDirectories}{the locations of the R code to fix (by default R scripts,
-tests, but not data-raw or vignettes)}
+tests, but not data-raw or vignettes) (default \code{`c(here::here("R"), here::here("tests/testthat"))`} [character])}
 
-\item{prioritise}{a list of package names to pick from first}
+\item{prioritise}{a list of package names to pick from first (default \code{`c("dplyr", "rlang", "stringr", "forcats", "ggplot2", "purrr",      "tidyr", "readr", "stats", "utils")`} [character])}
 }
 \value{
 a tibble with columns \code{path}, \code{pkg}, \code{name}, and \code{value} summarising

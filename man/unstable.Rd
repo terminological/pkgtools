@@ -16,7 +16,7 @@ unstable(
 \arguments{
 \item{path}{the package local development repository path. This assumes you
 have all your other package code in a sibling directory, e.g. \verb{~/Git/pkg1},
-\verb{~/Git/pkg2}}
+\verb{~/Git/pkg2} (default \code{`.`} [character])}
 
 \item{force}{Force installation, even if the remote state has not changed
 since the previous install.}
@@ -30,7 +30,7 @@ to "always". \code{TRUE} and \code{FALSE} are also accepted and correspond to
 
 \item{quiet}{If \code{TRUE}, suppress output.}
 
-\item{load_lib}{load the package using a library command}
+\item{load_lib}{load the package using a library command (default \code{`TRUE`} [logical])}
 
 \item{...}{
   Additional named arguments passed on to \code{\link[remotes:install_local]{remotes::install_local}}\describe{

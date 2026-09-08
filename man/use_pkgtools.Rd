@@ -2,12 +2,12 @@
 % Please edit documentation in R/use_unit.R
 \name{use_pkgtools}
 \alias{use_pkgtools}
-\title{Set up a package for pkgtools \verb{@unit} tag usage}
+\title{Set up a package for pkgtools roxygen tags}
 \usage{
 use_pkgtools(path = ".")
 }
 \arguments{
-\item{path}{character path to the package}
+\item{path}{character path to the package (default \code{`.`} [character])}
 }
 \value{
 Nothing: called for file system side effects.
@@ -16,14 +16,15 @@ Nothing: called for file system side effects.
 This function amends \code{DESCRIPTION} to register pkgtools as a build-time
 dependency, adds \code{pkgtools} to the Roxygen \code{packages} field, and registers
 the \code{pkgtools_rd} and \code{pkgtools_unit} roclets. Call it once when setting
-up a new package that will use \verb{@unit} and \verb{@dparam} custom roxygen tags,
-\verb{@inheritDotParams}, or to override \verb{@inherit_dot_params} behaviour.
+up a new package that will use the \verb{@unit} tag, automatic default-value
+annotations for \verb{@param} tags, or the \verb{@inheritDotParams} extension.
 }
 \details{
 The roclets are required for the generated features to work:
 \code{pkgtools_unit} writes the \code{testthat} files generated from \verb{@unit} tags
-(including for \verb{@noRd} functions), and \code{pkgtools_rd} adds the
-\verb{@inheritDotParams} extension to Rd rendering.
+(including for \verb{@noRd} functions), and \code{pkgtools_rd} extends Rd rendering
+with the \verb{@inheritDotParams} extension and the \verb{@param} default-value
+annotations.
 }
 \examples{
 if (FALSE) {

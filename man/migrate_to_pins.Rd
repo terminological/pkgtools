@@ -9,10 +9,10 @@ migrate_to_pins(pkg = ".", board = "data", migrate = NULL)
 \arguments{
 \item{pkg}{the package (defaults to current)}
 
-\item{board}{the board name (this is generally not exposed to user)}
+\item{board}{the board name (this is generally not exposed to user) (default \code{`data`} [character])}
 
 \item{migrate}{either "*" for all data files, a list of names or if null the
-user will be asked interactively.}
+user will be asked interactively. (default \code{`NULL`} [NULL])}
 }
 \value{
 nothing

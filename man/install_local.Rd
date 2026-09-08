@@ -16,11 +16,11 @@ install_local(
 \arguments{
 \item{path}{the package (defaults to \code{.})}
 
-\item{force}{do the install regardless of versions}
+\item{force}{do the install regardless of versions (default \code{`TRUE`} [logical])}
 
-\item{upgrade}{upgrade out of data CRAN packages}
+\item{upgrade}{upgrade out of data CRAN packages (default \code{`never`} [character])}
 
-\item{quiet}{do it quietly}
+\item{quiet}{do it quietly (default \code{`TRUE`} [logical])}
 
 \item{wd}{the project root directory of the current project (defaults to \code{here::here()})}
 

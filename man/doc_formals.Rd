@@ -9,14 +9,17 @@ doc_formals(fn, param = NULL, dname = deparse(substitute(param)))
 \arguments{
 \item{fn}{a function in the current package}
 
-\item{param}{a parameter (usually the same as the param block)}
+\item{param}{a parameter (usually the same as the param block) (default \code{`NULL`} [NULL])}
 }
 \value{
 a formatted string for inclusion in a Roxygen block
 }
 \description{
-this is intended to be used in a Roxygen tag to document the
-default value or allowable values of a function
+This formats the default value (or allowable values) of a function
+parameter as Rd text. Since pkgtools 1.1.0 it is called automatically
+for every \verb{@param} tag when the \code{pkgtools_rd} roclet is registered (see
+design/dparam-as-param.md); call it directly only to build the annotation
+by hand (the pre-1.1.0 workflow).
 }
 \examples{
 test_fn = function(

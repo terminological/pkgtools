@@ -9,9 +9,9 @@ standalone_snapshot(obj, .clip = interactive(), .as = deparse(substitute(obj)))
 \arguments{
 \item{obj}{the gold standard to test}
 
-\item{.clip}{copy the result to the clipboard (needs \code{clipr})}
+\item{.clip}{copy the result to the clipboard (needs \code{clipr}) (default \code{`interactive()`} [logical])}
 
-\item{.as}{what name to use for the comparison}
+\item{.as}{what name to use for the comparison (default \code{`deparse(substitute(obj))`} [character])}
 }
 \value{
 a character string with an \code{expect_equal()} expression, or

@@ -7,7 +7,7 @@
 sync_standalone_to_master(git_dir = fs::path_home("Git"))
 }
 \arguments{
-\item{git_dir}{absolute or relative path to git base directory (e.g. ~/Git)}
+\item{git_dir}{absolute or relative path to git base directory (e.g. ~/Git) (default \code{`fs::path_home("Git")`} [fs_path])}
 }
 \value{
 nothing used for side effects

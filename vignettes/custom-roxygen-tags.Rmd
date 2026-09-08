@@ -112,19 +112,17 @@ Rd rendering and roxygen2 does not render `@noRd` topics. Such functions get
 no "Unit tests" section in the Rd (there is no Rd file) — only the generated
 test file.
 
-## The `@dparam` Tag
+## Default-value Documentation for `@param`
 
-The `@dparam` tag documents the default value of a function parameter. It works
-in conjunction with `pkgtools::doc_formals()` to automatically generate
-documentation for parameter defaults.
-
-### Usage
+When the `pkgtools_rd` roclet is registered, plain `@param` tags are
+automatically annotated with the parameter's default value (evaluated via
+`pkgtools::doc_formals()` at documentation time):
 
 ```r
 #' My function
 #'
-#' @param arg a categorical variable: (default `option one`; allowed: `option one`, `option two`, `option three`)
-#' @param n a sample size: (default `123` [integer])
+#' @param arg a categorical variable
+#' @param n a sample size
 #' @return a vector
 #'
 my_func <- function(
@@ -136,15 +134,32 @@ my_func <- function(
 }
 ```
 
-The `doc_formals()` call is evaluated at documentation time and inserts
-the default value information into the Rd file.
+renders as:
 
-### Supported Patterns
+> \item{arg}{a categorical variable (default `option one`; allowed: `option one`, `option two`, `option three`)}
+>
+> \item{n}{a sample size (default `123` [integer])}
 
-- **`match.arg()` vectors**: Detects `match.arg()` calls and documents both
-  the default and allowed values.
-- **Atomic defaults**: Shows the default value and its type.
-- **Non-evaluable defaults**: Falls back to showing the unevaluated call.
+Details:
+
+- Parameters **without** a default are left exactly as written.
+- `match.arg()` vectors are documented with both the default and the
+  allowed values; other atomic defaults show the value and its class; an
+  unevaluable default shows the formatted call.
+- If the description already contains a default note (it contains
+  "(default"), no annotation is added, so hand-written notes are never
+  doubled.
+- For topics with multiple objects (e.g. S3 methods via `@rdname`), the
+  annotation is only added when all objects agree on the default; on
+  disagreement it is declined.
+- `...` parameters are not annotated (they are owned by the
+  `@inheritDotParams` extension).
+
+### The `@dparam` Tag (deprecated)
+
+`@dparam` is a deprecated alias of `@param` that behaves exactly the same
+way. It exists only for backward compatibility and will be removed in
+pkgtools 2.0 — migrate existing `@dparam` tags to `@param`.
 
 ## The `@inheritDotParams` Extension
 

@@ -7,7 +7,7 @@
 bump_dev_version(pkg = ".")
 }
 \arguments{
-\item{pkg}{the path to the package}
+\item{pkg}{the path to the package (default \code{`.`} [character])}
 }
 \value{
 the new version as a string (e.g. \code{"1.0.0.9000"})

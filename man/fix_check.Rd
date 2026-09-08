@@ -7,7 +7,7 @@
 fix_check(pkg = ".")
 }
 \arguments{
-\item{pkg}{the package to fix}
+\item{pkg}{the package to fix (default \code{`.`} [character])}
 }
 \value{
 nothing

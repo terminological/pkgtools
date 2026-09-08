@@ -16,7 +16,7 @@ find_and_replace(
 
 \item{replacement}{a replacement}
 
-\item{pkg}{the package to scan}
+\item{pkg}{the package to scan (default \code{`.`} [character])}
 
 \item{rDirectories}{the subdirectories (defaults to data-raw, R, vignettes, tests)}
 }
