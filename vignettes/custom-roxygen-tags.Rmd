@@ -218,9 +218,5 @@ diff viewer (original, suggestion, result) for merging changes.
    colocation of documentation and tests.
 2. **Use `@unit` for small, focused tests** — complex test fixtures are still
    better as standalone `testthat` blocks.
-3. **Use `@dparam` for parameters with meaningful defaults** — simple
-   parameters like `x` don't need documentation.
-4. **Run `devtools::document()` regularly** — `@unit` tests are only written
+3. **Run `devtools::document()` regularly** — `@unit` tests are only written
    when documentation is regenerated.
-5. **Review generated tests** — the auto-generated test wrapper includes
-   source location links; verify they point to the right function.
