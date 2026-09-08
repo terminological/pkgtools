@@ -1,10 +1,10 @@
 ---
-title: "Custom Roxygen Tags: @unit and @dparam"
+title: "Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams"
 author: "Robert Challen"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Custom Roxygen Tags: @unit and @dparam}
+  %\VignetteIndexEntry{Custom Roxygen Tags: @unit, @dparam, and @inheritDotParams}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
