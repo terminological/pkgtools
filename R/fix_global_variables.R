@@ -1,4 +1,4 @@
-#' Adds global variables identified at `R CMD check`` to a `globals.R` file
+#' Adds global variables identified at `R CMD check` to a `globals.R` file
 #'
 #' @param pkg the package location
 #' @param check the results of a `devtools::check` command
