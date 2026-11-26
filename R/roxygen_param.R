@@ -68,7 +68,7 @@ roxy_tag_rd.roxy_tag_dparam = function(x, base_path, env) {
   # (hence the function to run doc_formals() on) and the rendered topics -
   # a tag method does not. The previous implementation found the enclosing
   # block by walking the call stack, which is retired.
-  roxygen2::rd_section("param", setNames(x$val$description, x$val$name))
+  roxygen2::rd_section("param", stats::setNames(x$val$description, x$val$name))
 }
 
 # The Rd topic name a block contributes to.

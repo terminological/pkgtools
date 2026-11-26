@@ -1,5 +1,7 @@
 #' Reload a set of packages that are in development on the local machine
 #'
+#' **Deprecated since pkgtools 1.1.2.**
+#'
 #' Vignette building uses a new session. Any changes in current project or
 #' dependent locally developed projects are not tested unless the packages are
 #' all installed using `devtools::install_local(...)`. This causes problems when
@@ -58,6 +60,8 @@ unstable = function(
   quiet = TRUE,
   load_lib = TRUE
 ) {
+  lifecycle::deprecate_warn("1.1.2", "unstable()")
+
   # TODO: vectorise installation loop
   # TODO: use on.exit for session restart / sys.on.exit
   # TODO: verify we're in globalenv before restarting
@@ -95,7 +99,7 @@ unstable = function(
       by = "package"
     ) %>%
     dplyr::mutate(
-      isinstalled = !is.na(path),
+      isinstalled = !is.na(ondiskpath),
       ondiskmoddate = purrr::map_vec(
         ondiskpath,
         purrr::possibly(~ .latestchange(.x), otherwise = NA)

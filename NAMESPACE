@@ -46,6 +46,7 @@ export(use_standalone)
 export(use_template)
 export(what_has_changed)
 importFrom(magrittr,"%>%")
+importFrom(rlang,.data)
 importFrom(roxygen2,
   roclet,
   roclet_clean,

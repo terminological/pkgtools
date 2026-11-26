@@ -10,4 +10,6 @@ man/dot-data_description_template.Rd
 ^@design$
 ^AGENTS\.md$
 ^\.Rprofile$
+^\.mcp\.json$
+^\.sandbox$
 ^design$

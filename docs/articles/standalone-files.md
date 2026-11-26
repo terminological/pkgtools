@@ -20,11 +20,9 @@ Standalone files are useful when:
 - Your projects are managed by `renv` or have no dependency manager at
   all
 
-Standalone files are **not** suitable when:
-
-- You need formal package exports and NAMESPACE management
-- The codebase is large enough to warrant a dedicated package
-- You want CRAN or r-universe deployment
+Use an R package when you need formal exports, NAMESPACE management, or
+deployment to CRAN or r-universe, or when the codebase warrants a
+dedicated package.
 
 ## Project Structure
 
@@ -261,6 +259,8 @@ they appear in the `.RProfile` fenced block.
     to keep local and master in sync during active development
 6.  **License clearly**: choose a license in the YAML metadata;
     `https://unlicense.org` is the default (public domain)
+7.  Use `@unit` annotations to define tests, these travel with the
+    standalones and can be regenerated in the importing project.
 
 ## Troubleshooting
 

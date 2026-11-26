@@ -1,3 +1,12 @@
+# pkgtools 1.1.2
+
+- Deprecated `unstable()` through lifecycle. It now detects packages that
+  have never been installed.
+- Fixed filenames for remote standalone imports and temporary DESCRIPTION
+  cleanup after failed documentation.
+- Fixed Unicode escaping for supplementary characters, package check
+  diagnostics, and the getting-started and standalone guides.
+
 # pkgtools 1.1.0
 
 ## New features

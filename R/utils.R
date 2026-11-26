@@ -87,7 +87,7 @@
   readr::write_lines(x)
 }
 
-#' Escape non-ASCII characters in a string as \uXXXX sequences
+#' Escape non-ASCII characters as \uXXXX or \UXXXXXXXX sequences
 #' @unit
 #' testthat::expect_equal(
 #'   .escape_utf8("café\tcafé"),
@@ -97,9 +97,17 @@
 .escape_utf8 = function(x) {
   x %>%
     stringi::stri_escape_unicode() %>%
-    stringr::str_replace_all("\\\\u([0-9A-Fa-f]{4})", "@UTF\\1UTF@") %>%
-    stringi::stri_unescape_unicode() %>%
-    stringr::str_replace_all("@UTF([0-9A-Fa-f]{4})UTF@", "\\\\u\\1")
+    stringr::str_replace_all(
+      "\\\\(?:u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)",
+      function(escape) {
+        # Only Unicode escapes have more than two characters.
+        ifelse(
+          nchar(escape) > 2L,
+          escape,
+          stringi::stri_unescape_unicode(escape)
+        )
+      }
+    )
 }
 
 

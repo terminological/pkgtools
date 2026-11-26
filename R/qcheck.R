@@ -5,7 +5,9 @@
 #' executing code. Also optionally runs `spelling::spell_check_package()` and
 #' `urlchecker::url_check()` if those packages are installed.
 #'
-#' @inheritDotParams devtools::check
+#' @inheritDotParams devtools::check -run_dont_test
+#' @details Pass `run_dont_test = TRUE` through `...` to enable examples
+#'   marked with the Rd `donttest` tag when examples are enabled.
 #' @param pkg the path of the package to check
 #' @param args additional r cmd check args
 #' @param quiet do it without producing messages

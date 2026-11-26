@@ -30,14 +30,15 @@ below.
 
 ## Setup
 
-For packages using the `@unit` custom tag, run once:
+Run this once to enable pkgtools’ roxygen extensions in a package.
 
 ``` r
-pkgtools::use_unit_test()
+pkgtools::use_pkgtools()
 ```
 
-This adds `pkgtools` to the `Roxygen` packages field and the
-`Config/Needs/build` field of your `DESCRIPTION`.
+This registers `pkgtools_rd` for parameter documentation and
+`pkgtools_unit` for test generation from `@unit` tags. It also records
+pkgtools as a build dependency in `DESCRIPTION`.
 
 ## When to Use Each Feature
 
@@ -78,6 +79,9 @@ Fixes](https://terminological.github.io/pkgtools/articles/bulk-fixes.md)
 
 **Use when:** You develop multiple packages locally and need to keep
 them in sync during vignette building or testing.
+
+[`unstable()`](https://terminological.github.io/pkgtools/reference/unstable.md)
+is deprecated as of pkgtools 1.1.2. Existing calls still work.
 
 ``` r
 # Update the current package and all local dependencies:

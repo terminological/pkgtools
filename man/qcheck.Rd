@@ -31,10 +31,6 @@ performs a number of CRAN incoming checks that require remote access.}
 number of CRAN incoming checks.}
 \item{\code{force_suggests}}{Sets _R_CHECK_FORCE_SUGGESTS_. If FALSE (the
 default), check will proceed even if all suggested packages aren't found.}
-\item{\code{run_dont_test}}{Sets --run-donttest so that examples surrounded in
-\donttest{} are also run. When cran = TRUE, this only affects R 3.6 and
-earlier; in R 4.0, code in \donttest{} is always run as part of CRAN
-submission.}
 \item{\code{env_vars}}{Environment variables set during R CMD check}
 \item{\code{check_dir}}{Path to a directory where the check is performed.
 If this is not NULL, then the a temporary directory is used, that
@@ -60,6 +56,10 @@ Runs \verb{R CMD check} with \code{--no-examples --no-tests --ignore-vignettes} 
 catch structural issues (imports, global variables, encoding) without
 executing code. Also optionally runs \code{spelling::spell_check_package()} and
 \code{urlchecker::url_check()} if those packages are installed.
+}
+\details{
+Pass \code{run_dont_test = TRUE} through \code{...} to enable examples
+marked with the Rd \code{donttest} tag when examples are enabled.
 }
 \examples{
 if (FALSE) {

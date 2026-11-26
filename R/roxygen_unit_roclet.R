@@ -277,7 +277,10 @@ roclet_clean.roclet_pkgtools_unit = function(x, base_path) {
     # would rewrite (and bump the mtime of) every test-unit-*.R file.
     last_updated = suppressWarnings(max(
       metadata %>%
-        dplyr::filter(topic == spec$topic, file == test_path_rel) %>%
+        dplyr::filter(
+          .data$topic == spec$topic,
+          .data$file == test_path_rel
+        ) %>%
         dplyr::pull(updated)
     ))
     if (fs::file_exists(test_path) &&
@@ -371,7 +374,7 @@ roclet_clean.roclet_pkgtools_unit = function(x, base_path) {
       metadata,
       dplyr::tibble(file = test_path_rel, topic = spec$topic, updated = Sys.time())
     ) %>%
-      dplyr::group_by(file, topic) %>%
+      dplyr::group_by(.data$file, .data$topic) %>%
       dplyr::filter(updated == max(updated)) %>%
       dplyr::ungroup()
     wrote = TRUE

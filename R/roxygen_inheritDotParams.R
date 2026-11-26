@@ -498,7 +498,7 @@ get_tags = function(rd, tag) {
 has_topic = function(topic, package) {
   tryCatch(
     {
-      out = exec("help", topic, package, .env = global_env())
+      out = rlang::exec("help", topic, package, .env = globalenv())
       inherits(out, "dev_topic") ||
         (inherits(out, "help_files_with_topic") && length(out) == 1)
     },

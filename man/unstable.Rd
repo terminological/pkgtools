@@ -66,12 +66,14 @@ a tibble with columns \code{package}, \code{gitpath}, \code{gitmoddate}, \code{v
 version), and \code{old_version}, or \code{NULL} if there were no packages to update.
 }
 \description{
+\strong{Deprecated since pkgtools 1.1.2.}
+}
+\details{
 Vignette building uses a new session. Any changes in current project or
 dependent locally developed projects are not tested unless the packages are
 all installed using \code{devtools::install_local(...)}. This causes problems when
 developing multiple packages in parallel.
-}
-\details{
+
 This function assumes the \code{path} variable is a path to a package which is under
 version control in a Git directory. Other dependencies to this package may
 also be under development in sibling directories. The aim is to install the

@@ -91,16 +91,16 @@ use_standalone = function(
   if (!use_local) {
     if (is.null(file)) {
       remote_files = .find_github_standalones(repo_spec, ref = ref, host = host)
-      remote_file = standalone_choose(remote_files)
+      file = standalone_choose(remote_files)
     } else {
-      remote_file = as_standalone_file(file)
+      file = as_standalone_file(file)
     }
   }
 
-  dest_path = fs::path(wd, "R", gsub("standalone-", "import-standalone-", file))
+  src_path = fs::path("R", file)
+  dest_path = fs::path(wd, "R", sub("^standalone-", "import-standalone-", file))
 
   if (!use_local) {
-    src_path = fs::path("R", remote_file)
     lines <- read_github_file(
       repo_spec,
       path = src_path,
@@ -108,7 +108,6 @@ use_standalone = function(
       host = host
     )
   } else {
-    src_path = fs::path("R", file)
     lines = readr::read_lines(local_file)
   }
 

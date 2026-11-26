@@ -2,7 +2,8 @@
 
 Runs `R CMD check` with `--no-examples --no-tests --ignore-vignettes` to
 catch structural issues (imports, global variables, encoding) without
-executing code. Also optionally runs `spelling::spell_check_package()`
+executing code. Also optionally runs
+[`spelling::spell_check_package()`](https://docs.ropensci.org/spelling/reference/spell_check_package.html)
 and
 [`urlchecker::url_check()`](https://urlchecker.r-lib.org/reference/url_check.html)
 if those packages are installed.
@@ -72,12 +73,6 @@ qcheck(pkg = ".", ..., args = "", quiet = FALSE)
   :   Sets \_R_CHECK_FORCE_SUGGESTS\_. If FALSE (the default), check
       will proceed even if all suggested packages aren't found.
 
-  `run_dont_test`
-
-  :   Sets –run-donttest so that examples surrounded in are also run.
-      When cran = TRUE, this only affects R 3.6 and earlier; in R 4.0,
-      code in is always run as part of CRAN submission.
-
   `env_vars`
 
   :   Environment variables set during R CMD check
@@ -117,6 +112,11 @@ qcheck(pkg = ".", ..., args = "", quiet = FALSE)
 ## Value
 
 a check result (list) or `invisible(check)`
+
+## Details
+
+Pass `run_dont_test = TRUE` through `...` to enable examples marked with
+the Rd `donttest` tag when examples are enabled.
 
 ## Examples
 

@@ -34,11 +34,9 @@ Standalone files are useful when:
   (improving reproducibility)
 - Your projects are managed by `renv` or have no dependency manager at all
 
-Standalone files are also suitable when:
-
-- You need formal package exports and NAMESPACE management
-- The codebase is large enough to warrant a dedicated package
-- You want CRAN or r-universe deployment
+Use an R package when you need formal exports, NAMESPACE management, or
+deployment to CRAN or r-universe, or when the codebase warrants a dedicated
+package.
 
 ## Project Structure
 

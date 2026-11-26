@@ -1,9 +1,6 @@
 # Reload a set of packages that are in development on the local machine
 
-Vignette building uses a new session. Any changes in current project or
-dependent locally developed projects are not tested unless the packages
-are all installed using `devtools::install_local(...)`. This causes
-problems when developing multiple packages in parallel.
+**Deprecated since pkgtools 1.1.2.**
 
 ## Usage
 
@@ -115,6 +112,11 @@ version), and `old_version`, or `NULL` if there were no packages to
 update.
 
 ## Details
+
+Vignette building uses a new session. Any changes in current project or
+dependent locally developed projects are not tested unless the packages
+are all installed using `devtools::install_local(...)`. This causes
+problems when developing multiple packages in parallel.
 
 This function assumes the `path` variable is a path to a package which
 is under version control in a Git directory. Other dependencies to this

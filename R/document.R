@@ -33,8 +33,8 @@ document = function(project.dir = ".", roclets = NULL, quiet = FALSE) {
       ),
       file = desc_path
     )
-    devtools::document(project.dir, roclets = "rd", quiet)
-    unlink(desc_path)
+    on.exit(unlink(desc_path), add = TRUE)
+    devtools::document(project.dir, roclets = "rd", quiet = quiet)
   } else {
     devtools::document(project.dir, roclets, quiet)
   }
