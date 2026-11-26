@@ -95,3 +95,21 @@ with valid Rd markup.
 included in the package. Exclude both from source builds.
 
 **Resolved in 1.1.2.** `.Rbuildignore` excludes both paths.
+
+## 10. Standalone YAML rejects an explicitly empty imports list
+
+A fixture with `imports: []` failed with `Invalid dependencies
+specification`. The YAML reader returns an empty list for that value.
+Omitting `imports` works. Treat an empty list as no imports while
+continuing to validate nonempty dependency declarations.
+
+**Resolved in 1.1.3.** An empty YAML sequence contributes no imports. Valid package names are still collected and malformed populated declarations are rejected.
+
+## 11. Inherited documentation flattens lifecycle badges to text
+
+The `cleanup` argument inherited from `devtools::check()` displays the
+badge's URL, image name, and attributes inline. The `rd2text()` helper
+flattens nested Rd content with `unlist()`. Preserve the meaning of the
+badge without emitting its markup attributes as visible text.
+
+**Resolved in 1.1.3.** Inherited HTML conditionals use their text fallback. Regenerated `qcheck()` help shows the lifecycle stage without the image URL or attributes.

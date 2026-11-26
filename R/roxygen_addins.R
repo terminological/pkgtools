@@ -13,7 +13,7 @@
 #' This is installed as an RStudio add in and can be given a keyboard shortcut
 #' through `Tools` > `Modify Keyboard Shortcuts...`
 #'
-#' @concept edit
+#' @concept rstudio
 #' @returns nothing
 #' @export
 run_commented_code = function() {
@@ -62,7 +62,7 @@ run_commented_code = function() {
 
 #' Switch global variable for hash based test case.
 #'
-#' @concept edit
+#' @concept rstudio
 #' @returns nothing
 #' @export
 switch_standalone_snapshot = function() {
@@ -135,10 +135,9 @@ switch_standalone_snapshot = function() {
 #' @param .clip copy the result to the clipboard (needs `clipr`)
 #' @param .as what name to use for the comparison
 #'
-#' @return a character string with an `expect_equal()` expression, or
-#'   `invisible(out)` if `.clip = TRUE` and `clipr` is available
+#' @return The formatted lines of an `expect_equal()` expression as a character
+#'   vector. The result is invisible if copied to the clipboard.
 #' @keywords internal
-#' @export
 standalone_snapshot = function(
   obj,
   .clip = interactive(),
@@ -167,7 +166,7 @@ standalone_snapshot = function(
 
 #' Switch expression for equality based test case.
 #'
-#' @concept edit
+#' @concept rstudio
 #' @returns nothing
 #' @export
 switch_expect_equals = function() {

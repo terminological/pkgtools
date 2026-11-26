@@ -416,14 +416,13 @@ standalone_imports = function(wd) {
   )) {
     lines = readr::read_lines(file)
     yaml = .parse_yaml(lines)
-    as_chr_field <- function(field) {
-      if (!is.null(field) && !is.character(field)) {
-        stop("Invalid dependencies specification in ", file)
-      }
-      if (is.null(field)) character() else field
+    imports <- yaml$imports
+    if (is.null(imports) || identical(imports, list())) {
+      next
     }
-    # deps <- as_chr_field(yaml$dependencies)
-    imports <- as_chr_field(yaml$imports)
+    if (!is.character(imports)) {
+      stop("Invalid dependencies specification in ", file)
+    }
     imports <- dplyr::bind_rows(lapply(imports, parse_version))
     out = dplyr::bind_rows(out, imports)
   }

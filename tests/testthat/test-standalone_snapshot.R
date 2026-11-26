@@ -69,3 +69,10 @@ test_that("standalone_snapshot result is valid R code", {
 
   expect_silent(parse(text = result))
 })
+
+test_that("standalone_snapshot is an internal helper", {
+  expect_false("standalone_snapshot" %in% getNamespaceExports("pkgtools"))
+  result <- standalone_snapshot(42, .clip = FALSE, .as = "snapshot_fixture")
+  expect_gt(length(result), 1L)
+  expect_silent(parse(text = result))
+})

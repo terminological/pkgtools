@@ -14,8 +14,8 @@ standalone_snapshot(obj, .clip = interactive(), .as = deparse(substitute(obj)))
 \item{.as}{what name to use for the comparison (default \code{`deparse(substitute(obj))`} [character])}
 }
 \value{
-a character string with an \code{expect_equal()} expression, or
-\code{invisible(out)} if \code{.clip = TRUE} and \code{clipr} is available
+The formatted lines of an \code{expect_equal()} expression as a character
+vector. The result is invisible if copied to the clipboard.
 }
 \description{
 \code{testthat} does not use hash based checking anymore, in favour of snapshots.

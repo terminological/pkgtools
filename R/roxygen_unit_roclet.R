@@ -344,8 +344,7 @@ roclet_clean.roclet_pkgtools_unit = function(x, base_path) {
       )
     }
 
-    # Style the generated code to pkgtools conventions (styler-based, with
-    # the pkgtools transformer that forces `=` over `<-`).
+    # Format the generated code with the pkgtools styler.
     raw_code = paste0("  ", as.character(style_text(raw_code)), collapse = "\n")
 
     # Replace the existing fence for this topic, or append a new one before

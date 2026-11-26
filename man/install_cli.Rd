@@ -10,6 +10,9 @@ install_cli()
 nothing
 }
 \description{
+\strong{Deprecated since pkgtools 1.1.4.}
+}
+\details{
 Creates symlinks from \code{system.file("pkgtools", "*.R")} into
 \verb{~/.local/bin/}, allowing each exported function to be run as a command-line
 script.

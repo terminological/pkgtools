@@ -35,7 +35,7 @@ default), check will proceed even if all suggested packages aren't found.}
 \item{\code{check_dir}}{Path to a directory where the check is performed.
 If this is not NULL, then the a temporary directory is used, that
 is cleaned up when the returned object is garbage collected.}
-\item{\code{cleanup}}{htmlhttps://lifecycle.r-lib.org/articles/stages.html#deprecatedlifecycle-deprecated.svgoptions: alt='[Deprecated]'[Deprecated] See check_dir for details.}
+\item{\code{cleanup}}{[Deprecated] See check_dir for details.}
 \item{\code{vignettes}}{If FALSE, do not build or check vignettes, equivalent to
 using args = '--ignore-vignettes' and build_args = '--no-build-vignettes'.}
 \item{\code{error_on}}{Whether to throw an error on R CMD check failures. Note

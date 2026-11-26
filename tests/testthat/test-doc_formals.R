@@ -8,16 +8,16 @@ test_that("doc_formals returns correct output for match.arg parameters", {
     return(arg)
   }
 
-  expect_match(doc_formals(test_fn, arg), "option one")
-  expect_match(doc_formals(test_fn, arg), "allowed:")
-  expect_match(doc_formals(test_fn, arg), "default")
+  expect_match(.format_formal_default(test_fn, "arg"), "option one")
+  expect_match(.format_formal_default(test_fn, "arg"), "allowed:")
+  expect_match(.format_formal_default(test_fn, "arg"), "default")
 })
 
 test_that("doc_formals returns output for atomic default values", {
   test_fn <- function(num = 123) {
     num
   }
-  result <- doc_formals(test_fn, num)
+  result <- .format_formal_default(test_fn, "num")
   expect_match(result, "123")
   expect_match(result, "default")
 })
@@ -26,18 +26,22 @@ test_that("doc_formals returns source for unevaluated defaults", {
   test_fn <- function(ghi = sum(1, 2)) {
     ghi
   }
-  result <- doc_formals(test_fn, ghi)
+  result <- .format_formal_default(test_fn, "ghi")
   expect_match(result, "sum")
 })
 
-test_that("doc_formals handles missing parameters", {
-  test_fn <- function(a = 1, b = 2) {
-    a + b
-  }
-  # When parameter doesn't exist in function, doc_formals returns formatted NULL
-  result <- doc_formals(test_fn, nonexistent_param)
-  expect_true(is.character(result))
-  expect_true(nchar(result) > 0)
+test_that("doc_formals warns and distinguishes absent parameters from NULL", {
+  withr::local_options(list(lifecycle_verbosity = "warning"))
+  test_fn <- function(x = NULL, y) x
+  expect_warning(
+    result <- doc_formals(test_fn, nonexistent_param),
+    class = "lifecycle_warning_deprecated"
+  )
+  expect_identical(result, "")
+
+  withr::local_options(list(lifecycle_verbosity = "quiet"))
+  expect_identical(doc_formals(test_fn, y), "")
+  expect_match(doc_formals(test_fn, x), "[NULL]", fixed = TRUE)
 })
 
 test_that("doc_formals handles single-value match.arg correctly", {
@@ -45,6 +49,6 @@ test_that("doc_formals handles single-value match.arg correctly", {
     arg <- match.arg(arg)
     arg
   }
-  result <- doc_formals(test_fn, arg)
+  result <- .format_formal_default(test_fn, "arg")
   expect_match(result, "single")
 })

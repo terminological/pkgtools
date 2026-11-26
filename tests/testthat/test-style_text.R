@@ -20,12 +20,17 @@ test_that("style_text handles long lines with width parameter", {
   expect_true(length(result) > 1)
 })
 
-test_that("style_text formats short lines consistently", {
-  code <- "x <- 1"
-  result <- style_text(code)
-  expect_true(is.character(result))
-  # pkgtools style converts <- to =
-  expect_true(any(grepl("x.*=.*1", result)))
+test_that("style_text preserves assignments unless equals conversion is enabled", {
+  withr::local_options(list(pkgtools.equals_for_assigment = NULL))
+  expect_identical(as.character(style_text("x <- 1")), "x <- 1")
+  expect_identical(as.character(style_text("x = 1")), "x = 1")
+
+  withr::local_options(list(pkgtools.equals_for_assigment = TRUE))
+  expect_identical(as.character(style_text("x <- 1")), "x = 1")
+  expect_identical(as.character(style_text("x <<- 1")), "x <<- 1")
+
+  withr::local_options(list(pkgtools.equals_for_assigment = FALSE))
+  expect_identical(as.character(style_text("x <- 1")), "x <- 1")
 })
 
 test_that("style_text preserves comments", {

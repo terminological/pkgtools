@@ -9,53 +9,18 @@ doc_formals(fn, param = NULL, dname = deparse(substitute(param)))
 \arguments{
 \item{fn}{a function in the current package}
 
-\item{param}{a parameter (usually the same as the param block) (default \code{`NULL`} [NULL])}
+\item{param}{an unquoted parameter name (default \code{`NULL`} [NULL])}
+
+\item{dname}{the parameter name as a string, derived from \code{param} by default (default \code{`deparse(substitute(param))`} [character])}
 }
 \value{
-a formatted string for inclusion in a Roxygen block
+An Rd annotation, or an empty string for a missing parameter or a
+parameter with no default. A declared \code{NULL} default is documented.
 }
 \description{
-This formats the default value (or allowable values) of a function
-parameter as Rd text. Since pkgtools 1.1.0 it is called automatically
-for every \verb{@param} tag when the \code{pkgtools_rd} roclet is registered (see
-design/dparam-as-param.md); call it directly only to build the annotation
-by hand (the pre-1.1.0 workflow).
-}
-\examples{
-test_fn = function(
-    arg = c("option one", "option two", "option three"),
-    def = 123,
-    ghi = def * 2
-) {
-  arg = match.arg(arg)
-}
-
-# In a roxygen block:
-# \deqn{r}{doc_formals(test_fn, arg)}
-
-doc_formals(test_fn, arg)
-doc_formals(test_fn, def)
-doc_formals(test_fn, ghi)
-#' A test function
-#'
-#' @param arg a set of descriptions: `r doc_formals(test_fn, arg)`
-#' @param def a set of descriptions: `r doc_formals(test_fn, def)`
-#' @param ghi a set of descriptions: `r doc_formals(test_fn, ghi)`
-#'
-#' @ return nothing
-test_fn = function(
-    arg = c("option one","option two","option three"),
-    def = 123,
-    ghi = def*2
-) {
-  arg = match.arg(arg)
-}
-
-# @param arg a set of descriptions: `r doc_formals(test_fn, arg)`
-
-doc_formals(test_fn, arg)
-doc_formals(test_fn, def)
-doc_formals(test_fn, geh)
+\strong{Deprecated since pkgtools 1.1.3.} Register the \code{pkgtools_rd} roclet
+with \code{\link[=use_pkgtools]{use_pkgtools()}} and document parameters with plain \verb{@param} tags.
+The roclet adds each default automatically during documentation.
 }
 \concept{code}
 \keyword{internal}

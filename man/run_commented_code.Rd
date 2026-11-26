@@ -17,4 +17,4 @@ code or code in other tags e.g. \verb{@unit} to be executed
 This is installed as an RStudio add in and can be given a keyboard shortcut
 through \code{Tools} > \verb{Modify Keyboard Shortcuts...}
 }
-\concept{edit}
+\concept{rstudio}

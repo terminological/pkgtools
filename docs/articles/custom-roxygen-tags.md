@@ -113,10 +113,10 @@ only the generated test file.
 ## Default-value Documentation for `@param`
 
 When the `pkgtools_rd` roclet is registered, plain `@param` tags are
-automatically annotated with the parameter’s default value (evaluated
-via
-[`pkgtools::doc_formals()`](https://terminological.github.io/pkgtools/reference/doc_formals.md)
-at documentation time):
+automatically annotated with the parameter’s default value at
+documentation time. Use plain `@param` tags in place of inline calls to
+the deprecated
+[`pkgtools::doc_formals()`](https://terminological.github.io/pkgtools/reference/doc_formals.md).
 
 ``` r
 #' My function

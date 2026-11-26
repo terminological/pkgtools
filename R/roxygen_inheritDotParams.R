@@ -300,7 +300,7 @@ topic_params = function(x) {
 # RD file processing ----
 
 rd2text = function(x, package) {
-  x = tweak_links(x, package)
+  x = prepare_inherited_rd(x, package)
   # TODO Roxygen2 has a complex way of gettng the text out of an Rd.
   # Not clear to me whether it is needed, and it is thwoing a mysterious error
   # Seen end for implementation of as_character_rd
@@ -308,11 +308,17 @@ rd2text = function(x, package) {
   paste(chr, collapse = "")
 }
 
-# Convert relative to absolute links
-tweak_links = function(x, package) {
+# Prepare external Rd for inclusion in plain text.
+prepare_inherited_rd = function(x, package) {
   tag = attr(x, "Rd_tag")
 
   if (is.list(x)) {
+    # Use the text branch of HTML conditionals, including lifecycle badges.
+    if (identical(tag, "\\ifelse") &&
+        identical(trimws(paste(unlist(x[[1L]]), collapse = "")), "html")) {
+      return(prepare_inherited_rd(x[[3L]], package))
+    }
+
     if (!is.null(tag) && tag == "\\link") {
       opt = attr(x, "Rd_option")
       if (is.null(opt)) {
@@ -330,7 +336,7 @@ tweak_links = function(x, package) {
         }
       }
     } else if (length(x) > 0) {
-      x[] = lapply(x, tweak_links, package = package)
+      x[] = lapply(x, prepare_inherited_rd, package = package)
     }
   }
 

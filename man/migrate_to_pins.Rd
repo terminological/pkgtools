@@ -18,6 +18,9 @@ user will be asked interactively. (default \code{`NULL`} [NULL])}
 nothing
 }
 \description{
+\strong{Deprecated since pkgtools 1.1.4.}
+}
+\details{
 This function makes multiple changes to the package. It adds packaged data
 files from the \code{data} directory to a \code{pkgdown} github published pin board and
 constructs a minimal set of functions with the same names as the data to

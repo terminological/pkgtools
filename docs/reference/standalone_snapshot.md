@@ -29,5 +29,5 @@ standalone_snapshot(obj, .clip = interactive(), .as = deparse(substitute(obj)))
 
 ## Value
 
-a character string with an `expect_equal()` expression, or
-`invisible(out)` if `.clip = TRUE` and `clipr` is available
+The formatted lines of an `expect_equal()` expression as a character
+vector. The result is invisible if copied to the clipboard.

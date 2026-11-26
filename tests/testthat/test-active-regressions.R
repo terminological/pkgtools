@@ -82,3 +82,35 @@ test_that("help lookup resolves only existing topics", {
   expect_true(has_topic("head", "utils"))
   expect_false(has_topic("pkgtools_missing_topic_fixture", "utils"))
 })
+
+test_that("standalone imports accept empty YAML sequences", {
+  project <- withr::local_tempdir()
+  dir.create(file.path(project, "R"))
+  empty <- file.path(project, "R", "import-standalone-empty.R")
+  populated <- file.path(project, "R", "import-standalone-populated.R")
+  writeLines(c("# ---", "# imports: []", "# ---"), empty)
+  writeLines(c("# ---", "# imports: [rlang]", "# ---"), populated)
+
+  expect_identical(standalone_imports(project)$pkg, "rlang")
+
+  writeLines(c("# ---", "# imports: {package: rlang}", "# ---"), empty)
+  expect_error(standalone_imports(project), "Invalid dependencies specification")
+})
+
+test_that("inherited help uses the text fallback for lifecycle badges", {
+  connection <- textConnection(c(
+    "\\arguments{",
+    paste0(
+      "\\item{cleanup}{",
+      lifecycle::badge("deprecated"),
+      " See \\code{check_dir} for details.}"
+    ),
+    "}"
+  ))
+  on.exit(close(connection), add = TRUE)
+  inherited <- topic_params(tools::parse_Rd(connection))
+  expect_identical(
+    unname(inherited[["cleanup"]]),
+    "[Deprecated] See check_dir for details."
+  )
+})

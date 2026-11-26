@@ -1,10 +1,10 @@
 # Update a fenced block within a file with new content based on a template
 
-This function looks for a fenced section (typically of code) with
-markers defined by `.start_glue` and `.end_glue` and replaces them with
-the evaluated template content. If no matching sections are found the
-new code is inserted before the matched `.insert_before` marker (or at
-the end if that is not found)
+This internal helper replaces the entire region delimited by
+`.start_glue` and `.end_glue` with the rendered template, including the
+markers. Edits inside that region are discarded. If the region is
+absent, the helper inserts the new block before `.insert_before` or at
+the end of the file.
 
 ## Usage
 

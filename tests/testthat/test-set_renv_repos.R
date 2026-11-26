@@ -83,3 +83,24 @@ test_that("set_renv_repos stops on missing lockfile", {
 
   unlink(test_dir, recursive = TRUE)
 })
+
+test_that("set_renv_repos rejects unnamed entries without editing the lockfile", {
+  test_dir <- withr::local_tempdir()
+  lockfile <- file.path(test_dir, "renv.lock")
+  original <- '{"R":{"Repositories":[]}}'
+  writeLines(original, lockfile)
+
+  expect_error(
+    set_renv_repos("https://example.org", .wd = test_dir),
+    "Every repository must be named"
+  )
+  expect_error(
+    set_renv_repos(CRAN = "https://example.org", "unnamed", .wd = test_dir),
+    "Every repository must be named"
+  )
+  expect_identical(readLines(lockfile), original)
+
+  repos <- list(CRAN = "https://example.org")
+  set_renv_repos(!!!repos, .wd = test_dir)
+  expect_identical(jsonlite::read_json(lockfile)$R$Repositories[[1]]$Name, "CRAN")
+})

@@ -1,5 +1,7 @@
 #' Migrate package data to a github hosted pin board
 #'
+#' **Deprecated since pkgtools 1.1.4.**
+#'
 #' This function makes multiple changes to the package. It adds packaged data
 #' files from the `data` directory to a `pkgdown` github published pin board and
 #' constructs a minimal set of functions with the same names as the data to
@@ -25,6 +27,8 @@
 #'   migrate_to_pins(migrate = c("mtcars", "iris"))
 #' }
 migrate_to_pins = function(pkg = ".", board = "data", migrate = NULL) {
+  lifecycle::deprecate_warn("1.1.4", "migrate_to_pins()")
+
   pkg = devtools::as.package(pkg)
   devtools::load_all(pkg$path)
 

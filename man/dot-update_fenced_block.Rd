@@ -44,10 +44,10 @@ A character vector of the updated content of the file. Does not
 write the file
 }
 \description{
-This function looks for a fenced section (typically of code) with markers defined by
-\code{.start_glue} and \code{.end_glue} and replaces them with the evaluated template
-content. If no matching sections are found the new code is inserted before the
-matched \code{.insert_before} marker (or at the end if that is not found)
+This internal helper replaces the entire region delimited by \code{.start_glue}
+and \code{.end_glue} with the rendered template, including the markers. Edits
+inside that region are discarded. If the region is absent, the helper
+inserts the new block before \code{.insert_before} or at the end of the file.
 }
 \keyword{internal}
 

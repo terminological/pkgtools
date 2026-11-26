@@ -4,6 +4,9 @@
 #' that it will break apart long lines regardless of their initial line breaks
 #' to try and fit them into a set width. It does not unbreak lines.
 #'
+#' Assignment operators are preserved by default. Set
+#' `options(pkgtools.equals_for_assigment = TRUE)` to convert `<-` to `=`.
+#'
 #' @inheritParams styler::style_text
 #' @inheritDotParams styler::style_text -text -transformers
 #' @inheritDotParams pkgtools_style_transformer
@@ -55,19 +58,22 @@ pkgtools_style_transformer = function(
     package = "pkgtools"
   ))
 
-  tidy_style$token$force_assignment_op = function(pd) {
-    to_replace = pd$token == "LEFT_ASSIGN"
-    # pretect against changing globalAssign operator, which does not have a unique defined token.
-    if (any(to_replace)) {
-      to_replace = to_replace & pd$text != "<<-"
+  if (isTRUE(getOption("pkgtools.equals_for_assigment", FALSE))) {
+    # Keep styler's cache separate for the two assignment modes.
+    tidy_style$style_guide_name = sub(
+      "@", "-equals@", tidy_style$style_guide_name, fixed = TRUE
+    )
+    tidy_style$token$force_assignment_op = function(pd) {
+      to_replace = pd$token == "LEFT_ASSIGN" & pd$text == "<-"
+      pd$token[to_replace] = "EQ_ASSIGN"
+      pd$text[to_replace] = "="
+      pd
     }
-
-    pd$token[to_replace] = "EQ_ASSIGN"
-    pd$text[to_replace] = "="
-    pd
+    tidy_style$transformers_drop$token$force_assignment_op = "LEFT_ASSIGN"
+  } else {
+    tidy_style$token$force_assignment_op = NULL
+    tidy_style$transformers_drop$token$force_assignment_op = NULL
   }
-
-  tidy_style$transformers_drop$token$force_assignment_op = "LEFT_ASSIGN"
 
   # line breaks between *all* arguments if line breaks between *any*
   tidy_style$line_break$set_linebreak_each_argument_if_multi_line = function(

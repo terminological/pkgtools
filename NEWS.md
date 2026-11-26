@@ -1,3 +1,19 @@
+# pkgtools 1.1.4
+
+- Deprecated `install_cli()` and `migrate_to_pins()` through lifecycle.
+- Grouped the three RStudio addins in the function reference.
+
+# pkgtools 1.1.3
+
+- `set_renv_repos()` requires named repository URLs.
+- `style_text()` preserves assignment operators by default. Set
+  `options(pkgtools.equals_for_assigment = TRUE)` to convert `<-` to `=`.
+- `standalone_snapshot()` is now internal. Its RStudio addin is still available.
+- Deprecated `doc_formals()` in favour of automatic default documentation for
+  `@param`. The deprecated helper returns an empty string for absent formals.
+- Standalone metadata accepts `imports: []`. Inherited help displays the
+  text label for lifecycle badges.
+
 # pkgtools 1.1.2
 
 - Deprecated `unstable()` through lifecycle. It now detects packages that

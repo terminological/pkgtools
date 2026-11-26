@@ -1,18 +1,25 @@
 #' Adds new repositories to the beginning of an `renv` lockfile
 #'
 #' Sets custom repositories (e.g. r-universe repositories) in a `renv`
-#' lockfile to override CRAN repositories. This is a persistent change can be
-#' undone by manual editing of the lockfile.
+#' lockfile to override CRAN repositories. The repository names and URLs are
+#' written to the lockfile.
 #'
 #' @concept renv
 #'
-#' @param ... a named list of repository urls
+#' @param ... named repository URLs, with the repository name as the argument name
 #' @param .wd the working directory (defaults to `here::here()`)
 #'
 #' @return nothing
 #' @export
+#' @examples
+#' if (FALSE) {
+#'   set_renv_repos(terminological = "https://terminological.r-universe.dev")
+#' }
 set_renv_repos = function(..., .wd = here::here()) {
   repos = rlang::list2(...)
+  if (any(!nzchar(rlang::names2(repos)))) {
+    cli::cli_abort("Every repository must be named.")
+  }
   lockfile = fs::path(.wd, "renv.lock")
   if (!fs::file_exists(lockfile)) {
     stop("No lock file found at ", lockfile)

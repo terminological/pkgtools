@@ -86,7 +86,8 @@ The YAML metadata block contains:
 - **last-updated**: date the file was last modified
 - **license**: license URL (defaults to `https://unlicense.org`)
 - **dependencies**: other standalone files in the same repo (for cross-references)
-- **imports**: R packages required by this file
+- **imports**: R packages required by this file. Use `imports: []` to
+  declare that the file has no package imports.
 
 ## Importing Standalone Files
 

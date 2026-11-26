@@ -1,68 +1,41 @@
 #' Document default formal parameters in a function
 #'
-#' This formats the default value (or allowable values) of a function
-#' parameter as Rd text. Since pkgtools 1.1.0 it is called automatically
-#' for every `@param` tag when the `pkgtools_rd` roclet is registered (see
-#' design/dparam-as-param.md); call it directly only to build the annotation
-#' by hand (the pre-1.1.0 workflow).
+#' **Deprecated since pkgtools 1.1.3.** Register the `pkgtools_rd` roclet
+#' with [use_pkgtools()] and document parameters with plain `@param` tags.
+#' The roclet adds each default automatically during documentation.
 #'
 #' @param fn a function in the current package
-#' @param param a parameter (usually the same as the param block)
+#' @param param an unquoted parameter name
+#' @param dname the parameter name as a string, derived from `param` by default
 #'
-#' @return a formatted string for inclusion in a Roxygen block
+#' @return An Rd annotation, or an empty string for a missing parameter or a
+#'   parameter with no default. A declared `NULL` default is documented.
 #' @concept code
-#'
 #' @keywords internal
 #' @export
-#' @examples
-#' test_fn = function(
-#'     arg = c("option one", "option two", "option three"),
-#'     def = 123,
-#'     ghi = def * 2
-#' ) {
-#'   arg = match.arg(arg)
-#' }
-#'
-#' # In a roxygen block:
-#' # \deqn{r}{doc_formals(test_fn, arg)}
-#'
-#' doc_formals(test_fn, arg)
-#' doc_formals(test_fn, def)
-#' doc_formals(test_fn, ghi)
-#' @examples
-#' #' A test function
-#' #'
-#' #' @@param arg a set of descriptions: `r doc_formals(test_fn, arg)`
-#' #' @@param def a set of descriptions: `r doc_formals(test_fn, def)`
-#' #' @@param ghi a set of descriptions: `r doc_formals(test_fn, ghi)`
-#' #'
-#' #' @@ return nothing
-#' test_fn = function(
-#'     arg = c("option one","option two","option three"),
-#'     def = 123,
-#'     ghi = def*2
-#' ) {
-#'   arg = match.arg(arg)
-#' }
-#'
-#' # @@param arg a set of descriptions: `r doc_formals(test_fn, arg)`
-#'
-#' doc_formals(test_fn, arg)
-#' doc_formals(test_fn, def)
-#' doc_formals(test_fn, geh)
 doc_formals = function(
   fn,
   param = NULL,
   dname = deparse(substitute(param))
 ) {
-  # param = rlang::as_label(rlang::ensym(param))
+  lifecycle::deprecate_warn(
+    "1.1.3",
+    "doc_formals()",
+    details = "Use plain @param tags with the pkgtools_rd roclet."
+  )
+  .format_formal_default(fn, dname)
+}
 
+.format_formal_default = function(fn, dname) {
   one_of = as.character(body(fn)) %>%
     stringr::str_detect(stringr::fixed(sprintf("match.arg(%s)", dname))) %>%
     any()
 
-  .call_x = formals(fn)
-  .call_x = .call_x[[dname]]
+  params = formals(fn)
+  if (!dname %in% names(params)) {
+    return("")
+  }
+  .call_x = params[[dname]]
   if (missing(.call_x)) {
     return("")
   }

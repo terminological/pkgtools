@@ -106,22 +106,24 @@ Some additional tools to help general editing tasks.
 - [`merge_code()`](https://terminological.github.io/pkgtools/reference/merge_code.md)
   : Merge Code Versions using Shiny and CodeMirror 5 MergeView
 
-- [`run_commented_code()`](https://terminological.github.io/pkgtools/reference/run_commented_code.md)
-  : Execute commented out code
-
 - [`style_text()`](https://terminological.github.io/pkgtools/reference/style_text.md)
   :
 
   Style code in `pkgtools` style
 
-- [`switch_expect_equals()`](https://terminological.github.io/pkgtools/reference/switch_expect_equals.md)
-  : Switch expression for equality based test case.
-
-- [`switch_standalone_snapshot()`](https://terminological.github.io/pkgtools/reference/switch_standalone_snapshot.md)
-  : Switch global variable for hash based test case.
-
 - [`what_has_changed()`](https://terminological.github.io/pkgtools/reference/what_has_changed.md)
   : Compare content of editor with last saved version
+
+## RStudio addins
+
+Commands available from the RStudio Addins menu.
+
+- [`run_commented_code()`](https://terminological.github.io/pkgtools/reference/run_commented_code.md)
+  : Execute commented out code
+- [`switch_expect_equals()`](https://terminological.github.io/pkgtools/reference/switch_expect_equals.md)
+  : Switch expression for equality based test case.
+- [`switch_standalone_snapshot()`](https://terminological.github.io/pkgtools/reference/switch_standalone_snapshot.md)
+  : Switch global variable for hash based test case.
 
 ## Roxygen tags
 

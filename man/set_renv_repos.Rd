@@ -7,7 +7,7 @@
 set_renv_repos(..., .wd = here::here())
 }
 \arguments{
-\item{...}{a named list of repository urls}
+\item{...}{named repository URLs, with the repository name as the argument name}
 
 \item{.wd}{the working directory (defaults to \code{here::here()})}
 }
@@ -16,7 +16,12 @@ nothing
 }
 \description{
 Sets custom repositories (e.g. r-universe repositories) in a \code{renv}
-lockfile to override CRAN repositories. This is a persistent change can be
-undone by manual editing of the lockfile.
+lockfile to override CRAN repositories. The repository names and URLs are
+written to the lockfile.
+}
+\examples{
+if (FALSE) {
+  set_renv_repos(terminological = "https://terminological.r-universe.dev")
+}
 }
 \concept{renv}

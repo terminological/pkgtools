@@ -1,5 +1,42 @@
 # Changelog
 
+## pkgtools 1.1.4
+
+- Deprecated
+  [`install_cli()`](https://terminological.github.io/pkgtools/reference/install_cli.md)
+  and
+  [`migrate_to_pins()`](https://terminological.github.io/pkgtools/reference/migrate_to_pins.md)
+  through lifecycle.
+- Grouped the three RStudio addins in the function reference.
+
+## pkgtools 1.1.3
+
+- [`set_renv_repos()`](https://terminological.github.io/pkgtools/reference/set_renv_repos.md)
+  requires named repository URLs.
+- [`style_text()`](https://terminological.github.io/pkgtools/reference/style_text.md)
+  preserves assignment operators by default. Set
+  `options(pkgtools.equals_for_assigment = TRUE)` to convert `<-` to
+  `=`.
+- [`standalone_snapshot()`](https://terminological.github.io/pkgtools/reference/standalone_snapshot.md)
+  is now internal. Its RStudio addin is still available.
+- Deprecated
+  [`doc_formals()`](https://terminological.github.io/pkgtools/reference/doc_formals.md)
+  in favour of automatic default documentation for `@param`. The
+  deprecated helper returns an empty string for absent formals.
+- Standalone metadata accepts `imports: []`. Inherited help displays the
+  text label for lifecycle badges.
+
+## pkgtools 1.1.2
+
+- Deprecated
+  [`unstable()`](https://terminological.github.io/pkgtools/reference/unstable.md)
+  through lifecycle. It now detects packages that have never been
+  installed.
+- Fixed filenames for remote standalone imports and temporary
+  DESCRIPTION cleanup after failed documentation.
+- Fixed Unicode escaping for supplementary characters, package check
+  diagnostics, and the getting-started and standalone guides.
+
 ## pkgtools 1.1.0
 
 ### New features

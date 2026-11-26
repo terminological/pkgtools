@@ -59,6 +59,11 @@ style_text(text, ..., transformers = pkgtools_style_transformer(...))
 
 the formatted code
 
+## Details
+
+Assignment operators are preserved by default. Set
+`options(pkgtools.equals_for_assigment = TRUE)` to convert `<-` to `=`.
+
 ## Examples
 
 ``` r

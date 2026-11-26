@@ -33,10 +33,13 @@ reference:
   desc: >
     Some additional tools to help general editing tasks.
   contents: has_concept("edit")
+- title: RStudio addins
+  desc: Commands available from the RStudio Addins menu.
+  contents: has_concept("rstudio")
 - title: Roxygen tags
   desc: >
     Custom roxygen tags for adding unit tests and documenting formal paramters
   contents: has_concept("roxy")
 - title: Others
-  contents: lacks_concepts(c("usethis", "renv", "standalone","edit","roxy"))
+  contents: lacks_concepts(c("usethis", "renv", "standalone", "edit", "rstudio", "roxy"))
 

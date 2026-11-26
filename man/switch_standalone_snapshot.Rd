@@ -12,4 +12,4 @@ nothing
 \description{
 Switch global variable for hash based test case.
 }
-\concept{edit}
+\concept{rstudio}

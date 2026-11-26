@@ -85,8 +85,7 @@ qcheck(pkg = ".", ..., args = "", quiet = FALSE)
 
   `cleanup`
 
-  :   htmlhttps://lifecycle.r-lib.org/articles/stages.html#deprecatedlifecycle-deprecated.svgoptions:
-      alt='\[Deprecated\]'\[Deprecated\] See check_dir for details.
+  :   \[Deprecated\] See check_dir for details.
 
   `vignettes`
 

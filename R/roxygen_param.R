@@ -163,9 +163,9 @@ add_param_defaults = function(blocks, topics) {
       nm = stringr::str_trim(nm)
       if (nm[[1]] == "...") next
 
-      # doc_formals() returns "" when the parameter has no default, which
+      # The formatter returns "" when the parameter has no default, which
       # is exactly the "leave untouched" case.
-      d = doc_formals(fn, dname = nm[[1]])
+      d = .format_formal_default(fn, nm[[1]])
       if (d == "") next
 
       key = paste(topic_name, t$val$name, sep = "\r")

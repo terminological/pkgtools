@@ -1,6 +1,6 @@
 Package: pkgtools
 Title: Code generation and linting functions for R packages
-Version: 1.1.2
+Version: 1.1.4
 Authors@R: person(
   given = "Robert",
   family = "Challen",
