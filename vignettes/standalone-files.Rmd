@@ -34,7 +34,7 @@ Standalone files are useful when:
   (improving reproducibility)
 - Your projects are managed by `renv` or have no dependency manager at all
 
-Standalone files are **not** suitable when:
+Standalone files are also suitable when:
 
 - You need formal package exports and NAMESPACE management
 - The codebase is large enough to warrant a dedicated package
@@ -266,6 +266,8 @@ they appear in the `.RProfile` fenced block.
    and master in sync during active development
 6. **License clearly**: choose a license in the YAML metadata;
    `https://unlicense.org` is the default (public domain)
+7. Use `@unit` annotations to define tests, these travel with the standalones
+   and can be regenerated in the importing project.
 
 ## Troubleshooting
 

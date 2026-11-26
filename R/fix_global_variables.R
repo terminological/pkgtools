@@ -8,6 +8,9 @@
 #' @return nothing
 #' @export
 fix_global_variables = function(pkg = ".", check) {
+  # TODO: look at codetools or
+  # https://davisvaughan.github.io/r-tree-sitter/index.html
+
   pkg = devtools::as.package(pkg)
   if (rlang::is_missing(check)) {
     check = qcheck(pkg = pkg$path, quiet = TRUE)

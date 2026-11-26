@@ -1,7 +1,7 @@
 # Implementation Notes: A Roclet for `@unit` Test Generation
 
 Date: 2026-09-08
-Status: **Option B implemented on `feature/unit-roclet`** (pkgtools 1.0.0).
+Status: **Option B implemented in pkgtools 1.0.0**. The alternatives and migration checklist below are retained as a historical record.
 `R/roxygen_unit_roclet.R` holds the `pkgtools_unit` roclet, the spec
 extraction, and the `.write_unit_tests()` writer; `roxy_tag_rd.roxy_tag_unit`
 is now pure Rd rendering.
@@ -21,7 +21,7 @@ is now pure Rd rendering.
 
 To know which file/fence to update, (2) has no access to the roxygen *block*,
 so it recovers it with `.search_call_stack(.class = "roxy_block")` — the
-fragile call-stack convention documented in `design/queries.md` #3.
+fragile call-stack convention documented in [the archived call-stack query](queries.md#3-search_call_stack-requires-explicit-data-flow-through-all-call-levels).
 
 Now that `pkgtools_rd` exists (`R/roxygen_inheritDotParams.R`), the file
 writing can move into proper roclet phases, where the blocks are available
@@ -231,7 +231,7 @@ roxy_tag_rd.roxy_tag_unit = function(x, base_path, env) {
 ```
 
 This removes the last `@unit` use of `.search_call_stack` (closes
-`design/queries.md` #3 for this path) and makes the tag method side-effect
+[the archived call-stack query](queries.md#3-search_call_stack-requires-explicit-data-flow-through-all-call-levels) for this path) and makes the tag method side-effect
 free, as roxygen2 intends. `roxy_tag_parse.roxy_tag_unit` is unchanged.
 
 ## Option B (alternative): separate `pkgtools_unit` roclet

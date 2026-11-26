@@ -76,7 +76,18 @@ roxy_tag_rd.roxy_tag_unit = function(x, base_path, env) {
   # unused now that the file writing has moved to the pkgtools_unit roclet
   # (R/roxygen_unit_roclet.R) - they are kept in the signature because
   # roxygen2's block_to_rd() calls roxy_tag_rd(tag, env, base_path).
-  roxygen2::rd_section("unit", list(code = format(x$raw)))
+  roxygen2::rd_section(
+    "unit",
+    list(
+      code =
+        stringr::str_replace_all(
+          format(x$raw),
+          # escape % characters in Rd
+          "(?<!\\\\)%",
+          "\\\\%"
+        )
+    )
+  )
 }
 
 #' @export

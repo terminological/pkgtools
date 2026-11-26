@@ -1,7 +1,7 @@
 # Implementation Plan: `@dparam` Behaviour Merged into `@param`
 
 Date: 2026-09-08
-Status: **approved** — decisions below confirmed by the user; ready for implementation
+Status: **Implemented in pkgtools 1.1.0**. The original plan and decisions are retained below. [Removal of the deprecated alias](../follow-ups.md) is tracked separately.
 Branch: `feature/unit-roclet` (follow-on to the 1.0.0 roclet work)
 
 ## Motivation
@@ -138,18 +138,18 @@ diffs (defaults appear, e.g. `set_renv_repos()$wd`).
 
 ## Phases
 
-- [ ] **0. Revert point** — commit current HEAD before starting.
-- [ ] **1. Red tests** — fixture tests 1–8 above; prove they fail.
-- [ ] **2. Hook** — implement `add_param_defaults()` in
+- [x] **0. Revert point** — commit current HEAD before starting.
+- **1. Red tests** — The fixture tests are present in the implementation commit. A separate failing run is unverified.
+- [x] **2. Hook** — implement `add_param_defaults()` in
   `R/roxygen_inheritDotParams.R` (or `R/roxygen_param.R`) and call it from
   `roclet_process.roclet_pkgtools_rd` after the inheritance loop. Tests
   green.
-- [ ] **3. Alias** — shrink `roxy_tag_rd.roxy_tag_dparam` to the pass-through
+- [x] **3. Alias** — shrink `roxy_tag_rd.roxy_tag_dparam` to the pass-through
   render; update its roxygen docs (deprecated); regenerate man pages.
-- [ ] **4. Docs** — vignette: rework "The `@dparam` Tag" section into
+- [x] **4. Docs** — vignette: rework "The `@dparam` Tag" section into
   "`@param` default documentation" with `@dparam` noted as a legacy alias;
   update `use_pkgtools()`/`doc_formals()` roxygen docs; NEWS entry.
-- [ ] **5. Dogfood + version** — `document()` pkgtools, review Rd diffs,
+- [x] **5. Dogfood + version** — `document()` pkgtools, review Rd diffs,
   bump to 1.1.0 (additive, non-breaking), run full suite.
 
 ## Version

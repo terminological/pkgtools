@@ -16,7 +16,12 @@
 #' # This provides support to `roxygen2` and only gets executed in the context
 #' # of `devtools::document()`. There is no interactive use of this function.
 roxy_tag_parse.roxy_tag_dparam = function(x) {
-  roxygen2::tag_two_part(x, "an argument name", "a description")
+  roxygen2::tag_two_part(
+    x,
+    "an argument name",
+    "a description",
+    multiline = TRUE
+  )
 }
 
 #' Support for `@dparam` tags (deprecated alias of `@param`)
@@ -36,7 +41,7 @@ roxy_tag_parse.roxy_tag_dparam = function(x) {
 #'
 #' @examples
 #' # An example function definition:
-#' fn_definition <- "
+#' fn_definition = "
 #' #' This is a title
 #' #'
 #' #' This is the description.
@@ -79,11 +84,15 @@ roxy_tag_rd.roxy_tag_dparam = function(x, base_path, env) {
   rdname = Filter(function(t) t$tag == "rdname", b$tags)
   if (length(rdname) > 0) {
     v = rdname[[1]]$val
-    if (is_namespaced(v)) return(strsplit(v, "::")[[1]][[2]])
+    if (is_namespaced(v)) {
+      return(strsplit(v, "::")[[1]][[2]])
+    }
     return(v)
   }
   named = Filter(function(t) t$tag == "name", b$tags)
-  if (length(named) > 0) return(named[[1]]$val)
+  if (length(named) > 0) {
+    return(named[[1]]$val)
+  }
   b$object$topic
 }
 
@@ -164,7 +173,9 @@ add_param_defaults = function(blocks, topics) {
     }
   }
 
-  if (length(annotations) == 0) return(topics)
+  if (length(annotations) == 0) {
+    return(topics)
+  }
 
   # `topics` is keyed by Rd file name (e.g. "f1.Rd"); the annotation keys
   # use the plain topic name ("f1"), so match via get_name().
