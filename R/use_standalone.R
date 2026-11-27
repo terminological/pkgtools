@@ -50,92 +50,21 @@ use_standalone = function(
   host = NULL,
   git_dir = fs::path_home("Git")
 ) {
-  # this may or may not be a package project:
   wd = here::here()
-  fs::dir_create(fs::path(wd, "R"))
+  plan = plan_standalone_import(wd, "R", repo_spec, file, ref, host, git_dir)
+  setup = prepare_vignette_setup(wd, plan)
+  write_standalone_imports(plan)
   is_pkg = fs::file_exists(fs::path(wd, "DESCRIPTION"))
-
-  if (is.null(ref)) {
-    # if no ref is given we try and find a local copy first:
-    local_file = tryCatch(
-      {
-        # error thrown if no local repo:
-        local_repo = .find_local_repo(repo_spec, git_dir)
-        local_dir = local_repo$local
-        if (!is.null(file)) {
-          file = as_standalone_file(file)
-          if (!fs::file_exists(fs::path(local_dir, "R", file))) {
-            stop("local standalone file :", file, " not found in: ", local_dir)
-          }
-        }
-        if (is.null(file)) {
-          local_files = .find_local_standalones(local_dir)
-          file = standalone_choose(local_files)
-        }
-        local_file = fs::path(local_dir, "R", file)
-      },
-      error = function(e) {
-        message(e$message)
-        message("using remote standalone from github.")
-        NULL
-      }
-    )
-  } else {
-    # if a ref is given we go straight to github
-    local_file = NULL
-  }
-
-  # We use a local copy if one exists and the ref is not set.
-  use_local = !is.null(local_file)
-
-  if (!use_local) {
-    if (is.null(file)) {
-      remote_files = .find_github_standalones(repo_spec, ref = ref, host = host)
-      file = standalone_choose(remote_files)
-    } else {
-      file = as_standalone_file(file)
-    }
-  }
-
-  src_path = fs::path("R", file)
-  dest_path = fs::path(wd, "R", sub("^standalone-", "import-standalone-", file))
-
-  if (!use_local) {
-    lines <- read_github_file(
-      repo_spec,
-      path = src_path,
-      ref = ref,
-      host = host
-    )
-  } else {
-    lines = readr::read_lines(local_file)
-  }
-
-  # Prepend a header
-  lines <- c(standalone_header(repo_spec, src_path, ref, host), lines)
-
-  # write the standalone to the R directory
-  readr::write_lines(lines, file = dest_path)
-
-  # handle inter-standalone dependencies
-  # get the
-  yaml = .parse_yaml(lines)
-  for (dependency in yaml$dependencies) {
-    use_standalone(
-      repo_spec,
-      dependency,
-      ref = ref,
-      host = host,
-      git_dir = git_dir
-    )
-  }
 
   # Manage imports. This is where we depart significantly from usethis to cope
   # with the possibility we are in an analysis project.
 
   # get all the imports for all standalones in this project
   # this will deduplicate dependencies and pick maximum required version:
-  imports <- standalone_imports(wd)
+  r_files = Filter(function(record) record$folder == "R", plan$files)
+  imports = summarise_standalone_imports(
+    dplyr::bind_rows(lapply(r_files, function(record) record$imports))
+  )
 
   renv_mode = fs::file_exists(fs::path(wd, "renv.lock"))
 
@@ -189,13 +118,8 @@ use_standalone = function(
     }
     prof_lines = readr::read_lines(fs::path(wd, ".Rprofile"))
 
-    standalones = fs::dir_ls(
-      fs::path(wd, "R"),
-      regexp = ".*import-standalone.*\\.R"
-    )
-    # get local path from package root.
-    standalones = standalones %>% stringr::str_extract("^.*/(R/.*$)", 1)
-    standalones = unname(standalones)
+    standalones = vapply(plan$files, function(record) record$relative, "")
+    standalones = unname(standalones[startsWith(standalones, "R/")])
 
     pkg = ver = NULL
 
@@ -215,7 +139,69 @@ use_standalone = function(
     source(fs::path(wd, ".Rprofile"))
   }
 
+  write_vignette_setup(setup)
   invisible()
+}
+
+
+# Resolve source selection identically for both import destinations.
+read_standalone_source = function(repo_spec, file, ref, host, git_dir, directory) {
+  if (!is.null(file)) file = standalone_source_name(file)
+
+  local_file = NULL
+  if (is.null(ref)) {
+    local_file = tryCatch(
+      {
+        repository = .find_local_repo(repo_spec, git_dir)$local
+        local_name = file
+        if (is.null(local_name)) {
+          local_name = standalone_source_name(
+            standalone_choose(.find_local_standalones(repository))
+          )
+        }
+        path = fs::path(repository, "R", local_name)
+        if (!fs::file_exists(path)) {
+          stop("Local standalone file not found: ", path)
+        }
+        path
+      },
+      error = function(err) {
+        message(conditionMessage(err))
+        message("Using remote standalone from GitHub.")
+        NULL
+      }
+    )
+  }
+
+  if (is.null(local_file)) {
+    if (is.null(file)) {
+      file = standalone_source_name(
+        standalone_choose(.find_github_standalones(repo_spec, ref, host))
+      )
+    }
+    src_path = fs::path("R", file)
+    lines = read_github_file(repo_spec, path = src_path, ref = ref, host = host)
+  } else {
+    file = basename(local_file)
+    src_path = fs::path("R", file)
+    lines = readr::read_lines(local_file)
+  }
+
+  list(
+    name = file,
+    lines = c(standalone_header(repo_spec, src_path, ref, host, directory), lines)
+  )
+}
+
+standalone_source_name = function(file) {
+  if (!rlang::is_string(file) || !nzchar(file) || grepl("[/\\\\]", file)) {
+    cli::cli_abort("Invalid standalone filename: {file}.")
+  }
+  file = as_standalone_file(file)
+  if (!grepl("^standalone-.+\\.[Rr]$", file)) {
+    cli::cli_abort("Invalid standalone filename: {file}.")
+  }
+  file
 }
 
 
@@ -402,8 +388,6 @@ sync_standalone_to_master = function(git_dir = fs::path_home("Git")) {
 #' Collect package imports from all standalone files in a project
 #' @noRd
 standalone_imports = function(wd) {
-  pkg = cmp = ver = NULL
-
   out = dplyr::tibble(
     pkg = character(),
     cmp = character(),
@@ -416,23 +400,31 @@ standalone_imports = function(wd) {
   )) {
     lines = readr::read_lines(file)
     yaml = .parse_yaml(lines)
-    imports <- yaml$imports
-    if (is.null(imports) || identical(imports, list())) {
-      next
-    }
-    if (!is.character(imports)) {
-      stop("Invalid dependencies specification in ", file)
-    }
-    imports <- dplyr::bind_rows(lapply(imports, parse_version))
+    imports <- standalone_package_imports(yaml$imports, file)
     out = dplyr::bind_rows(out, imports)
   }
 
-  out = out %>%
+  summarise_standalone_imports(out)
+}
+
+summarise_standalone_imports = function(imports) {
+  pkg = cmp = ver = NULL
+  imports %>%
     dplyr::group_by(pkg, cmp) %>%
     dplyr::summarise(ver = suppressWarnings(max(ver)), .groups = "drop") %>%
     dplyr::mutate(pver = .print_ver(pkg, ver))
-  return(out)
 }
+
+standalone_package_imports = function(imports, path) {
+  if (is.null(imports) || identical(imports, list())) {
+    return(dplyr::tibble(pkg = character(), cmp = character(), ver = character()))
+  }
+  if (!is.character(imports)) {
+    stop("Invalid dependencies specification in ", path)
+  }
+  dplyr::bind_rows(lapply(imports, parse_version))
+}
+
 
 #' Parse a package version specification like `rlang (>= 1.0.0)`
 #' @noRd
@@ -692,7 +684,9 @@ read_github_file = function(repo_spec, path, ref = NULL, host = NULL) {
 
 #' Generate the header comment block for a standalone file
 #' @noRd
-standalone_header = function(repo_spec, path, ref = NULL, host = NULL) {
+standalone_header = function(
+  repo_spec, path, ref = NULL, host = NULL, directory = "R"
+) {
   ref_string <- ref %||% "HEAD"
   host_string <- host %||% "https://github.com"
   source_comment <- glue::glue(
@@ -713,8 +707,9 @@ standalone_header = function(repo_spec, path, ref = NULL, host = NULL) {
   } else {
     glue::glue(", host = \"{host}\"")
   }
+  importer <- if (directory == "R") "use_standalone" else "use_standalone_vignette"
   code_hint <- glue::glue(
-    "pkgtools::use_standalone(\"{repo_spec}\", \"{path_string}\"{ref_string}{host_string})"
+    "pkgtools::{importer}(\"{repo_spec}\", \"{path_string}\"{ref_string}{host_string})"
   )
   generated_comment <- glue::glue("# Generated by: {code_hint}")
   c(

@@ -1,7 +1,4 @@
-pkgtools
-================
-
-![pkgtools hex sticker](inst/hexsticker/hex-sticker.png)
+# pkgtools: Fix up your packages <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/terminological/pkgtools/workflows/R-CMD-check/badge.svg)](https://github.com/terminological/pkgtools/actions)

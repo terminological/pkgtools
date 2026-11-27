@@ -371,7 +371,11 @@ roclet_clean.roclet_pkgtools_unit = function(x, base_path) {
     # the most recent, so the CSV does not grow unbounded across runs.
     metadata = dplyr::bind_rows(
       metadata,
-      dplyr::tibble(file = test_path_rel, topic = spec$topic, updated = Sys.time())
+      dplyr::tibble(
+        file = test_path_rel,
+        topic = spec$topic,
+        updated = Sys.time()
+      )
     ) %>%
       dplyr::group_by(.data$file, .data$topic) %>%
       dplyr::filter(updated == max(updated)) %>%

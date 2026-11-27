@@ -17,8 +17,6 @@
 
 \item{name}{a name for the block}
 
-\item{...}{additional named parameters supplied to the whisker template}
-
 \item{.start_glue}{a glue specification for the marker of the start of the
 block to be replaced. May use any of the whisker variables e.g. \code{"# {name} start ----"}. This can also be given as a numeric index, were particularly
 0 is the beginning of the input and -1 is the end. If numeric it is start
@@ -43,7 +41,7 @@ and paired
 
 
 tmp = .delete_fenced_block(letters,.start_glue = letters[4], .end_glue = letters[10])
-testthat::expect_true(!any(letters[4:10] %in% tmp))
+testthat::expect_true(!any(letters[4:10] \%in\% tmp))
 
 # multiple copies of fenced block are removed
 # fenced block to end of file is removed

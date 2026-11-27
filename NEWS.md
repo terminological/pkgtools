@@ -1,3 +1,11 @@
+# pkgtools (development version)
+
+- Added `use_standalone_vignette()` to import standalone helpers into
+  `vignettes/` and generate their setup script.
+- Added `geom_hexagon()` and `generate_icon()` for package logos with
+  ggplot or SVG artwork, including preview controls, README and favicon
+  updates.
+
 # pkgtools 1.1.4
 
 - Deprecated `install_cli()` and `migrate_to_pins()` through lifecycle.

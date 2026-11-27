@@ -42,6 +42,7 @@ Imports:
     yaml,
     pins,
     gert,
+    grid,
     gh,
     shiny,
     bslib,
@@ -52,14 +53,18 @@ Imports:
     rstudioapi,
     testthat,
     styler,
-    rprojroot
+    rprojroot,
+    magick
 Suggests:
-    ggplot2,
+    ggplot2 (>= 3.5.0),
+    rsvg,
+    svglite,
+    pkgdown,
     knitr,
     spelling,
     urlchecker,
     clipr
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
 Config/Needs/build: terminological/pkgtools

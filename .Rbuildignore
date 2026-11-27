@@ -13,3 +13,4 @@ man/dot-data_description_template.Rd
 ^\.mcp\.json$
 ^\.sandbox$
 ^design$
+^data-raw$

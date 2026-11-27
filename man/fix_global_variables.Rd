@@ -2,7 +2,7 @@
 % Please edit documentation in R/fix_global_variables.R
 \name{fix_global_variables}
 \alias{fix_global_variables}
-\title{Adds global variables identified at \verb{R CMD check`` to a }globals.R` file}
+\title{Adds global variables identified at \verb{R CMD check} to a \code{globals.R} file}
 \usage{
 fix_global_variables(pkg = ".", check)
 }
@@ -16,6 +16,6 @@ fix_global_variables(pkg = ".", check)
 nothing
 }
 \description{
-Adds global variables identified at \verb{R CMD check`` to a }globals.R` file
+Adds global variables identified at \verb{R CMD check} to a \code{globals.R} file
 }
 \concept{usethis}

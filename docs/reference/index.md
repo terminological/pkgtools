@@ -93,6 +93,9 @@ setup and maintain them.
 
   Extended version of `use_standalone` that works with analysis projects
 
+- [`use_standalone_vignette()`](https://terminological.github.io/pkgtools/reference/use_standalone_vignette.md)
+  : Import a standalone for use in vignettes
+
 ## Editing utilities
 
 Some additional tools to help general editing tasks.
@@ -161,5 +164,9 @@ paramters
   : title
 - [`generate_data_description()`](https://terminological.github.io/pkgtools/reference/generate_data_description.md)
   : Auto generate data documentation
+- [`generate_icon()`](https://terminological.github.io/pkgtools/reference/generate_icon.md)
+  : Generate a package logo from a plot or SVG
+- [`geom_hexagon()`](https://terminological.github.io/pkgtools/reference/geom_hexagon.md)
+  : Draw a regular hexagon with an optional edge label
 - [`pkgtools_rd()`](https://terminological.github.io/pkgtools/reference/pkgtools_rd.md)
   : Use this roclet for pkgtools tags and extensions

@@ -13,8 +13,6 @@
 \arguments{
 \item{.template}{the whisker template as a character vector}
 
-\item{...}{additional named parameters supplied to the whisker template}
-
 \item{.insert_before}{a marker for where in the file to insert a block if no
 matching start and end markers are found.}
 }

@@ -163,6 +163,35 @@ This block is managed automatically by pkgtools — adding a new standalone
 updates the block. It also handles `conflicted::conflicts_prefer()` for
 common tidyverse conflicts.
 
+## Importing Standalone Files for Vignettes
+
+Use `use_standalone_vignette()` for code needed only by vignettes.
+
+```r
+pkgtools::use_standalone_vignette("author/repo", "plot-utils")
+```
+
+The importer writes `vignettes/import-standalone-plot-utils.R` and updates
+the managed block in `vignettes/setup.R`. Source it from a vignette setup
+chunk to check package requirements and load the standalone functions.
+
+```r
+source("setup.R", local = TRUE)
+```
+
+To run the setup script from the project root, use
+`source("vignettes/setup.R", local = TRUE, chdir = TRUE)`. For packages,
+the importer records vignette dependencies in Suggests when they are
+absent from Depends or Imports. Analysis projects use their current R
+library.
+
+A vignette standalone can reuse a standalone from `R/`. A standalone in
+`R/` cannot depend on one in `vignettes/`. Imports stop before writing
+project files if there is a filename or source conflict, a dependency
+cycle, or an unresolved dependency. Fix the reported conflict and retry.
+
+Roxygen does not process `@unit` tags in these vignette imports.
+
 ## Updating Standalone Files
 
 When editing a standalone file in RStudio, use `update_standalone()` to

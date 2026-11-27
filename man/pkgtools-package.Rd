@@ -6,6 +6,8 @@
 \alias{pkgtools-package}
 \title{pkgtools: Code generation and linting functions for R packages}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 Perform common tasks and fix common errors in project and package development. This is a developer tool rather than an end user package.
 }
 \seealso{
