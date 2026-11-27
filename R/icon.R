@@ -363,7 +363,7 @@ hex_annotate = function(
   label,
   edge = 1,
   vjust = 0.8,
-  hjust = 0.3,
+  hjust = 0.5,
   size = 12,
   ...,
   dpi = 300
