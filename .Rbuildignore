@@ -11,6 +11,7 @@ man/dot-data_description_template.Rd
 ^AGENTS\.md$
 ^\.Rprofile$
 ^\.mcp\.json$
+^\.codex$
 ^\.sandbox$
 ^design$
 ^data-raw$

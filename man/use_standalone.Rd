@@ -67,6 +67,14 @@ missing \code{renv} dependencies and snapshot the project. If no \code{renv} is
 detected a check is written to the \code{.RProfile} file which will produce a
 message about missing dependencies when the project is opened.
 
+Standalone YAML metadata may declare \code{imports:} and \code{suggests:} using the
+same package/version syntax, for example \code{suggests: ['cli (>= 1.0.0)']}.
+In a package, these fields populate Imports and Suggests respectively. An
+imports requirement takes precedence when a package occurs in both fields
+across imported standalones. Existing stronger dependency types are retained.
+In analysis projects, both fields use the existing dependency checks and
+renv installation workflow.
+
 In a non package project directives to try and \code{source} all standalone files
 are added to the \code{.RProfile} file, so that standalone file functions are
 immediately available.

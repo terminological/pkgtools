@@ -2,7 +2,7 @@
 % Please edit documentation in R/icon.R
 \name{generate_icon}
 \alias{generate_icon}
-\title{Generate a package logo from a plot or SVG}
+\title{Generate a package logo from a plot or image file}
 \usage{
 generate_icon(
   source,
@@ -30,35 +30,73 @@ generate_icon(
 )
 }
 \arguments{
-\item{source}{A ggplot object or the path to a local image file.}
+\item{source}{A ggplot object or a path to a local image file. Raster
+files are read with \code{\link[magick:image_read]{magick::image_read()}}. SVG files use
+\code{\link[magick:image_read_svg]{magick::image_read_svg()}}.}
 
-\item{pkg}{Package path or object accepted by \code{\link[devtools:as.package]{devtools::as.package()}}. (default \code{`.`} [character])}
+\item{pkg}{A package path or object accepted by \code{\link[devtools:as.package]{devtools::as.package()}}. (default \code{`.`} [character])}
 
-\item{preview}{\code{NA} opens the PNG and asks before saving in an interactive
-session, and saves directly in a non-interactive session. \code{TRUE} only
-opens the PNG. \code{FALSE} saves directly. A preview-only PNG stays in the
-session's temporary directory for the browser to read. (default \code{`NA`} [logical])}
+\item{...}{Reserved for future use.}
 
-\item{dpi}{Resolution for raster output. (default \code{`300`} [numeric])}
+\item{preview}{\code{TRUE} returns the image for preview. \code{FALSE} saves
+directly. \code{NA} displays the image using Magick's viewer and asks
+whether to save. (default \code{`NA`} [logical])}
+
+\item{package}{Resolved package object. Defaults to resolving \code{pkg} with
+\code{\link[devtools:as.package]{devtools::as.package()}}. (default \code{`devtools::as.package(pkg)`})}
+
+\item{background}{Background colour inside the hexagon. (default \code{`white`} [character])}
+
+\item{frame_colour, frame_fill}{Colours of the frame outline and fill. (default \code{`black`} [character])}
+
+\item{frame_width}{Thickness of the frame in units of the outer radius.
+Use a value between zero and one. (default \code{`0.1`} [numeric])}
+
+\item{label}{Text along the frame edge. Defaults to the package name. (default \code{`package$package`})}
+
+\item{label_colour}{Stroke colour for outlined text. (default \code{`frame_colour`})}
+
+\item{label_fill}{Text colour. Defaults to the frame fill. (default \code{`frame_fill`})}
+
+\item{label_linewidth}{Stroke width passed to \code{\link[magick:image_annotate]{magick::image_annotate()}}.
+Use \code{NA} to draw the label with ggplot2 or supply a width for
+outlined text. (default \code{`NA`} [logical])}
+
+\item{label_size}{Label size in points. (default \code{`12`} [numeric])}
+
+\item{label_edge, label_vjust, label_hjust}{Edge number, radial position,
+and position along the edge. See \code{\link[=geom_hexagon]{geom_hexagon()}} for the convention. (default \code{`1`} [numeric])}
+
+\item{label_font}{Font family for the label. (default \code{`sans`} [character])}
+
+\item{image_scale}{Positive multiplier for the artwork. A ggplot source
+starts at 66 percent of the scale used for an image file. (default \code{`1`} [numeric])}
+
+\item{image_nudge_x, image_nudge_y}{Horizontal and vertical offsets in
+units of the outer radius. Positive values move right and up. (default \code{`0`} [numeric])}
+
+\item{dpi}{Raster resolution in pixels per inch. (default \code{`300`} [numeric])}
 }
 \value{
-Invisibly, the sticker as a ggplot object or \code{NULL} if declined.
+A Magick image. Returned visibly for \code{preview = TRUE} and
+invisibly after saving or declining to save.
 }
 \description{
-The package name is used as the label. The sticker is rendered on a
-transparent two-inch high canvas using \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}}. When saving,
-the PNG is copied to \code{man/figures/logo.png} and linked from the README title.
+Composes a two-inch-high, point-up hex sticker with \code{\link[=hex_crop]{hex_crop()}} and
+\code{\link[=hex_frame]{hex_frame()}}. A ggplot source is rendered to a raster with
+\code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} before compositing. The final width is approximately
+\code{sqrt(3)} inches.
 }
 \details{
-\code{\link[pkgdown:build_favicons]{pkgdown::build_favicons()}} then refreshes the favicons using
-RealFaviconGenerator.
+When saving, writes \code{man/figures/logo.png} and adds the logo to the
+README title. \code{\link[pkgdown:build_favicons]{pkgdown::build_favicons()}} then refreshes the favicons
+using RealFaviconGenerator.
 }
 \examples{
 if (FALSE) {
   artwork = ggplot2::ggplot(mtcars, ggplot2::aes(disp, mpg)) +
     ggplot2::geom_point(colour = "darkorange") +
-    ggplot2::geom_line() +
     ggplot2::theme_void()
-  generate_icon(artwork, pkg = ".", label_edge=2preview = TRUE)
+  generate_icon(artwork, pkg = ".", label_edge = 2, preview = TRUE)
 }
 }

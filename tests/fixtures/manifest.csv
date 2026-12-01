@@ -1,0 +1,63 @@
+project,case_id,path,context,kind,expectation
+package,PKG-GLOBAL,R/01-globals.R,function,undefined-global,Report offset and threshold as unresolved ambient names.
+package,PKG-DEFAULT,R/01-globals.R,default-argument,undefined-global,Report multiplier in the scale default.
+package,CTRL-SCOPE,R/01-globals.R,function,control,"Parameters, local bindings and closure captures resolve."
+package,CTRL-LOCAL-FILTER,R/01-globals.R,function,control,Keep the locally bound filter function.
+package,CTRL-STRINGS,R/01-globals.R,string-and-comment,control,Do not analyze strings or ordinary comments as R calls.
+package,PKG-MASK,R/02-data-masking.R,data-mask,data-mask-scope,Distinguish amount/category column references from unresolved cutoff.
+package,PKG-PRONOUN,R/02-data-masking.R,data-mask,data-mask-scope,Report missing_cutoff through .env; retain .data$amount as a column reference.
+package,CTRL-PRONOUN,R/02-data-masking.R,data-mask,control,Resolve cutoff as an argument and amount as a data column.
+package,CTRL-INJECTION,R/02-data-masking.R,data-mask,control,Recognize column as a parameter injected with curly-curly.
+package,PKG-AESTHETICS,R/02-data-masking.R,aesthetics,data-mask-scope,Treat amount/total as mapped columns and plot_title as an unresolved ambient name.
+package,PKG-UNQUALIFIED,R/03-functions.R,function,unqualified-function,Qualify intended dplyr filter/mutate calls; DESCRIPTION does not attach them.
+package,PKG-CALLBACK,R/03-functions.R,default-and-callback,unqualified-function-value,Resolve stats::median in default and utils::head as a callback.
+package,PKG-INDIRECT,R/03-functions.R,callback,unqualified-function-value,Resolve tibble::as_tibble passed as a value to purrr::map.
+package,CTRL-NAMESPACE,R/03-functions.R,callback,control,Preserve the already-qualified stats::median callback.
+package,CTRL-BASE,R/03-functions.R,function,control,Do not add Imports or namespace prefixes for base lapply/length.
+package,PKG-ATTACH,R/03-functions.R,function,missing-dependency,readr is used in package code and absent from Imports; a local library call does not declare it.
+package,PKG-DYNAMIC,R/03-functions.R,dynamic-lookup,control,Do not rewrite get/asNamespace string arguments into calls.
+package,PKG-IMPORTS,R/04-dependencies.R,function,missing-dependency,Declare tibble and rlang as runtime dependencies.
+package,PKG-UNUSED,R/04-dependencies.R,description,unnecessary-dependency,forcats is unused; its comment and literal mentions are controls.
+package,CTRL-PACKAGE-NAME,R/04-dependencies.R,string,control,A package-qualified name in string data is not a dependency.
+package,PKG-EXAMPLE,R/05-roxygen.R,roxygen-examples,scope-and-qualification,Analyze examples separately; filter is unqualified and example_limit is unresolved.
+package,PKG-EXAMPLE-DEP,R/05-roxygen.R,roxygen-examples,missing-dependency,"Find unqualified ggplot2 calls in examples; runtime usage elsewhere requires Imports, not Suggests alone."
+package,CTRL-EXAMPLE-TEXT,R/05-roxygen.R,comment-in-examples,control,A comment within examples is not executable code.
+package,PKG-UNIT,R/05-roxygen.R,roxygen-unit,scope-and-qualification,Analyze the unit body separately; median is unqualified and expected_medians unresolved.
+package,PKG-UNIT-DEP,R/05-roxygen.R,roxygen-unit,missing-dependency,testthat is used in unit code but absent from Suggests.
+package,PKG-UTF8-TEXT,R/06-encoding.R,string,literal-unicode,"Identify literal Unicode, including supplementary-plane emoji, distinctly from ASCII escapes."
+package,PKG-UTF8-NAME,R/06-encoding.R,identifier,literal-unicode,"Identify the non-ASCII symbol; it is locally bound, not an undefined global."
+package,CTRL-UTF8-COMMENT,R/06-encoding.R,comment,control,Preserve Unicode comment text.
+package,CTRL-ESCAPED,R/06-encoding.R,string,control,Do not double-escape ASCII Unicode escape sequences.
+package,VIGNETTE-PROSE,vignettes/analysis.Rmd,prose,control,Preserve ordinary prose and code-like text outside R syntax.
+package,VIG-DEP,vignettes/analysis.Rmd,yaml-and-setup,missing-dependency,The rmarkdown vignette engine is missing from Suggests.
+package,VIG-UNQUALIFIED,vignettes/analysis.Rmd,r-chunk,missing-dependency,"Resolve readr::read_csv; because package R code also uses readr, it belongs in Imports."
+package,VIG-MASK,vignettes/analysis.Rmd,r-chunk,data-mask-scope,Resolve dplyr calls and distinguish data columns from report_cutoff.
+package,VIG-CALLBACK,vignettes/analysis.Rmd,r-chunk,unqualified-function-value,Resolve stats::median passed as callback.
+package,VIG-NOEVAL,vignettes/analysis.Rmd,r-chunk-eval-false,scope-and-dependency,Analyze nonexecuted R chunks; discover ggplot2 calls and literal Unicode.
+package,VIG-INLINE,vignettes/analysis.Rmd,inline-r,undefined-global,Detect inline_total as unresolved while retaining base round.
+package,CTRL-TEXT-CHUNK,vignettes/analysis.Rmd,text-chunk,control,Ignore executable-looking text in non-R chunks.
+package,PKG-NONSTANDARD,review-notes.txt,package-root,nonstandard-file,scratch-output.csv and review-notes.txt require build-ignore handling; fixture-notes.md already has an entry.
+analysis-renv,ANALYSIS-STARTUP,.Rprofile,startup,missing-setup,No dependency checks or sourcing have been configured.
+analysis-renv,ANALYSIS-TRANSITIVE,R/import-standalone-test-2.R,standalone-metadata,missing-standalone,Import standalone-test.R before loading/calling standalone-test-2.R; preserve private names.
+analysis-renv,ANALYSIS-PRIVATE,R/run-analysis.R,function,private-function-scope,The imported private helper must resolve in the sourced analysis environment.
+analysis-renv,ANALYSIS-EXAMPLE,R/run-analysis.R,roxygen-examples,standalone-setup,Examples need the private helper and its transitive dependency.
+analysis-renv,ANALYSIS-UNIT,R/run-analysis.R,roxygen-unit,standalone-setup,Unit blocks need the complete standalone graph and testthat.
+analysis-renv,ANALYSIS-LOOKALIKE,R/run-analysis.R,comment,control,Ignore the commented helper calls and namespace text.
+analysis-renv,ANALYSIS-VIGNETTE-SETUP,vignettes/analysis.Rmd,r-chunk,missing-setup,Generate vignettes/setup.R and make private R helpers available to the vignette.
+analysis-renv,CTRL-TEXT-CHUNK,vignettes/analysis.Rmd,text-chunk,control,Do not execute or classify non-R fenced text as imports.
+analysis-renv,ANALYSIS-REPOS,vignettes/analysis.Rmd,r-chunk-eval-false,repository-call,"Keep the named repository call; renv project can persist it, bare project should report the absent lockfile."
+analysis-bare,ANALYSIS-STARTUP,.Rprofile,startup,missing-setup,No dependency checks or sourcing have been configured.
+analysis-bare,ANALYSIS-TRANSITIVE,R/import-standalone-test-2.R,standalone-metadata,missing-standalone,Import standalone-test.R before loading/calling standalone-test-2.R; preserve private names.
+analysis-bare,ANALYSIS-PRIVATE,R/run-analysis.R,function,private-function-scope,The imported private helper must resolve in the sourced analysis environment.
+analysis-bare,ANALYSIS-EXAMPLE,R/run-analysis.R,roxygen-examples,standalone-setup,Examples need the private helper and its transitive dependency.
+analysis-bare,ANALYSIS-UNIT,R/run-analysis.R,roxygen-unit,standalone-setup,Unit blocks need the complete standalone graph and testthat.
+analysis-bare,ANALYSIS-LOOKALIKE,R/run-analysis.R,comment,control,Ignore the commented helper calls and namespace text.
+analysis-bare,ANALYSIS-VIGNETTE-SETUP,vignettes/analysis.Rmd,r-chunk,missing-setup,Generate vignettes/setup.R and make private R helpers available to the vignette.
+analysis-bare,CTRL-TEXT-CHUNK,vignettes/analysis.Rmd,text-chunk,control,Do not execute or classify non-R fenced text as imports.
+analysis-bare,ANALYSIS-REPOS,vignettes/analysis.Rmd,r-chunk-eval-false,repository-call,"Keep the named repository call; renv project can persist it, bare project should report the absent lockfile."
+analysis-renv,RENV-REPOS,R/repositories.R,function,unnamed-repository,Reject positional repository arguments and preserve lockfile on error.
+analysis-renv,RENV-LOCAL,R/repositories.R,function,local-install,Stub local source build/install; test the renv cellar/install path without accessing a real sibling.
+analysis-renv,RENV-LOCK,renv.lock,lockfile,missing-lock-dependency,rlang required by standalone-test-2.R is missing from Packages.
+analysis-renv,RENV-STALE,renv.lock,lockfile,repository-update,"Replace the stale terminological URL, retain CRAN and avoid duplicate named entries."
+analysis-bare,BARE-DEPS,R/dependencies.R,startup,missing-dependency-check,Add a startup requirement check for rlang without creating DESCRIPTION or renv.lock.
+analysis-bare,BARE-LOCAL,R/dependencies.R,function,local-install,Stub local installation; the absence of a lockfile selects ordinary local install behavior.

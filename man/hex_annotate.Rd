@@ -2,24 +2,39 @@
 % Please edit documentation in R/icon.R
 \name{hex_annotate}
 \alias{hex_annotate}
-\title{Title}
+\title{Add text along an edge of a hex sticker}
 \usage{
 hex_annotate(
   image,
   label,
   edge = 1,
   vjust = 0.8,
-  hjust = 0.3,
+  hjust = 0.5,
   size = 12,
   ...,
   dpi = 300
 )
 }
 \arguments{
+\item{image}{A Magick image containing a hex sticker.}
+
+\item{label}{Annotation text.}
+
+\item{edge}{Edge number. Edge 1 is the upper-left edge. Edges advance
+clockwise and wrap every six. (default \code{`1`} [numeric])}
+
+\item{vjust}{Radial position as a fraction of the radius. Use 1 at the
+edge and smaller values toward the centre. (default \code{`0.8`} [numeric])}
+
+\item{hjust}{Position along the edge, with 0.5 at its midpoint. (default \code{`0.5`} [numeric])}
+
+\item{size}{Font size in points. (default \code{`12`} [numeric])}
+
+\item{dpi}{Resolution of the sticker in pixels per inch. (default \code{`300`} [numeric])}
+
 \item{...}{
   Additional named arguments passed on to \code{\link[magick:painting]{magick::image_annotate}}\describe{
-    \item{\code{image}}{magick image object returned by image_read() or image_graph()}
-\item{\code{color}}{a valid https://imagemagick.org/Magick++/Color.htmlcolor string such as
+    \item{\code{color}}{a valid https://imagemagick.org/Magick++/Color.htmlcolor string such as
 "navyblue" or "#000080". Use "none" for transparency.}
 \item{\code{point}}{a geometry_point string indicating the starting point of the flood-fill}
 \item{\code{fuzz}}{relative color distance (value between 0 and 100) to be considered similar
@@ -29,13 +44,6 @@ not the color of the starting point. Any color (within fuzz color distance of
 the given refcolor), connected to starting point will be replaced with the color.
 If the pixel at the starting point does not itself match the given refcolor
 (according to fuzz) then no action will be taken.}
-\item{\code{text}}{character vector of length equal to 'image' or length 1}
-\item{\code{gravity}}{string with
-https://imagemagick.org/Magick++/Enumerations.html#GravityTypegravity
-value from gravity_types.}
-\item{\code{location}}{geometry string with location relative to gravity}
-\item{\code{degrees}}{rotates text around center point}
-\item{\code{size}}{font-size in pixels}
 \item{\code{font}}{string with font family such as "sans", "mono", "serif",
 "Times", "Helvetica", "Trebuchet", "Georgia", "Palatino" or "Comic Sans".
 See magick_fonts() for what is available.}
@@ -50,6 +58,23 @@ adds a stroke (border around the text)}
 for background color that annotation text is rendered on.}
 }}
 }
+\value{
+The annotated Magick image.
+}
 \description{
-Title
+Positions text on a point-up hexagon centred in the image. The radius is
+one inch at the given resolution. The text follows the edge and stays
+upright.
+}
+\examples{
+if (FALSE) {
+  sticker = hex_crop(magick::image_blank(128, 128, "steelblue"), dpi = 72)
+  hex_annotate(
+    sticker,
+    "Example",
+    color = "navy",
+    font = "sans",
+    dpi = 72
+  )
+}
 }

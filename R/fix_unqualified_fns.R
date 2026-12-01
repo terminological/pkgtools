@@ -142,7 +142,9 @@ fix_unqualified_fns_bulk = function(
       changed = purrr::map2_lgl(content.old, content, ~ any(.x != .y))
     )
   # get the summary of what was matched
-  tmp = files %>% dplyr::select(path, matches) %>% tidyr::unnest(matches)
+  tmp = files %>%
+    dplyr::select(path, matches) %>%
+    tidyr::unnest(matches)
 
   if (any(files$changed)) {
     message(
@@ -213,7 +215,8 @@ fix_unqualified_fns_bulk = function(
     "purrr",
     "tidyr",
     "readr"
-  )
+  ),
+  all = FALSE
 ) {
   pkg = .find_package(pkg)
   if (!is.null(pkg)) {
@@ -266,7 +269,13 @@ fix_unqualified_fns_bulk = function(
     # by the prioritise parameter, so this was removed.
     dplyr::arrange(package) %>%
     dplyr::filter(dplyr::row_number() == 1) %>%
-    dplyr::ungroup() %>%
+    dplyr::ungroup()
+
+  if (all) {
+    return(packageMap2)
+  }
+
+  packageMap2 = packageMap2 %>%
     # restrict functions to be matched by excluding base or current package
     dplyr::filter(!package %in% c(cur_package, "base")) %>%
     # functions like the magrittr pipe need different treatment
@@ -286,7 +295,10 @@ fix_unqualified_fns_bulk = function(
   }
   path = fs::path_abs(fs::path_expand(path))
   if (path == fs::path_home()) {
-    warning("No desription file found. Are you in a project?", call. = FALSE)
+    warning(
+      "No desription file found. Are you in a project?",
+      call. = FALSE
+    )
     return(NULL)
   }
   if (fs::file_exists(fs::path(path, "DESCRIPTION"))) {

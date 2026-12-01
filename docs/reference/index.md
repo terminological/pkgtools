@@ -22,8 +22,8 @@ git repository and make changes that may need manual reversion
 - [`fix_global_variables()`](https://terminological.github.io/pkgtools/reference/fix_global_variables.md)
   :
 
-  Adds global variables identified at
-  ``` R CMD check`` to a  ```globals.R\` file
+  Adds global variables identified at `R CMD check` to a `globals.R`
+  file
 
 - [`fix_non_standard_files()`](https://terminological.github.io/pkgtools/reference/fix_non_standard_files.md)
   :
@@ -160,13 +160,25 @@ paramters
 
 ## Others
 
+- [`analyze_r_blocks()`](https://terminological.github.io/pkgtools/reference/analyze_r_blocks.md)
+  : Analyze R blocks using Tree-sitter nodes
 - [`.data_description_template`](https://terminological.github.io/pkgtools/reference/dot-data_description_template.md)
   : title
 - [`generate_data_description()`](https://terminological.github.io/pkgtools/reference/generate_data_description.md)
   : Auto generate data documentation
 - [`generate_icon()`](https://terminological.github.io/pkgtools/reference/generate_icon.md)
-  : Generate a package logo from a plot or SVG
+  : Generate a package logo from a plot or image file
 - [`geom_hexagon()`](https://terminological.github.io/pkgtools/reference/geom_hexagon.md)
   : Draw a regular hexagon with an optional edge label
+- [`geom_hexframe()`](https://terminological.github.io/pkgtools/reference/geom_hexframe.md)
+  : Draw a regular hexagonal frame with an optional edge label
+- [`hex_annotate()`](https://terminological.github.io/pkgtools/reference/hex_annotate.md)
+  : Add text along an edge of a hex sticker
+- [`hex_crop()`](https://terminological.github.io/pkgtools/reference/hex_crop.md)
+  : Centre, scale, and mask an image as a hexagon
+- [`hex_frame()`](https://terminological.github.io/pkgtools/reference/hex_frame.md)
+  : Overlay a frame on a hex sticker
 - [`pkgtools_rd()`](https://terminological.github.io/pkgtools/reference/pkgtools_rd.md)
   : Use this roclet for pkgtools tags and extensions
+- [`read_r_blocks()`](https://terminological.github.io/pkgtools/reference/read_r_blocks.md)
+  : Read R source blocks with their original locations

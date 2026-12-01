@@ -23,6 +23,14 @@
 #' detected a check is written to the `.RProfile` file which will produce a
 #' message about missing dependencies when the project is opened.
 #'
+#' Standalone YAML metadata may declare `imports:` and `suggests:` using the
+#' same package/version syntax, for example `suggests: ['cli (>= 1.0.0)']`.
+#' In a package, these fields populate Imports and Suggests respectively. An
+#' imports requirement takes precedence when a package occurs in both fields
+#' across imported standalones. Existing stronger dependency types are retained.
+#' In analysis projects, both fields use the existing dependency checks and
+#' renv installation workflow.
+#'
 #' In a non package project directives to try and `source` all standalone files
 #' are added to the `.RProfile` file, so that standalone file functions are
 #' immediately available.
@@ -62,8 +70,9 @@ use_standalone = function(
   # get all the imports for all standalones in this project
   # this will deduplicate dependencies and pick maximum required version:
   r_files = Filter(function(record) record$folder == "R", plan$files)
+  required = dplyr::bind_rows(lapply(r_files, function(record) record$imports))
   imports = summarise_standalone_imports(
-    dplyr::bind_rows(lapply(r_files, function(record) record$imports))
+    dplyr::bind_rows(lapply(r_files, standalone_package_requirements))
   )
 
   renv_mode = fs::file_exists(fs::path(wd, "renv.lock"))
@@ -77,7 +86,8 @@ use_standalone = function(
       } else {
         ver <- import$ver
       }
-      usethis::ui_silence(usethis::use_package(import$pkg, min_version = ver))
+      type = if (import$pkg %in% required$pkg) "Imports" else "Suggests"
+      usethis::ui_silence(usethis::use_package(import$pkg, type = type, min_version = ver))
       if (renv_mode) renv::snapshot(prompt = FALSE)
     }
   } else if (renv_mode) {
@@ -400,7 +410,10 @@ standalone_imports = function(wd) {
   )) {
     lines = readr::read_lines(file)
     yaml = .parse_yaml(lines)
-    imports <- standalone_package_imports(yaml$imports, file)
+    imports <- dplyr::bind_rows(
+      standalone_package_imports(yaml$imports, file),
+      standalone_package_imports(yaml$suggests, file)
+    )
     out = dplyr::bind_rows(out, imports)
   }
 

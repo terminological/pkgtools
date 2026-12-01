@@ -13,7 +13,7 @@
 }
 
 .standalone_fixture <- function(code, dependencies = character(),
-                                imports = character()) {
+                                imports = character(), suggests = character()) {
   c(
     "# ---",
     if (length(dependencies)) paste("# dependencies:", paste0(
@@ -21,6 +21,9 @@
     )),
     if (length(imports)) paste("# imports:", paste0(
       "[", paste(sprintf("'%s'", imports), collapse = ", "), "]"
+    )),
+    if (length(suggests)) paste("# suggests:", paste0(
+      "[", paste(sprintf("'%s'", suggests), collapse = ", "), "]"
     )),
     "# ---",
     code
@@ -38,6 +41,95 @@
     .env = parent.frame()
   )
 }
+
+test_that("R standalone metadata routes suggested dependencies to Suggests", {
+  root <- .vignette_project(package = TRUE)
+  usethis::local_project(root, quiet = TRUE)
+  .mock_standalone_downloads(list(
+    "standalone-example.R" = .standalone_fixture(
+      "example_value <- function() 42", dependencies = "child", imports = "utils",
+      suggests = c("rlang (>= 1.0.0)", "stats", "cli (>= 1.0.0)")
+    ),
+    "standalone-child.R" = .standalone_fixture(
+      "child_value <- function() 42", imports = "rlang (>= 1.0.1)",
+      suggests = "glue"
+    )
+  ))
+  use_standalone("org/repo", "example", ref = "main")
+  deps <- desc::desc_get_deps(file = file.path(root, "DESCRIPTION"))
+  expect_setequal(deps$package[deps$type == "Imports"], c("stats", "utils", "rlang"))
+  expect_setequal(deps$package[deps$type == "Suggests"], c("cli", "glue"))
+  expect_identical(deps$version[deps$package == "rlang"], ">= 1.0.1")
+  expect_identical(deps$version[deps$package == "cli"], ">= 1.0.0")
+  first <- readLines(file.path(root, "DESCRIPTION"))
+  use_standalone("org/repo", "example", ref = "main")
+  expect_identical(readLines(file.path(root, "DESCRIPTION")), first)
+})
+
+test_that("vignette suggests metadata joins imports in Suggests and setup checks", {
+  root <- .vignette_project(package = TRUE)
+  .mock_standalone_downloads(list(
+    "standalone-example.R" = .standalone_fixture("value <- 42",
+      dependencies = "child", imports = "utils", suggests = "rlang (>= 1.0.0)"),
+    "standalone-child.R" = .standalone_fixture("child <- 1", suggests = "cli")
+  ))
+  use_standalone_vignette("org/repo", "example", ref = "main")
+  deps <- desc::desc_get_deps(file = file.path(root, "DESCRIPTION"))
+  expect_setequal(deps$package[deps$type == "Suggests"], c("utils", "rlang", "cli"))
+  expect_identical(deps$version[deps$package == "rlang"], ">= 1.0.0")
+  setup <- file.path(root, "vignettes", "setup.R")
+  env <- new.env()
+  source(setup, local = env, chdir = TRUE)
+  expect_identical(env$value, 42)
+  .mock_standalone_downloads(list("standalone-example.R" = .standalone_fixture(
+    "value <- 42", suggests = "rlang (>= 9999.0.0)"
+  )))
+  use_standalone_vignette("org/repo", "example", ref = "main")
+  expect_error(source(setup, local = new.env(), chdir = TRUE), "require package rlang")
+})
+
+test_that("analysis R standalones check suggests alongside imports", {
+  root <- .vignette_project()
+  withr::local_dir(root)
+  .mock_standalone_downloads(list("standalone-example.R" = .standalone_fixture(
+    ".pkgtools_suggests_fixture <- 42", suggests = "rlang (>= 1.0.0)"
+  )))
+  rlang::local_bindings(.pkgtools_suggests_fixture = NULL, .env = globalenv())
+  use_standalone("org/repo", "example", ref = "main")
+  profile <- readLines(file.path(root, ".Rprofile"))
+  expect_true(any(grepl('requireNamespace("rlang"', profile, fixed = TRUE)))
+  expect_identical(get(".pkgtools_suggests_fixture", envir = globalenv()), 42)
+})
+
+test_that("renv analysis projects install suggests using the existing dependency workflow", {
+  root <- .vignette_project()
+  writeLines("{}", file.path(root, "renv.lock"))
+  .mock_standalone_downloads(list("standalone-example.R" = .standalone_fixture(
+    "value <- 42", suggests = "rlang (>= 9999.0.0)"
+  )))
+  installed <- character()
+  snapshots <- 0L
+  local_mocked_bindings(check_dep_version = function(...) FALSE, .package = "pkgload")
+  local_mocked_bindings(
+    install = function(packages, ...) installed <<- c(installed, packages),
+    snapshot = function(...) snapshots <<- snapshots + 1L,
+    .package = "renv"
+  )
+  use_standalone("org/repo", "example", ref = "main")
+  expect_identical(installed, "rlang@9999.0.0")
+  expect_identical(snapshots, 1L)
+  expect_false(file.exists(file.path(root, ".Rprofile")))
+})
+
+test_that("invalid suggests metadata fails before imported files are written", {
+  root <- .vignette_project(package = TRUE)
+  .mock_standalone_downloads(list("standalone-invalid.R" = c(
+    "# ---", "# suggests:", "#   invalid: true", "# ---", "x <- 1"
+  )))
+  expect_error(use_standalone("org/repo", "invalid", ref = "main"),
+    "Invalid dependencies specification")
+  expect_false(file.exists(file.path(root, "R", "import-standalone-invalid.R")))
+})
 
 test_that("vignette imports add Suggests and keep user setup code", {
   root <- .vignette_project(package = TRUE)

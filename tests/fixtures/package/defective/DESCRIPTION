@@ -1,0 +1,17 @@
+Package: fixturedefects
+Title: Deliberately Defective Static Analysis Fixture
+Version: 0.0.1
+Authors@R: person("Fixture", "Author", email = "fixture@example.invalid",
+    role = c("aut", "cre"))
+Description: Parseable sources with intentional dependency, scope, and
+    documentation defects for analysis tests.
+License: GPL-3
+Encoding: UTF-8
+Imports:
+    dplyr,
+    forcats,
+    purrr
+Suggests:
+    knitr
+VignetteBuilder: knitr
+Roxygen: list(markdown = TRUE)

@@ -1,5 +1,46 @@
 # Active Issues
 
+## Analysis standalone version checking can accept an outdated package
+
+The existing renv branch in `use_standalone()` relies on
+`pkgload::check_dep_version()` returning FALSE for an unsatisfied version.
+The installed pkgload implementation warns and returns TRUE in that case;
+the caller suppresses the warning and skips installation. Test the installed
+version against the declared constraint explicitly, while preserving the
+missing-package check. The suggests-field tests mock this existing version
+gate to exercise dependency installation without changing this separate bug.
+
+## Updating standalone metadata can reset an existing license
+
+`.merge_standalone()` tests `licence` rather than its `license` argument.
+`licence` resolves to the base function, so the condition is always true and
+an omitted argument overwrites a saved license with NULL before the default
+unlicense URL is applied. A header with `license: https://example.com/license`
+is reset when updated without an explicit license. Check the actual argument
+and preserve the existing header value when it is NULL.
+
+## Export-name candidates can mistake data-mask and selection columns for functions
+
+The three new analysis extractors avoid this ambiguity by separating actual
+calls, selected-package export-name candidates, and remaining globals. The
+legacy raw `$functions` classification and older discovery filter still have
+the limitation below; their name matches must not be treated as proof.
+
+Analyzing `R/fix_unqualified_fns.R` promotes `path` and `matches` in
+`fix_unqualified_fns_bulk()` into function references with `package_export`
+evidence. The catalog contains `fs::path` and the `matches` function exported
+by dplyr and tidyr. This proves only that a matching exported function exists,
+not that the reference resolves to it. Here the references are columns:
+`path` is used inside a filter, a map nested in mutate, and select; `matches`
+is selected and supplied to unnest after being created by mutate.
+
+Export-name matching currently overrides data-mask candidate classification,
+and selection contexts including unnest are not modeled fully. Distinguish
+data masking and tidy selection from ordinary callback-value arguments;
+retain column/lookup uncertainty rather than promoting these names solely
+because an exported function shares their spelling. Keep actual function call
+positions and genuine higher-order function values separately identifiable.
+
 ## Existing standalone help overstates repository URL support
 
 The inherited argument documentation for `use_standalone()` advertises
@@ -21,8 +62,19 @@ The existing summary uses `max()` on version strings. For example,
 `max(c("1.9", "1.10"))` selects `1.9`. Compare parsed versions when
 selecting the minimum requirement.
 
-## The README references an absent legacy sticker
+## The Rd roclet can remove explicit dots documentation
 
-`README.md` still embeds `inst/hexsticker/hex-sticker.png`, which is absent
-from the current checkout. Remove the obsolete image line when switching
-the README to the new package logo.
+`roclet_process.roclet_pkgtools_rd()` aligns its `inheritDotParams` flags with topics by position, although roxygen does not produce one topic per source block. This can remove an unrelated `@param ...` entry. The earlier `hex_crop()` help omitted `...` despite an explicit tag in the source. Associate the flags with the topic they describe.
+
+## The logo help omits the new image_background parameter
+
+The current `generate_icon()` signature includes `image_background`, but its
+Rd usage and argument documentation have not yet been regenerated for that
+parameter. R CMD check reports the mismatch.
+
+## The static-analysis fixture contains an intentional build-ignore file
+
+R CMD check notes `tests/fixtures/package/defective/.Rbuildignore` in the
+source archive. It is an intentional fixture input. Decide whether to
+retain the source-archive note or arrange for tests to create that input
+from a plain text template.

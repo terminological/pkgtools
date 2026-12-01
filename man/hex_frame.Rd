@@ -2,18 +2,23 @@
 % Please edit documentation in R/icon.R
 \name{hex_frame}
 \alias{hex_frame}
-\title{Title}
+\title{Overlay a frame on a hex sticker}
 \usage{
 hex_frame(image, ..., dpi = 300, outer_radius = 1)
 }
 \arguments{
-\item{outer_radius}{only required in highly customised situations (default \code{`1`} [numeric])}
+\item{image}{A Magick image, typically cropped with \code{\link[=hex_crop]{hex_crop()}}.}
+
+\item{dpi}{Frame resolution in pixels per inch. (default \code{`300`} [numeric])}
+
+\item{outer_radius}{Distance from the centre to a frame vertex, in inches. (default \code{`1`} [numeric])}
 
 \item{...}{
   Additional named arguments passed on to \code{\link[=geom_hexframe]{geom_hexframe}}\describe{
-    \item{\code{inner_radius}}{Distance from the centre to each vertex of the inside.}
+    \item{\code{inner_radius}}{Distance from the centre to an inner vertex. Use a
+value between zero and \code{outer_radius}.}
 \item{\code{x,y}}{Coordinates of the centre.}
-\item{\code{fill,colour}}{colours of the frame fill and edge}
+\item{\code{fill,colour}}{Colours of the frame fill and edges.}
 \item{\code{annotation}}{Optional named list with \code{label} and aesthetics such as
 \code{colour}, \code{size}, and \code{size.unit}. Edge 1 is the upper-left edge.
 Edges advance clockwise and wrap every six. \code{hjust} positions the
@@ -60,10 +65,6 @@ lists which parameters it can accept.
 .... This can be one of the functions described as
 key glyphs, to change the display of the layer in the legend.
 }
-\item{\code{rule}}{Either "evenodd" or "winding". If polygons with holes are
-being drawn (using the subgroup aesthetic) this argument defines how the
-hole coordinates are interpreted. See the examples in grid::pathGrob() for
-an explanation.}
 \item{\code{lineend}}{Line end style (round, butt, square).}
 \item{\code{linejoin}}{Line join style (round, mitre, bevel).}
 \item{\code{linemitre}}{Line mitre limit (number greater than 1).}
@@ -76,18 +77,20 @@ It can also be a named logical vector to finely select the aesthetics to
 display. To include legend keys for all levels, even
 when no data exists, use TRUE.  If NA, all levels are shown in legend,
 but unobserved levels are omitted.}
-\item{\code{inherit.aes}}{If FALSE, overrides the default aesthetics,
-rather than combining with them. This is most useful for helper functions
-that define both data and aesthetics and shouldn't inherit behaviour from
-the default plot specification, e.g. annotation_borders().}
 }}
 }}
+}
+\value{
+The framed Magick image.
 }
 \description{
-Title
+Renders a \code{\link[=geom_hexframe]{geom_hexframe()}} layer to a transparent PNG and composites
+it over an existing Magick image. Use the same resolution as the
+underlying sticker to align the frame with its edges.
 }
 \examples{
-tiger = magick::image_read_svg('http://jeroen.github.io/images/tiger.svg', width = 350)
-hex_frame(hex_crop(tiger,background="black",scale=0.8))
-
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  cropped = hex_crop(magick::image_blank(128, 128, "steelblue"), dpi = 72)
+  hex_frame(cropped, fill = "navy", dpi = 72)
+}
 }

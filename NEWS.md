@@ -1,9 +1,25 @@
 # pkgtools (development version)
 
+- Standalone YAML now accepts `suggests:`. Package R imports place those
+  dependencies in Suggests; vignette imports treat both metadata fields as
+  Suggests requirements.
+
+- Added Tree-sitter source extraction and analysis with original file ranges
+  and node objects for functions, bindings, globals, and source directives.
+- Function-reference detection now respects nearer lexical bindings, keeps
+  known namespaced nonfunctions in variable findings, and reports
+  `function_evidence` separately from binding classification.
+- Added internal filters for package function definitions and unqualified
+  function findings, with independent base and package inclusion flags.
+  Locally resolved bindings are always excluded from qualification candidates.
+- Added separate internal extractors for definitions/calls, possible function
+  references matching selected package exports, and remaining function-body
+  globals. These do not infer data masks or rewrite source.
+
 - Added `use_standalone_vignette()` to import standalone helpers into
   `vignettes/` and generate their setup script.
 - Added `geom_hexagon()` and `generate_icon()` for package logos with
-  ggplot or SVG artwork, including preview controls, README and favicon
+  ggplot or local image artwork, including preview controls, README and favicon
   updates.
 
 # pkgtools 1.1.4

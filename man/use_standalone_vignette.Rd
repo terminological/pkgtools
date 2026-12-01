@@ -41,6 +41,11 @@ Suggests unless the package is already a required dependency. In an
 analysis project, the setup script checks the packages in the current R
 library.
 
+YAML \code{imports:} and \code{suggests:} fields both contribute package requirements,
+using the same package/version syntax. Both are added to Suggests and checked
+by \code{setup.R}; the distinction only changes dependency placement for
+\code{\link[=use_standalone]{use_standalone()}} imports into a package's R directory.
+
 Vignette standalones may reuse dependencies already imported into \verb{R/}.
 Other dependencies are imported into \verb{vignettes/}. An R standalone
 cannot depend on a vignette standalone. Duplicate names, different

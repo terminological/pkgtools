@@ -16,13 +16,14 @@ geom_hexframe(
 )
 }
 \arguments{
-\item{outer_radius}{Distance from the centre to each vertex of the outside.}
+\item{outer_radius}{Distance from the centre to an outer vertex.}
 
-\item{inner_radius}{Distance from the centre to each vertex of the inside. (default \code{`outer_radius * 0.9`} [numeric])}
+\item{inner_radius}{Distance from the centre to an inner vertex. Use a
+value between zero and \code{outer_radius}. (default \code{`outer_radius * 0.9`})}
 
-\item{x, y}{Coordinates of the centre. (default \code{`0`} [numeric])}
+\item{x, y}{Coordinates of the centre.}
 
-\item{fill, colour}{colours of the frame fill and edge (default \code{`grey`} [character])}
+\item{fill, colour}{Colours of the frame fill and edges. (default \code{`grey`} [character])}
 
 \item{annotation}{Optional named list with \code{label} and aesthetics such as
 \code{colour}, \code{size}, and \code{size.unit}. Edge 1 is the upper-left edge.
@@ -71,10 +72,6 @@ lists which parameters it can accept.
 .... This can be one of the functions described as
 key glyphs, to change the display of the layer in the legend.
 }
-\item{\code{rule}}{Either "evenodd" or "winding". If polygons with holes are
-being drawn (using the subgroup aesthetic) this argument defines how the
-hole coordinates are interpreted. See the examples in grid::pathGrob() for
-an explanation.}
 \item{\code{lineend}}{Line end style (round, butt, square).}
 \item{\code{linejoin}}{Line join style (round, mitre, bevel).}
 \item{\code{linemitre}}{Line mitre limit (number greater than 1).}
@@ -87,16 +84,24 @@ It can also be a named logical vector to finely select the aesthetics to
 display. To include legend keys for all levels, even
 when no data exists, use TRUE.  If NA, all levels are shown in legend,
 but unobserved levels are omitted.}
-\item{\code{inherit.aes}}{If FALSE, overrides the default aesthetics,
-rather than combining with them. This is most useful for helper functions
-that define both data and aesthetics and shouldn't inherit behaviour from
-the default plot specification, e.g. annotation_borders().}
 }}
 }
 \value{
-A ggplot2 layer, or a list of layers when a label is supplied.
+A ggplot2 polygon layer, or a list of the polygon and
+annotation layers. Annotation positions are relative to the inner edge.
 }
 \description{
-Coordinates use the plot's data units. Use \code{ggplot2::coord_fixed()} to
-keep the sides equal on the page.
+Draws a filled ring with a transparent opening. Use
+\code{ggplot2::coord_fixed()} to keep the sides equal on the page.
+}
+\examples{
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  ggplot2::ggplot() +
+    geom_hexframe(
+      1,
+      fill = "steelblue",
+      annotation = list(label = "Example", size = 12)
+    ) +
+    ggplot2::coord_fixed()
+}
 }

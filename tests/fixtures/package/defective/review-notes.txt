@@ -1,0 +1,3 @@
+PKG-NONSTANDARD: this top-level text file needs a build-ignore entry.
+scratch-output.csv is a second top-level nonstandard file.
+fixture-notes.md is already ignored and is a valid control.

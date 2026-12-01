@@ -1,0 +1,27 @@
+---
+title: "Analysis standalone fixture"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+# ANALYSIS-VIGNETTE-SETUP: no vignettes/setup.R exists yet.
+source("setup.R", local = TRUE)
+```
+
+```{r imports}
+# ANALYSIS-PRIVATE: setup must make the private helper available.
+.standalone_test_2()
+```
+
+```{r repositories, eval=FALSE}
+# ANALYSIS-REPOS: a future operation should use a named repository argument.
+pkgtools::set_renv_repos(
+  terminological = "https://terminological.r-universe.dev"
+)
+```
+
+```text
+# CTRL-TEXT-CHUNK: neither a call nor a dependency.
+source("setup.R")
+.standalone_test_2()
+```

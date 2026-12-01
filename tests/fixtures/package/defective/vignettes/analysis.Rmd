@@ -1,0 +1,39 @@
+---
+title: "Defective analysis vignette"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Defective analysis vignette}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+VIGNETTE-PROSE: prose mentioning filter(), unknown_name and café is text.
+
+```{r setup, include=FALSE}
+# VIG-DEP: rmarkdown is missing from Suggests despite being the vignette format.
+# VIG-UNQUALIFIED: readr::read_csv is intended; it is absent from Suggests.
+observations <- read_csv("observations.csv")
+```
+
+```{r summary}
+# VIG-MASK: amount/category are columns; report_cutoff is an unresolved global.
+summary <- observations |>
+  filter(amount > report_cutoff) |>
+  group_by(category) |>
+  summarise(total = sum(amount))
+# VIG-CALLBACK: unqualified function used as a value.
+purrr::map(list(summary$total), median)
+```
+
+```{r plot, eval=FALSE}
+# VIG-NOEVAL: R code remains a static-analysis input when execution is disabled.
+ggplot(summary, aes(category, total)) + geom_col()
+caption <- "résumé 😀"
+```
+
+VIG-INLINE: inline R is also executable syntax: `r round(inline_total)`.
+
+```text
+# CTRL-TEXT-CHUNK: this is not an R chunk.
+filter(data, fake_global > 0)
+```

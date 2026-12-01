@@ -5,18 +5,23 @@
 #'
 #' @param radius Distance from the centre to each vertex.
 #' @param x,y Coordinates of the centre.
-#' @inheritDotParams ggplot2::geom_polygon -mapping -data -stat
+#' @inheritDotParams ggplot2::geom_polygon -mapping -data -stat -inherit.aes
 #' @param annotation Optional named list with `label` and aesthetics such as
 #'   `colour`, `size`, and `size.unit`. Edge 1 is the upper-left edge.
 #'   Edges advance clockwise and wrap every six. `hjust` positions the
 #'   annotation along the edge and `vjust` sets its radial position, with 1
 #'   on the edge and smaller numbers closer to the centre.
-#' @return A ggplot2 layer, or a list of layers when a label is supplied.
+#' @return A ggplot2 polygon layer, or a list of the polygon and
+#'   annotation layers.
 #' @export
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {
 #'   ggplot2::ggplot() +
-#'     geom_hexagon(1, fill = "darkorange", label = list(text = "Example")) +
+#'     geom_hexagon(
+#'       1,
+#'       fill = "darkorange",
+#'       annotation = list(label = "Example", size = 12)
+#'     ) +
 #'     ggplot2::coord_fixed()
 #' }
 geom_hexagon = function(radius, x = 0, y = 0, ..., annotation) {
@@ -45,22 +50,28 @@ geom_hexagon = function(radius, x = 0, y = 0, ..., annotation) {
 
 #' Draw a regular hexagonal frame with an optional edge label
 #'
-#' Coordinates use the plot's data units. Use `ggplot2::coord_fixed()` to
-#' keep the sides equal on the page.
+#' Draws a filled ring with a transparent opening. Use
+#' `ggplot2::coord_fixed()` to keep the sides equal on the page.
 #'
-#' @param outer_radius Distance from the centre to each vertex of the outside.
-#' @param inner_radius Distance from the centre to each vertex of the inside.
-#' @param x,y Coordinates of the centre.
-#' @param fill,colour colours of the frame fill and edge
-#' @inheritDotParams ggplot2::geom_polygon -mapping -data -stat
-#' @param annotation Optional named list with `label` and aesthetics such as
-#'   `colour`, `size`, and `size.unit`. Edge 1 is the upper-left edge.
-#'   Edges advance clockwise and wrap every six. `hjust` positions the
-#'   annotation along the edge and `vjust` sets its radial position, with 1
-#'   on the edge and smaller numbers closer to the centre.
-#' @return A ggplot2 layer, or a list of layers when a label is supplied.
+#' @param outer_radius Distance from the centre to an outer vertex.
+#' @param inner_radius Distance from the centre to an inner vertex. Use a
+#'   value between zero and `outer_radius`.
+#' @param fill,colour Colours of the frame fill and edges.
+#' @inheritParams geom_hexagon
+#' @inheritDotParams ggplot2::geom_polygon -mapping -data -stat -inherit.aes -rule
+#' @return A ggplot2 polygon layer, or a list of the polygon and
+#'   annotation layers. Annotation positions are relative to the inner edge.
 #' @export
 #' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   ggplot2::ggplot() +
+#'     geom_hexframe(
+#'       1,
+#'       fill = "steelblue",
+#'       annotation = list(label = "Example", size = 12)
+#'     ) +
+#'     ggplot2::coord_fixed()
+#' }
 geom_hexframe = function(
   outer_radius,
   inner_radius = outer_radius * 0.9,
@@ -75,14 +86,14 @@ geom_hexframe = function(
 
   outer_vertices = hexagon_vertices(outer_radius, x, y)
   inner_vertices = hexagon_vertices(inner_radius, x, y)
-  
+
   combined = dplyr::bind_rows(
-    outer_vertices %>% dplyr::mutate(subgroup=1),
-    inner_vertices %>% dplyr::mutate(subgroup=2)
+    outer_vertices %>% dplyr::mutate(subgroup = 1),
+    inner_vertices %>% dplyr::mutate(subgroup = 2)
   )
 
   polygon = ggplot2::geom_polygon(
-    mapping = ggplot2::aes(x = .data$x, y = .data$y, subgroup= .data$subgroup),
+    mapping = ggplot2::aes(x = .data$x, y = .data$y, subgroup = .data$subgroup),
     data = combined,
     inherit.aes = FALSE,
     colour = colour,
@@ -136,31 +147,55 @@ hexagon_label = function(
   return(annotation)
 }
 
-#' Generate a package logo from a plot or SVG
+#' Generate a package logo from a plot or image file
 #'
-#' The package name is used as the label. The sticker is rendered on a
-#' transparent two-inch high canvas using [ggplot2::ggsave()]. When saving,
-#' the PNG is copied to `man/figures/logo.png` and linked from the README title.
+#' Composes a two-inch-high, point-up hex sticker with [hex_crop()] and
+#' [hex_frame()]. A ggplot source is rendered to a raster with
+#' [ggplot2::ggsave()] before compositing. The final width is approximately
+#' `sqrt(3)` inches.
 #'
-#' [pkgdown::build_favicons()] then refreshes the favicons using
-#' RealFaviconGenerator.
+#' When saving, writes `man/figures/logo.png` and adds the logo to the
+#' README title. [pkgdown::build_favicons()] then refreshes the favicons
+#' using RealFaviconGenerator.
 #'
-#' @param source A ggplot object or the path to a local image file.
-#' @param pkg Package path or object accepted by [devtools::as.package()].
-#' @param dpi Resolution for raster output.
-#' @param preview `NA` opens the PNG and asks before saving in an interactive
-#'   session, and saves directly in a non-interactive session. `TRUE` only
-#'   opens the PNG. `FALSE` saves directly. A preview-only PNG stays in the
-#'   session's temporary directory for the browser to read.
-#' @return Invisibly, the sticker as a ggplot object or `NULL` if declined.
+#' @param source A ggplot object or a path to a local image file. Raster
+#'   files are read with [magick::image_read()]. SVG files use
+#'   [magick::image_read_svg()].
+#' @param pkg A package path or object accepted by [devtools::as.package()].
+#' @param ... Reserved for future use.
+#' @param preview `TRUE` returns the image for preview. `FALSE` saves
+#'   directly. `NA` displays the image using Magick's viewer and asks
+#'   whether to save.
+#' @param package Resolved package object. Defaults to resolving `pkg` with
+#'   [devtools::as.package()].
+#' @param background Background colour inside the hexagon.
+#' @param frame_colour,frame_fill Colours of the frame outline and fill.
+#' @param frame_width Thickness of the frame in units of the outer radius.
+#'   Use a value between zero and one.
+#' @param label Text along the frame edge. Defaults to the package name.
+#' @param label_colour Stroke colour for outlined text.
+#' @param label_fill Text colour. Defaults to the frame fill.
+#' @param label_linewidth Stroke width passed to [magick::image_annotate()].
+#'   Use `NA` to draw the label with ggplot2 or supply a width for
+#'   outlined text.
+#' @param label_size Label size in points.
+#' @param label_edge,label_vjust,label_hjust Edge number, radial position,
+#'   and position along the edge. See [geom_hexagon()] for the convention.
+#' @param label_font Font family for the label.
+#' @param image_scale Positive multiplier for the artwork. A ggplot source
+#'   starts at 66 percent of the scale used for an image file.
+#' @param image_nudge_x,image_nudge_y Horizontal and vertical offsets in
+#'   units of the outer radius. Positive values move right and up.
+#' @param dpi Raster resolution in pixels per inch.
+#' @return A Magick image. Returned visibly for `preview = TRUE` and
+#'   invisibly after saving or declining to save.
 #' @export
 #' @examples
 #' if (FALSE) {
 #'   artwork = ggplot2::ggplot(mtcars, ggplot2::aes(disp, mpg)) +
 #'     ggplot2::geom_point(colour = "darkorange") +
-#'     ggplot2::geom_line() +
 #'     ggplot2::theme_void()
-#'   generate_icon(artwork, pkg = ".", label_edge=2preview = TRUE)
+#'   generate_icon(artwork, pkg = ".", label_edge = 2, preview = TRUE)
 #' }
 generate_icon = function(
   source,
@@ -184,13 +219,15 @@ generate_icon = function(
   image_scale = 1,
   image_nudge_x = 0,
   image_nudge_y = 0,
+  image_background = NA,
   dpi = 300
 ) {
   rlang::check_installed("ggplot2 (>= 3.5.0)")
 
+  yrng = range(hexagon_vertices(1)$y)
+
   if (inherits(source, "ggplot")) {
     xrng = range(hexagon_vertices(1)$x)
-    yrng = range(hexagon_vertices(1)$y)
 
     tmp = tempfile(fileext = ".png")
     ggplot2::ggsave(
@@ -212,6 +249,10 @@ generate_icon = function(
     } else {
       image = magick::image_read(source)
     }
+  }
+
+  if (!is.na(image_background)) {
+    image = magick::image_transparent(image, image_background)
   }
 
   bg_image = hex_crop(
@@ -343,21 +384,35 @@ hexagon_edge = function(radius, x, y, edge, hjust, vjust, flip_y = FALSE) {
   }
 }
 
-#' Title
+#' Add text along an edge of a hex sticker
 #'
-#' @param image
-#' @param label
-#' @param edge
-#' @param vjust
-#' @param hjust
-#' @param size
-#' @inheritDotParams magick::image_annotate
-#' @param dpi
+#' Positions text on a point-up hexagon centred in the image. The radius is
+#' one inch at the given resolution. The text follows the edge and stays
+#' upright.
 #'
-#' @returns
+#' @param image A Magick image containing a hex sticker.
+#' @param label Annotation text.
+#' @param edge Edge number. Edge 1 is the upper-left edge. Edges advance
+#'   clockwise and wrap every six.
+#' @param vjust Radial position as a fraction of the radius. Use 1 at the
+#'   edge and smaller values toward the centre.
+#' @param hjust Position along the edge, with 0.5 at its midpoint.
+#' @param size Font size in points.
+#' @inheritDotParams magick::image_annotate -image -text -gravity -location -degrees -size
+#' @param dpi Resolution of the sticker in pixels per inch.
+#' @return The annotated Magick image.
 #' @export
-#'
 #' @examples
+#' if (FALSE) {
+#'   sticker = hex_crop(magick::image_blank(128, 128, "steelblue"), dpi = 72)
+#'   hex_annotate(
+#'     sticker,
+#'     "Example",
+#'     color = "navy",
+#'     font = "sans",
+#'     dpi = 72
+#'   )
+#' }
 hex_annotate = function(
   image,
   label,
@@ -388,30 +443,37 @@ hex_annotate = function(
   )
 }
 
-#' Title
+#' Overlay a frame on a hex sticker
 #'
-#' @param image
-#' @inheritDotParams geom_hexframe
-#' @param dpi 
-#' @param outer_radius only required in highly customised situations
+#' Renders a [geom_hexframe()] layer to a transparent PNG and composites
+#' it over an existing Magick image. Use the same resolution as the
+#' underlying sticker to align the frame with its edges.
 #'
-#' @returns
+#' @param image A Magick image, typically cropped with [hex_crop()].
+#' @inheritDotParams geom_hexframe -outer_radius
+#' @param dpi Frame resolution in pixels per inch.
+#' @param outer_radius Distance from the centre to a frame vertex, in inches.
+#' @return The framed Magick image.
 #' @export
-#'
 #' @examples
-#' tiger = magick::image_read_svg('http://jeroen.github.io/images/tiger.svg', width = 350)
-#' hex_frame(hex_crop(tiger,background="black",scale=0.8))
-#' 
-hex_frame = function(image, ..., dpi = 300, outer_radius=1) {
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   cropped = hex_crop(magick::image_blank(128, 128, "steelblue"), dpi = 72)
+#'   hex_frame(cropped, fill = "navy", dpi = 72)
+#' }
+hex_frame = function(image, ..., dpi = 300, outer_radius = 1) {
   xrng = range(hexagon_vertices(outer_radius)$x)
   yrng = range(hexagon_vertices(outer_radius)$y)
   p = ggplot2::ggplot() +
-    geom_hexframe(outer_radius=outer_radius, ...) +
+    geom_hexframe(outer_radius = outer_radius, ...) +
     ggplot2::theme_void() +
     ggplot2::theme(
       plot.margin = ggplot2::margin(0, 0, 0, 0)
     ) +
-    ggplot2::coord_fixed(xlim = xrng*(dpi+2)/dpi, ylim = yrng*(dpi+2)/dpi, expand=FALSE)
+    ggplot2::coord_fixed(
+      xlim = xrng * (dpi + 2) / dpi,
+      ylim = yrng * (dpi + 2) / dpi,
+      expand = FALSE
+    )
   tmp = tempfile(fileext = ".png")
   ggplot2::ggsave(
     tmp,
@@ -424,22 +486,26 @@ hex_frame = function(image, ..., dpi = 300, outer_radius=1) {
   return(magick::image_composite(image, frame, gravity = "center"))
 }
 
-#' Title
+#' Centre, scale, and mask an image as a hexagon
 #'
-#' @param image
-#' @param scale
-#' @param ... Not used
-#' @param nudge_x
-#' @param nudge_y
-#' @param background
-#' @param dpi
+#' Crops the source to the hexagon canvas aspect ratio, scales it, and
+#' composites it against a point-up hexagon. The canvas outside the hexagon
+#' is transparent. The default canvas is two inches high.
 #'
-#' @returns
+#' @param image A Magick image containing the artwork.
+#' @param scale Positive multiplier for the artwork size.
+#' @inheritDotParams geom_hexagon -radius -x -y -annotation
+#' @param nudge_x,nudge_y Artwork offsets in inches. Positive values move
+#'   right and up.
+#' @param background Fill behind the artwork inside the hexagon.
+#' @param dpi Canvas resolution in pixels per inch.
+#' @return The cropped Magick image.
 #' @export
-#'
 #' @examples
-#' tiger = magick::image_read_svg('http://jeroen.github.io/images/tiger.svg', width = 350)
-#' hex_crop(tiger,background="black")
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   artwork = magick::image_blank(600, 600, "steelblue")
+#'   hex_crop(artwork, scale = 1, background = "white", dpi = 72)
+#' }
 hex_crop = function(
   image,
   scale = 1,
@@ -457,7 +523,11 @@ hex_crop = function(
     ggplot2::theme(
       plot.margin = ggplot2::margin(0, 0, 0, 0)
     ) +
-    ggplot2::coord_fixed(xlim = xrng*(dpi+2)/dpi, ylim = yrng*(dpi+2)/dpi, expand=FALSE)
+    ggplot2::coord_fixed(
+      xlim = xrng * (dpi + 2) / dpi,
+      ylim = yrng * (dpi + 2) / dpi,
+      expand = FALSE
+    )
   tmp = tempfile(fileext = ".png")
   ggplot2::ggsave(
     tmp,
@@ -466,18 +536,18 @@ hex_crop = function(
     width = diff(xrng),
     dpi = dpi
   )
-  target_ar = diff(xrng) / diff(yrng)
+  # target_ar = diff(xrng) / diff(yrng)
   mask = magick::image_read(tmp)
-  dims = magick::image_info(image)
-  smallest = min(dims$height * target_ar, dims$width)
-  crop = magick::image_crop(
-    image,
-    geometry = magick::geometry_area(smallest, smallest / target_ar),
-    gravity = "center"
-  )
   scaled = magick::image_scale(
-    crop,
+    image,
     geometry = magick::geometry_area(2 * dpi * scale, 2 * dpi * scale)
+  )
+  dims = magick::image_info(scaled)
+  smallest = min(dims$height, dims$width)
+  crop = magick::image_crop(
+    scaled,
+    geometry = magick::geometry_area(smallest, smallest),
+    gravity = "center"
   )
   magick::image_composite(
     mask,

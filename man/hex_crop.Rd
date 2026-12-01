@@ -2,7 +2,7 @@
 % Please edit documentation in R/icon.R
 \name{hex_crop}
 \alias{hex_crop}
-\title{Title}
+\title{Centre, scale, and mask an image as a hexagon}
 \usage{
 hex_crop(
   image,
@@ -15,12 +15,90 @@ hex_crop(
 )
 }
 \arguments{
-\item{}{}
+\item{image}{A Magick image containing the artwork.}
+
+\item{scale}{Positive multiplier for the artwork size. (default \code{`1`} [numeric])}
+
+\item{nudge_x, nudge_y}{Artwork offsets in inches. Positive values move
+right and up. (default \code{`0`} [numeric])}
+
+\item{background}{Fill behind the artwork inside the hexagon. (default \code{`white`} [character])}
+
+\item{dpi}{Canvas resolution in pixels per inch. (default \code{`300`} [numeric])}
+
+\item{...}{
+  Additional named arguments passed on to \code{\link[=geom_hexagon]{geom_hexagon}}\describe{
+    \item{\code{...}}{
+  Additional named arguments passed on to \code{\link[ggplot2:geom_polygon]{ggplot2::geom_polygon}}\describe{
+    \item{\code{position}}{A position adjustment to use on the data for this layer. This
+can be used in various ways, including to prevent overplotting and
+improving the display. The position argument accepts the following:
+
+ The result of calling a position function, such as position_jitter().
+This method allows for passing extra arguments to the position.
+ A string naming the position adjustment. To give the position as a
+string, strip the function name of the position_ prefix. For example,
+to use position_jitter(), give the position as "jitter".
+ For more information and other ways to specify the position, see the
+layer position documentation.
+}
+\item{\code{...}}{Other arguments passed on to layer()'s params argument. These
+arguments broadly fall into one of 4 categories below. Notably, further
+arguments to the position argument, or aesthetics that are required
+can not be passed through .... Unknown arguments that are not part
+of the 4 categories below are ignored.
+
+ Static aesthetics that are not mapped to a scale, but are at a fixed
+value and apply to the layer as a whole. For example, colour = "red"
+or linewidth = 3. The geom's documentation has an Aesthetics
+section that lists the available options. The 'required' aesthetics
+cannot be passed on to the params. Please note that while passing
+unmapped aesthetics as vectors is technically possible, the order and
+required length is not guaranteed to be parallel to the input data.
+ When constructing a layer using
+a stat_*() function, the ... argument can be used to pass on
+parameters to the geom part of the layer. An example of this is
+stat_density(geom = "area", outline.type = "both"). The geom's
+documentation lists which parameters it can accept.
+ Inversely, when constructing a layer using a
+geom_*() function, the ... argument can be used to pass on parameters
+to the stat part of the layer. An example of this is
+geom_area(stat = "density", adjust = 0.5). The stat's documentation
+lists which parameters it can accept.
+ The key_glyph argument of layer() may also be passed on through
+.... This can be one of the functions described as
+key glyphs, to change the display of the layer in the legend.
+}
+\item{\code{rule}}{Either "evenodd" or "winding". If polygons with holes are
+being drawn (using the subgroup aesthetic) this argument defines how the
+hole coordinates are interpreted. See the examples in grid::pathGrob() for
+an explanation.}
+\item{\code{lineend}}{Line end style (round, butt, square).}
+\item{\code{linejoin}}{Line join style (round, mitre, bevel).}
+\item{\code{linemitre}}{Line mitre limit (number greater than 1).}
+\item{\code{na.rm}}{If FALSE, the default, missing values are removed with
+a warning. If TRUE, missing values are silently removed.}
+\item{\code{show.legend}}{logical. Should this layer be included in the legends?
+NA, the default, includes if any aesthetics are mapped.
+FALSE never includes, and TRUE always includes.
+It can also be a named logical vector to finely select the aesthetics to
+display. To include legend keys for all levels, even
+when no data exists, use TRUE.  If NA, all levels are shown in legend,
+but unobserved levels are omitted.}
+}}
+}}
+}
+\value{
+The cropped Magick image.
 }
 \description{
-Title
+Crops the source to the hexagon canvas aspect ratio, scales it, and
+composites it against a point-up hexagon. The canvas outside the hexagon
+is transparent. The default canvas is two inches high.
 }
 \examples{
-tiger = magick::image_read_svg('http://jeroen.github.io/images/tiger.svg', width = 350)
-hex_crop(tiger,background="black")
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  artwork = magick::image_blank(600, 600, "steelblue")
+  hex_crop(artwork, scale = 1, background = "white", dpi = 72)
+}
 }

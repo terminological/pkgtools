@@ -11,6 +11,11 @@
 #' analysis project, the setup script checks the packages in the current R
 #' library.
 #'
+#' YAML `imports:` and `suggests:` fields both contribute package requirements,
+#' using the same package/version syntax. Both are added to Suggests and checked
+#' by `setup.R`; the distinction only changes dependency placement for
+#' [use_standalone()] imports into a package's R directory.
+#'
 #' Vignette standalones may reuse dependencies already imported into `R/`.
 #' Other dependencies are imported into `vignettes/`. An R standalone
 #' cannot depend on a vignette standalone. Duplicate names, different
@@ -147,7 +152,8 @@ standalone_record = function(name, folder, lines, wd) {
     folder = folder, relative = relative, path = fs::path(wd, relative),
     origin = sub("/R/standalone-[^/]+$", "", paste(utils::head(origins, 1L), collapse = "")),
     dependencies = unique(vapply(depends, standalone_source_name, "")),
-    imports = standalone_package_imports(metadata$imports, relative), lines = lines
+    imports = standalone_package_imports(metadata$imports, relative),
+    suggests = standalone_package_imports(metadata$suggests, relative), lines = lines
   )
 }
 
@@ -354,10 +360,14 @@ vignette_suggests = function(path, requirements) {
 }
 
 vignette_requirements = function(records) {
-  imports = dplyr::bind_rows(lapply(records, function(record) record$imports))
+  imports = dplyr::bind_rows(lapply(records, standalone_package_requirements))
   requirements = split(
     ifelse(is.na(imports$ver), "*", paste(imports$cmp, imports$ver)),
     imports$pkg
   )
   Map(vignette_versions, names(requirements), requirements)
+}
+
+standalone_package_requirements = function(record) {
+  dplyr::bind_rows(record$imports, record$suggests)
 }

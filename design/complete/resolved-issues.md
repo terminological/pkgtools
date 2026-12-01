@@ -1,5 +1,25 @@
 # Resolved Issues
 
+## Function-reference candidates included locally bound nonfunctions
+
+**Resolved in the working tree, 2026-11-30.** Function value detection now
+stops at the nearest lexical binding before considering export-name or
+caller-supplied candidates. A nearer unknown parameter or nonfunction no
+longer inherits an enclosing function's identity. Mixed function/nonfunction
+definitions in the same scope are conservatively treated as unknown.
+
+Known namespaced nonfunctions are recorded in `variables`, while namespace
+references that cannot be checked retain explicit uncertainty. Actual call
+positions remain function findings regardless of whether they would succeed
+at runtime. The new `function_evidence` column distinguishes call syntax,
+function definitions, package functions, name catalogs, and unverified
+namespace references independently of binding classification.
+
+Regression tests reproduced the failures before implementation and now pass.
+In `R/codemirror5-diff.R`, `css` and `mode` remain bound variables,
+`shiny::tags` is a namespaced nonfunction, and `server` retains a function
+reference supported by `function_definition` evidence.
+
 ## 1. `doc_formals()` returns a multi-line string for long defaults (fixed 2026-09-08)
 
 **Status: fixed** (one-line fix, flagged for user awareness — pre-existing bug
@@ -113,3 +133,27 @@ flattens nested Rd content with `unlist()`. Preserve the meaning of the
 badge without emitting its markup attributes as visible text.
 
 **Resolved in 1.1.3.** Inherited HTML conditionals use their text fallback. Regenerated `qcheck()` help shows the lifecycle stage without the image URL or attributes.
+
+## The README references an absent legacy sticker
+
+`README.md` still embeds `inst/hexsticker/hex-sticker.png`, which is absent
+from the current checkout. Remove the obsolete image line when switching
+the README to the new package logo.
+
+**Resolved.** The README now links to the tracked PNG in its heading.
+
+## The package logo generator cannot read SVG files after the Magick refactor
+
+`generate_icon()` uses `diff(yrng)` to calculate the SVG rasterization height,
+but defines `yrng` only in the ggplot branch. A local SVG currently fails
+with `object 'yrng' not found`. Compute the canvas range for both input
+paths before branching. The SVG regression test exercises the intended
+file input and initially failed on this error.
+
+**Resolved.** The canvas range is now set before branching. The local SVG regression test passes.
+
+## The Magick refactor leaves an unused grid import
+
+`DESCRIPTION` still declares `grid` in Imports. The icon code no longer uses it, and `R CMD check` reports an unused import. Remove the stale declaration if no other code needs it.
+
+**Resolved.** The grid declaration has been removed from DESCRIPTION.

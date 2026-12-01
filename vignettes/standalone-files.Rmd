@@ -88,6 +88,13 @@ The YAML metadata block contains:
 - **dependencies**: other standalone files in the same repo (for cross-references)
 - **imports**: R packages required by this file. Use `imports: []` to
   declare that the file has no package imports.
+- **suggests**: packages to add to Suggests when importing into a package's
+  R directory, using the same syntax as imports, such as
+  `suggests: ['cli (>= 1.0.0)']`. If any imported standalone requires the same
+  package through imports, it remains a required dependency. Vignette imports
+  put dependencies from both fields in Suggests and check them in `setup.R`.
+  Analysis projects without DESCRIPTION manage both fields through their
+  existing dependency workflow.
 
 ## Importing Standalone Files
 
