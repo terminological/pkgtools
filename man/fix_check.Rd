@@ -2,20 +2,34 @@
 % Please edit documentation in R/fix_check.R
 \name{fix_check}
 \alias{fix_check}
-\title{Fix common check errors}
+\title{Fix common source issues in the active editor}
 \usage{
-fix_check(pkg = ".")
-}
-\arguments{
-\item{pkg}{the package to fix (default \code{`.`} [character])}
+fix_check()
 }
 \value{
-nothing
+Invisible NULL, called for editor effects.
 }
 \description{
-This function runs a set of common package development errors. It will create
-a commit before running checks and fixing unqualified functions, excluding
-non standard files, creating global variables, fixng utf8 encoding issues
-and ensuring all dependencies line up.
+Combines explicit function-call qualification, function-local unresolved-symbol
+declarations and Unicode string escaping into one merge review and one editor
+update. Uses unsaved buffer contents; the document identity, path and text are
+rechecked before replacing it. Planning errors or cancelled reviews leave the
+buffer untouched. The normal punk-mode option skips review but retains the
+final snapshot guard.
 }
-\concept{usethis}
+\details{
+Each pass retains its individual rules: local/base functions remain
+unqualified, current-package calls are qualified in vignettes, and unresolved
+symbols are not declared in vignettes. Unicode changes target R strings,
+preserving prose and comments. Bare possible function references are not
+eagerly qualified. Package R files may be read for lexical context.
+
+Available as the RStudio \strong{Fix current file} addin, which can be assigned a
+keyboard shortcut. Does not save the file, create commits or update package
+metadata. Use \code{\link[=fix_check_bulk]{fix_check_bulk()}} for package-wide fixes, including dependencies
+and \code{.Rbuildignore}. Neither workflow runs R CMD check.
+}
+\seealso{
+\code{\link[=fix_unqualified_fns]{fix_unqualified_fns()}}, \code{\link[=fix_unresolved_symbols]{fix_unresolved_symbols()}}, \code{\link[=fix_utf8_encoding]{fix_utf8_encoding()}}
+}
+\concept{rstudio}

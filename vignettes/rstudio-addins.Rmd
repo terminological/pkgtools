@@ -18,9 +18,9 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-`pkgtools` provides three RStudio addins that integrate directly into your editing workflow.
+`pkgtools` provides five RStudio addins that integrate directly into your editing workflow.
 These addins let you execute commented code, generate test cases from selected expressions,
-and create hash-based snapshots — all without leaving the editor.
+create hash-based snapshots, review combined source fixes, and cycle comments without leaving the editor.
 
 The addins are listed in `inst/rstudio/addins.dcf` and will appear under the **Addins** menu
 in RStudio once the package is installed. However, the recommended workflow is to bind them
@@ -74,6 +74,39 @@ value:
 testthat::expect_equal(mean(c(1, 2, 3, 4, 5)), 3)
 ```
 
+### Fix Current File (`fix_check`)
+
+Runs explicit-call qualification, function-local unresolved-symbol declarations
+and Unicode string escaping against the active editor buffer, then opens one
+combined merge review. It includes unsaved edits and rechecks the original
+buffer before applying the result. Cancel to keep the original text. No files
+are saved and no package metadata or Git commits are changed. Vignette prose
+is preserved and unresolved-symbol declarations are skipped in vignettes.
+Use `fix_check_bulk()` for package-wide fixes.
+
+After installing the updated package, open **Addins** → **Browse Addins…** →
+**Keyboard Shortcuts…**, find **Fix current file**, and assign an available key
+combination. This is an interactive addin because it opens a review gadget.
+See the [RStudio addins guide](https://rstudio.github.io/rstudioaddins/).
+
+### Cycle Comments (`cycle_comments`)
+
+Select lines and run **Cycle comments** to cycle each R line through plain
+text, `# ` comments, `#' ` roxygen comments, then plain text again. Mixed states
+cycle independently. Indentation, trailing whitespace and blank lines are
+preserved. A partial selection expands to whole lines; with no selection the
+current line is used. The affected lines remain selected for repeated shortcuts.
+
+In `.md`, `.Rmd` and `.qmd` prose, the same shortcut toggles `<!-- text -->`
+comments line by line, including lines containing inline R. R chunks use the R
+cycle. Select the chunk contents without the fence delimiters. YAML front
+matter, other code languages and incomplete HTML comments produce an error
+before any edits. The document and selection are rechecked before replacement;
+no code runs and no file is saved.
+
+Assign **Cycle comments** a shortcut through **Addins** → **Browse Addins…** →
+**Keyboard Shortcuts…** after installing the updated package.
+
 ## Keyboard Shortcut Configuration
 
 While the addins are available from the **Addins** menu, the recommended workflow is to
@@ -102,7 +135,7 @@ assign keyboard shortcuts.
 - **Ctrl+P** stands for "print" — evaluating an expression and producing a snapshot.
 - **Ctrl+O** stands for "observe" — evaluating and showing the actual value.
 
-The bindings are not exclusive: each addin operates only when you have a selection (or the
+The three expression addins operate when you have a selection (or the
 cursor is on a single-line expression). If you have a multi-line selection with comments,
 `Ctrl+Enter` will strip and execute; if you have a single expression, `Ctrl+P` or `Ctrl+O`
 will generate a test case below it.
@@ -196,8 +229,9 @@ testthat::expect_error({stop("this always fails")}, "this always fails", fixed=T
 
 ## Tips
 
-- **Always select your code first.** The addins operate on the primary selection in the
-  editor. If nothing is selected, they operate on the current line.
+- **Select code for the expression addins.** They use the primary selection or
+  current line. **Fix current file** reviews the whole active buffer.
+  **Cycle comments** uses complete selected lines or the current line.
 - **Long results are guarded.** If an addin generates more than 20 lines of code, a
   confirmation dialog appears to prevent accidental large insertions.
 - **The hash function is stable.** `rlang::hash()` produces the same result for the same

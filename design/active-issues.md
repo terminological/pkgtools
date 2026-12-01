@@ -1,5 +1,23 @@
 # Active Issues
 
+## Legacy call-provider preferences do not preserve prioritise order
+
+`.package_map()` builds its preferred group with
+`intersect(packages, tmp)`, where `tmp` starts with `prioritise`. Intersection
+retains the discovery order in `packages`, so supplying `c("stats", "dplyr")`
+does not necessarily put stats first if dplyr was discovered first. Reorder
+the preferred group by the supplied preference list when this behaviour is
+reviewed. The new eager reference matching uses `using` order directly and is
+independent of this retained call-provider behaviour.
+
+## Legacy package lookup does not terminate at a filesystem root outside home
+
+`.find_package()` stops at the home directory but otherwise recursively visits
+parent directories. A path outside home with no DESCRIPTION reaches `/`, whose
+parent is also `/`, and continues recursing. Stop at a fixed-point parent and
+return NULL or an informative error. The new single-editor path uses bounded
+rprojroot discovery instead; legacy callers retain this pre-existing issue.
+
 ## Analysis standalone version checking can accept an outdated package
 
 The existing renv branch in `use_standalone()` relies on

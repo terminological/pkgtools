@@ -162,6 +162,96 @@ no function, definition, or variable findings until its syntax is repaired.
 The parser tolerates invalid input for diagnostics without treating it as
 successfully analyzed code.
 
+To prepare an edit for review, add a `replace` column to selected findings and
+pass the changeset with either the original file or a character vector:
+
+```{r, eval=FALSE}
+path <- "R/example.R"
+findings <- analyze_r_blocks(read_r_blocks(path))
+changes <- subset(findings$functions,
+  role == "call" & name == "median" & qualification == "unqualified")
+changes$replace <- rep("stats::median", nrow(changes))
+review <- pkgtools:::apply_source_changes(changes, file = path)
+# Alternatively: apply_source_changes(changes, code = readr::read_lines(path))
+merge_code(value = review$old, new = review$new)
+```
+
+The internal helper returns `list(new = ..., old = ...)` and never writes the
+file. It validates all node texts, source positions, and freshly parsed node
+ranges/types before applying the changes in reverse source order. Overlapping
+edits are rejected. An empty replacement deletes the matched text; an insertion
+beside a node includes that node's text in its replacement. Only entirely empty
+input permits a zero-width insertion, with one row and all six positions zero.
+
+Both original code and replacements are split into line vectors, preserving
+blank lines and normalizing CRLF separators. Input files are read using
+`readr::read_lines()`, including its handling of the final line terminator.
+Replacements may contain newlines and need not be syntactically complete for
+review. A multiline extracted node must match the actual original-file slice;
+wrappers removed during extraction are not automatically recreated.
+
+The single-file `fix_unqualified_fns()` function uses this pipeline directly
+against the editor snapshot. It only qualifies explicit calls; possible bare
+function references remain unchanged. Other package R files supply scope on
+demand, and the examined package is not loaded. After merge review, the addin
+fetches the original document by ID and verifies that its path and exact
+contents still match the snapshot before setting the editor text. Punk mode
+performs the same check. Unsaved differences from disk are permitted, and the
+function does not write the file.
+
+`fix_unqualified_fns_eager(using = c("stats", "utils"))` uses the same editor
+checks and adds possible references to exported functions from `using`.
+Matching references follow the supplied package order; explicit calls retain
+the existing provider preferences. `using = character()` selects calls only.
+Base and locally resolved bindings remain unqualified.
+
+In files under the package's `vignettes/` directory, known current-package calls
+are qualified as well: `pkg::public_function()` for exports and
+`pkg:::private_function()` for other helpers. Definitions and NAMESPACE are read
+statically, so the package need not be loaded. Reference matching remains
+restricted to `using`.
+
+Bulk qualification uses the same planner:
+
+```{r, eval=FALSE}
+fix_unqualified_fns_bulk(
+  pkg = ".", rDirectories = c("R", "tests/testthat", "vignettes"),
+  using = c("stats", "utils")
+)
+```
+
+Directories are resolved relative to `pkg`, and missing directories are skipped.
+The bulk tool plans and validates all changes before confirmation, records the
+existing Git safety point, and verifies source snapshots before writing. If a
+later write fails, earlier writes are restored. It returns per-file old/planned
+contents and occurrence counts. New external dependencies are added to Imports
+unless already declared in Depends, Imports or Suggests; self dependencies are
+excluded.
+
+The unresolved-symbol fixers use the third extraction view. In the editor, run
+`fix_unresolved_symbols(width = 80)`; for package files, use
+`fix_unresolved_symbols_bulk(pkg = ".", width = 80)`. Each outermost function
+gets a declaration such as `column1 = column2 = plot_x = plot_y = NULL` as its
+first executable statement after leading comments. Long chains wrap at
+assignment boundaries. An existing leading uncommented NULL chain is extended
+when possible, and repeated runs make no further edits.
+
+Names used in nested functions are grouped under the outermost parent.
+Parameters and enclosing assignments remain resolved: a generator such as
+`function(x) return(function(y) x + y)` needs no declaration. Expression bodies
+are wrapped in braces when needed; function-local return and capture behaviour
+is preserved for the controlled generator fixtures. These are static candidates,
+so merge review and package tests remain the way to assess the chosen names.
+
+Only executable R-file functions are edited. Vignettes, R Markdown, globals.R,
+roxygen example/unit text and top-level expressions are skipped. The fixers
+neither register global variables nor add `.data` pronouns. Editor snapshots and
+bulk commit/rollback checks are shared with qualification; bulk symbol fixing
+does not update DESCRIPTION. `fix_global_variables()` is deprecated, and
+`fix_check_bulk()` includes the new bulk fixer without running a package check.
+`fix_check()` combines editor qualification, local declarations and Unicode
+string edits into one review against the original buffer.
+
 The fixture projects under `tests/fixtures/` cover package masking and
 namespace defects, standalone private functions, startup scripts, and
 vignette setup directives. Tests also compare ordinary fixture functions

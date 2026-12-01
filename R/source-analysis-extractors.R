@@ -35,8 +35,12 @@ filter_function_candidates <- function(result) {
 #' @md
 #' @keywords internal
 filter_function_references <- function(result, packages = c("base", "stats", "utils")) {
+  source_function_references(result, source_selected_function_exports(packages))
+}
+
+# Reuse one validated export catalog across files in a bulk operation.
+source_function_references <- function(result, exports) {
   symbols <- source_unresolved_symbols(result)
-  exports <- source_selected_function_exports(packages)
   matches <- lapply(symbols$name, function(name) {
     names(exports)[vapply(exports, function(values) name %in% values, logical(1))]
   })

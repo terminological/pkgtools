@@ -15,6 +15,21 @@ fully qualified \code{dplyr::mutate(...)} calls. This version operates on the
 currently open file in the RStudio and allows for interactive review of the
 proposed changes.
 }
+\details{
+The editor buffer is analyzed using Tree-sitter, including executable R
+blocks in R Markdown and roxygen examples/unit tags. Only explicit calls
+are qualified; bare values passed as callbacks or defaults are left alone.
+Locally resolved functions are excluded. Package functions remain unqualified
+in R code; files under the package's \verb{vignettes/} directory qualify them too,
+using \code{::} for known exports and \code{:::} for private helpers. Other package R
+files are read on demand for scope, without loading the examined package.
+
+Unsaved editor text may differ from the file on disk. Immediately before
+replacing the buffer, the original document is fetched by ID and its path
+and contents must still match the starting snapshot. A changed or unavailable
+document aborts the update. This check also applies in punk mode. The source
+file on disk is not modified.
+}
 \examples{
 if (FALSE) {
   # From within RStudio with a file open:

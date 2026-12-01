@@ -1,96 +1,117 @@
-#' Fixes dependencies in the namespace file using the output of R CMD check.
+#' Fixes dependencies in the namespace file.
 #'
 #' @param pkg the package to scan
-#' @param check output of a `devtools::check()` command
-#'   (will check automatically if not provided)
 #'
 #' @concept usethis
 #'
 #' @return nothing
 #' @export
-fix_dependencies = function(pkg = ".", check) {
+fix_dependencies = function(pkg = ".") {
   pkg = devtools::as.package(pkg)
-  if (rlang::is_missing(check)) {
-    check = qcheck(pkg = pkg$path, quiet = TRUE)
-  }
 
-  # In progress:
   desc_path = fs::path(pkg$path, "DESCRIPTION")
   desc = desc::desc(file = desc_path)
 
   blocks = read_r_blocks(fs::path(pkg$path, c("R", "tests", "vignettes")))
   # imports_blocks = blocks %>% dplyr::filter(stringr::str_starts(path, fs::path(pkg$path, "R")) & kind == "r")
-
-  analysis = analyze_r_blocks(blocks)
   map = .package_map(pkg, all = TRUE)
 
-  uq = filter_unqualified_functions(
-    result = analysis,
-    pkg = pkg,
-    include_base = FALSE,
-    include_package = FALSE
+  analysis = analyze_r_blocks(blocks)
+  needed = analysis %>%
+    filter_function_candidates() %>%
+    dplyr::filter(qualification == "unqualified") %>%
+    dplyr::select(-package) %>%
+    dplyr::inner_join(
+      map %>% dplyr::transmute(
+        name = function_name,
+        package = as.character(package)
+      ),
+      by = c("name")
+    ) %>%
+    # tibble::view()
+    dplyr::bind_rows(
+      analysis$functions %>%
+        dplyr::filter(qualification == "::") %>%
+        dplyr::mutate(package = trimws(package))
+    ) %>%
+    dplyr::mutate(
+      source_kind = dplyr::case_when(
+        stringr::str_starts(file, fs::path(pkg$path, "R")) ~ "R",
+        stringr::str_starts(file, fs::path(pkg$path, "tests", "testthat")) ~ "tests",
+        stringr::str_starts(file, fs::path(pkg$path, "vignettes")) ~ "vignettes",
+        TRUE ~ NA
+      )
+    ) %>%
+    dplyr::reframe(
+      package = unique(trimws(package)),
+      .by = c(source_kind, block_kind)
+    ) %>%
+    dplyr::filter(!package %in% c("base", pkg$package, NA))
+
+  declared_imports = stringr::str_split(pkg$imports, "\\s*,\\s*") %>%
+    unlist() %>%
+    lapply(parse_version) %>%
+    dplyr::bind_rows() %>%
+    dplyr::rename(package = pkg)
+  declared_suggests = stringr::str_split(pkg$suggests, "\\s*,\\s*") %>%
+    unlist() %>%
+    lapply(parse_version) %>%
+    dplyr::bind_rows() %>%
+    dplyr::rename(package = pkg)
+
+  required_imports = needed %>%
+    dplyr::filter(source_kind == "R" & block_kind %in% c("r", "examples")) %>%
+    dplyr::select(package) %>%
+    dplyr::distinct()
+  required_suggests = needed %>%
+    dplyr::filter(source_kind %in% c("tests", "vignettes")) %>%
+    dplyr::select(package) %>%
+    dplyr::distinct()
+  required_suggests = required_suggests %>% dplyr::anti_join(required_imports, by = "package")
+
+  changes = dplyr::bind_rows(
+    required_imports %>% dplyr::anti_join(declared_imports, by = "package") %>% dplyr::mutate(type = "added to imports"),
+    declared_imports %>% dplyr::anti_join(required_imports, by = "package") %>% dplyr::mutate(type = "removed from imports"),
+    required_suggests %>% dplyr::anti_join(declared_suggests, by = "package") %>% dplyr::mutate(type = "added to suggests"),
+    declared_suggests %>% dplyr::anti_join(required_suggests, by = "package") %>% dplyr::mutate(type = "removed from suggests")
   )
-  analysis$functions %>%
-    dplyr::filter(
-      package == "",
-      role == "call",
-      classification == "unresolved_function"
-    ) %>%
-    tibble::view()
 
-
-  imports_needed = analysis$functions %>%
-    dplyr::filter(stringr::str_starts(file, fs::path(pkg$path, "R")) & block_kind == "r") %>%
-    dplyr::glimpse()
-
-  # imports = desc$Imports %>% stringr::str_split(",\ss")
-
-  noteswarns = paste0(c(check$warnings, check$notes), collapse = "\n")
-
-  nsMissing = noteswarns %>%
-    stringr::str_extract(
-      "imports? not declared from:(([\\n\\r\\s]*(\u2018[^\u2019]+\u2019)+)*)",
-      1
-    ) %>%
-    stringr::str_match_all("\u2018([^\u2019]+)\u2019") %>%
-    purrr::map(~ .x[, 2]) %>%
-    purrr::list_c() %>%
-    purrr::discard(is.na)
-
-  nsUnneeded = noteswarns %>%
-    stringr::str_extract(
-      "not imported from:(([\\n\\r\\s]*(\u2018[^\u2019]+\u2019)+)*)",
-      1
-    ) %>%
-    stringr::str_match_all("\u2018([^\u2019]+)\u2019") %>%
-    purrr::map(~ .x[, 2]) %>%
-    purrr::list_c() %>%
-    purrr::discard(is.na)
-
-  if (length(nsUnneeded) + length(nsMissing) > 0) {
-    message("fixing imports/suggests issues.")
-    if (length(nsUnneeded) > 0) {
-      lapply(nsUnneeded, desc$del_dep)
-      message(
-        "removed unnecessary packages: ",
-        paste0(nsUnneeded, collapse = ", ")
-      )
-    } else {
-      message("no unnecesary packages")
-    }
-
-    if (length(nsMissing) > 0) {
-      message(
-        "added missing packages: ",
-        paste0(nsMissing, collapse = ", ")
-      )
-      lapply(nsMissing, desc$set_dep, type = "Imports")
-    } else {
-      message("no missing packages")
-    }
-
-    .write_safe(desc, desc_path)
-  } else {
-    message("no imports/suggests issues.")
+  if (nrow(changes) == 0) {
+    .pkgtools_message("No changes to imports or suggests needed.")
+    return(invisible(NULL))
   }
+
+  changes %>%
+    dplyr::summarise(
+      tmp = paste0(package, collapse = ", "),
+      .by = "type"
+    ) %>%
+    purrr::pmap(
+      function(type, tmp) .pkgtools_message(sprintf("%s:\n\t%s\n", type, tmp))
+    ) %>%
+    invisible()
+
+  final =
+    dplyr::bind_rows(
+      required_imports %>% dplyr::mutate(type = "Imports"),
+      required_suggests %>% dplyr::mutate(type = "Suggests"),
+    ) %>%
+    dplyr::left_join(
+      dplyr::bind_rows(declared_imports, declared_suggests) %>% dplyr::distinct(),
+      by = "package"
+    )
+
+  desc$del_deps()
+
+  for (i in seq_len(nrow(final))) {
+    ver = sprintf("%s %s", final[[i, "cmp"]], final[[i, "ver"]])
+    if (is.na(final[[i, "ver"]])) ver = "*"
+    desc$set_dep(
+      package = final[[i, "package"]],
+      type = final[[i, "type"]],
+      version = ver
+    )
+  }
+
+  .write_safe(desc, desc_path)
 }

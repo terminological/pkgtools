@@ -2,23 +2,34 @@
 % Please edit documentation in R/fix_utf8_encoding.R
 \name{fix_utf8_encoding}
 \alias{fix_utf8_encoding}
-\title{Fix non-ASCII (UTF-8) characters in source files}
+\title{Escape Unicode string literals in the active editor}
 \usage{
-fix_utf8_encoding(pkg = ".", check)
-}
-\arguments{
-\item{pkg}{the package to scan (default \code{`.`} [character])}
-
-\item{check}{output of a \code{devtools::check()} command
-(will check automatically if not provided)}
+fix_utf8_encoding()
 }
 \value{
-nothing
+Invisible NULL, called for editor effects.
 }
 \description{
-Identifies source files flagged by \verb{R CMD check} as containing
-non-ASCII characters, then replaces them with escaped \verb{\\uXXXX} sequences.
-All changes are committed before making modifications, so they can be
-reverted with \code{\link[=undo]{undo()}}.
+Parses the current editor buffer and replaces non-ASCII characters in R
+string literals with portable Unicode escapes. Includes executable R Markdown
+chunks and inline R, and roxygen examples/unit code. Prose, YAML, non-R fences,
+comments, roxygen descriptions and identifiers are preserved.
+}
+\details{
+Raw strings are converted to ordinary quoted strings when necessary. Parsed
+string values and physical line counts are preserved; source is never
+evaluated. This is not an encoding converter or a transliterator, and does not
+guarantee that an entire file becomes ASCII. Code comments may still need
+editorial cleanup for portability.
+
+Vignette prose should remain UTF-8, with the encoding declared in the package
+DESCRIPTION or vignette metadata. R Unicode escapes belong in code strings,
+not prose. See the R manual's sections on
+\href{https://cran.r-project.org/doc/manuals/R-exts.html#Encoding-issues}{encoding issues}
+and \href{https://cran.r-project.org/doc/manuals/R-exts.html#Encodings-and-vignettes}{vignette encodings}.
+
+Uses the normal merge review and rejects editor changes made during review.
+The buffer may differ from the saved file. Malformed code aborts planning.
+Previous package-wide callers should use \code{\link[=fix_utf8_encoding_bulk]{fix_utf8_encoding_bulk()}}.
 }
 \concept{usethis}

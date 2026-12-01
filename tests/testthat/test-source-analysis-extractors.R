@@ -129,12 +129,19 @@ test_that("the reported column collisions are references only for selected provi
   skip_if_not_installed("dplyr")
   skip_if_not_installed("tidyr")
   skip_if_not_installed("fs")
-  result <- analyze_r_blocks(read_r_blocks(test_path("..", "..", "R", "fix_unqualified_fns.R")))
+  # Keep the original column-collision pattern after the bulk fixer migrates
+  # away from data-masked tables. This regression must not depend on its code.
+  result <- extractor_analysis(c(
+    "column_name_collisions <- function(files) {",
+    "  files |> dplyr::filter(fs::path_ext(path) == 'R') |>",
+    "    dplyr::select(path, matches) |> tidyr::unnest(matches)",
+    "}"
+  ))
   calls <- filter_function_candidates(result)
   expect_false(any(calls$name %in% c("path", "matches") & calls$role == "reference"))
   refs <- filter_function_references(result)
   expect_false(any(refs$name %in% c("path", "matches")))
-  globals <- subset(filter_undefined_globals(result), function_name == "fix_unqualified_fns_bulk")
+  globals <- subset(filter_undefined_globals(result), function_name == "column_name_collisions")
   expect_true(all(c("path", "matches") %in% globals$name))
   expanded <- filter_function_references(result, packages = c("fs", "dplyr", "tidyr"))
   expect_true(all(c("path", "matches") %in% expanded$name))

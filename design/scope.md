@@ -5,6 +5,74 @@ questions are consolidated in [the Tree-sitter roadmap](treesitter-plan.md).
 
 Status — awaiting review.
 
+## Cycling editor comments
+
+- [x] Add failing tests for the R cycle, whitespace and selections, Markdown
+  detection/toggle, unsupported regions, snapshot protection and addin metadata.
+- [x] Prototype line classification and comment transformations.
+- [x] Implement/export the editor utility and register the addin.
+- [x] Update help and shortcut documentation; pass full tests and static checks.
+
+## Editor and bulk fix-check workflows
+
+- [x] Add failing tests for combined editor planning/review, unsaved buffers,
+  stale/cancel/error safeguards, vignettes, bulk orchestration and addin metadata.
+- [x] Prototype sequential in-memory planning with one original baseline.
+- [x] Split the APIs, register the addin and close the dependency-call issue.
+- [x] Update help/vignettes and verify affected tests, full tests and static checks.
+
+## Editor and bulk Unicode string fixes
+
+- [x] Add failing tests for editor/bulk APIs, literals and raw strings, embedded
+  code versus prose/comments, multiline roxygen and review/write safeguards.
+- [x] Prototype syntax-aware literal escaping and source mapping.
+- [x] Implement guarded editor/bulk workflows and update fix_check integration.
+- [x] Update help, vignettes and design; pass full tests and static checks.
+
+## Static non-standard-file discovery
+
+- [x] Add failing tests for standard names, extras, hidden entries, ignore rules,
+  regex escaping, symlinks, no-ops and independence from check.
+- [x] Prototype fixed-name discovery and pruning in `design/prototype`.
+- [x] Replace check parsing with the static scanner and retain API compatibility.
+- [x] Update help and vignettes; pass affected tests, full tests and static checks.
+
+## Function-local unresolved-symbol declarations
+
+- [x] Add failing tests for NULL chains, comments, wrapping, existing declarations,
+  nested captures/generators, expression bodies, and vignette exclusions.
+- [x] Prototype grouping and declaration formatting in `design/prototype`.
+- [x] Implement the planner and editor/bulk fixers using shared guarded workflows.
+- [x] Deprecate the legacy API, export and document the replacements.
+- [x] Pass affected tests, the full suite, static checks, and design validation.
+
+## Eager and bulk qualification
+
+- [x] Add failing tests for vignette public/private calls, eager selected-package
+  references and scope, shared editor protection, and bulk previews/writes.
+- [x] Prototype shared call/reference selection and namespace routing.
+- [x] Implement shared planning, the eager editor function, and guarded bulk writes.
+- [x] Export/document the eager API and updated bulk signature and behaviour.
+- [x] Pass affected tests, the full suite, static analysis, and design checks.
+
+## Single-editor function qualification
+
+- [x] Add and fail regression tests for buffer-based explicit calls, local and
+  package scope, stale-buffer protection in both modes, cancellation, and no-ops.
+- [x] Prototype snapshot parsing and changeset selection in `design/prototype`.
+- [x] Integrate the single-file fixer with static provider lookup and guarded
+  editor updates while retaining bulk behaviour.
+- [x] Update documentation and pass affected tests, the full suite, and static checks.
+
+## Source changes for merge review
+
+- [x] Add and fail tests for files/vectors, multiline replacements/deletions,
+  unsorted changes, stale nodes, overlap/bounds, Unicode/CRLF, embedded blocks,
+  unchanged inputs, and the empty-file exception.
+- [x] Prototype validation and reverse segment assembly in `design/prototype`.
+- [x] Implement the internal utility and document its contract.
+- [x] Pass affected tests, the full suite, and static checks.
+
 ## Standalone suggests metadata
 
 - [x] Add regression tests for package dependency types, transitive requirements,

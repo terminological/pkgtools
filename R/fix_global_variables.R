@@ -1,13 +1,19 @@
 #' Adds global variables identified at `R CMD check` to a `globals.R` file
 #'
+#' **Deprecated since pkgtools 1.1.5.** Use [fix_unresolved_symbols_bulk()] for
+#' function-local declarations or [fix_unresolved_symbols()] for the editor.
+#' The legacy function retains its check-output-based globals.R behaviour.
+#'
 #' @param pkg the package location
 #' @param check the results of a `devtools::check` command
 #'   (will check automatically if not provided)
 #'
 #' @concept usethis
+#' @md
 #' @return nothing
 #' @export
 fix_global_variables = function(pkg = ".", check) {
+  lifecycle::deprecate_warn("1.1.5", "fix_global_variables()", "fix_unresolved_symbols_bulk()")
   # TODO: look at codetools or
   # https://davisvaughan.github.io/r-tree-sitter/index.html
 

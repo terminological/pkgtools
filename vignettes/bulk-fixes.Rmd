@@ -26,23 +26,25 @@ for using them in your development workflow.
 
 ## The Automated Fix Pipeline
 
-`pkgtools::fix_check()` is a convenience function that runs all fixes
+`pkgtools::fix_check_bulk()` is a convenience function that runs all fixes
 in sequence:
 
 ```r
-pkgtools::fix_check()
+pkgtools::fix_check_bulk()
 ```
 
 This calls, in order:
 
 1. `fix_unqualified_fns_bulk()` — add namespace prefixes
-2. `qcheck()` — run `R CMD check` (without examples/tests)
+2. `fix_unresolved_symbols_bulk()` — declare unresolved names inside functions
 3. `fix_non_standard_files()` — update `.Rbuildignore`
-4. `fix_global_variables()` — update `globals.R`
-5. `fix_utf8_encoding()` — escape non-ASCII characters
-6. `fix_dependencies()` — fix Imports/Suggests in `DESCRIPTION`
+4. `fix_utf8_encoding_bulk()` — escape Unicode in R string literals
+5. `fix_dependencies()` — fix Imports/Suggests in `DESCRIPTION`
 
-Each step uses the output of the check to identify and fix issues.
+All passes inspect source or package files directly; the pipeline does not run
+`R CMD check`. Run `qcheck()` separately when you want to validate the results.
+The individual stages retain their own review and write safeguards; the
+pipeline is not one transaction across all stages.
 
 ## Safety First: Git Backups
 
@@ -85,31 +87,42 @@ dplyr::mutate(data, y = x * 2)
 ```r
 pkgtools::fix_unqualified_fns_bulk(
   pkg = ".",
-  rDirectories = c(here::here("R"), here::here("tests/testthat")),
+  rDirectories = c("R", "tests/testthat", "vignettes"),
   prioritise = c("dplyr", "rlang", "stringr", "forcats", "ggplot2",
-                 "purrr", "tidyr", "readr", "stats", "utils")
+                 "purrr", "tidyr", "readr", "stats", "utils"),
+  using = c("stats", "utils")
 )
 ```
 
 This function:
 
-1. **Scans** files in the specified directories for unqualified calls
-2. **Resolves** which package each function comes from (using
-   `package_map()` which checks imports, loaded packages, and the
-   current package)
-3. **Applies** the namespace prefix via regex
-4. **Reports** which files were modified
+1. **Parses** source blocks using Tree-sitter and finds explicit calls plus
+   possible exported-function references from `using`.
+2. **Resolves** call providers from package imports and attached packages,
+   while reference providers follow the order in `using`.
+3. **Plans and validates** node replacements before confirmation, then records
+   a Git safety point and checks file snapshots before writing.
+4. **Reports** each file's original/planned contents and matching occurrences.
+
+Local and base functions remain unqualified. Package functions remain
+unqualified in R code, while vignette calls use `pkg::function()` for known
+exports and `pkg:::function()` for private helpers. New external dependencies
+are added to Imports unless already declared. Use `using = character()` to
+disable reference matching. The editor equivalents are `fix_unqualified_fns()`
+for calls only and `fix_unqualified_fns_eager()` for selected references too.
 
 ### Handling Priorities
 
 When a function name exists in multiple packages (e.g., `lag()` is in both
-`stats` and `dplyr`), the `prioritise` parameter controls which package
-is used. Functions are matched against packages in this order:
+`stats` and `dplyr`), explicit calls use the existing provider lookup over
+imports and attached packages. Base bindings are excluded, and current-package
+bindings are handled before external providers. The lookup prefers utils and
+the preferred package group over remaining providers; within the preferred
+group, its legacy ordering currently follows discovery order. Utils functions
+can receive a namespace prefix.
 
-1. **Prioritised packages** (specified in the argument)
-2. **Current package**
-3. **Base and utils** (never qualified)
-4. **Other imports** in the order declared in `DESCRIPTION`
+Reference candidates are independent of that lookup: they use exactly the
+packages in `using`, in the supplied order.
 
 ### Interactive vs Bulk Mode
 
@@ -162,34 +175,44 @@ The function handles the curly quotes (`` `package` ``) that appear in
 for global variable 'myvar'
 ```
 
-This means a variable is used in package code but not declared in a
-`globals.R` file or via `utils::globalVariables()`.
+A symbol is used in a function without a known parameter, local assignment,
+or enclosing binding. Data-mask column names are a common source.
 
 ### The Fix
 
 ```r
-pkgtools::fix_global_variables()
+# Review declarations in the current editor buffer:
+pkgtools::fix_unresolved_symbols(width = 80)
+
+# Or plan declarations across package R files and tests:
+pkgtools::fix_unresolved_symbols_bulk(width = 80)
 ```
 
-This function:
-
-1. **Parses** the check output for "global variable" messages
-2. **Reads** the existing `R/globals.R` file (or creates one)
-3. **Adds** missing variable names to the `globalVariables()` call
-4. **Writes** the updated `globals.R` file
-
-Example `globals.R`:
+The fixers add a declaration inside the outermost function, after any leading
+comments. For example:
 
 ```r
-utils::globalVariables(c(
-  "myvar",
-  "other_var",
-  "data$column"
-))
+subset_rows <- function(data) {
+  # Names supplied by the data mask:
+  myvar = other_var = NULL
+  dplyr::filter(data, myvar > other_var)
+}
 ```
 
-The function handles both simple variable names and `$`-referenced
-columns.
+Long assignment chains wrap to the chosen width. Nested functions share a
+single declaration in their outermost parent, while captured parameters and
+existing local assignments are excluded. Expression-bodied functions gain
+braces when needed. Repeated runs are no-ops; a leading uncommented NULL chain
+can be extended with new names.
+
+Vignettes and R Markdown are skipped even when their directories are selected.
+Roxygen example/unit text, top-level expressions and globals.R are also left
+alone. No global registry or `.data` pronoun rewriting is used. Possible
+function references from base, stats and utils are excluded from this globals
+view. Review the edits and use tests to assess any names resolved dynamically.
+
+`fix_global_variables()` is deprecated. It retains its legacy check-output and
+globals.R behaviour for existing callers; new workflows use the local fixers.
 
 ## Fixing Non-Standard Files
 
@@ -213,11 +236,16 @@ pkgtools::fix_non_standard_files()
 
 This function:
 
-1. **Parses** the check output for "found at top level" and
-   "hidden files" messages
-2. **Escapes** special characters in file names for `.Rbuildignore`
-3. **Adds** entries to `.Rbuildignore`
-4. **Preserves** existing entries (no duplicates)
+1. **Scans** the package using a fixed allowlist of standard top-level files
+   and directories, without running a build or check.
+2. **Finds** other top-level entries and hidden entries inside standard
+   directories. Ordinary nested resources and standard hidden controls are kept.
+3. **Adds** escaped, anchored paths to `.Rbuildignore`, preserving existing
+   entries and respecting their case-insensitive Perl regular expressions.
+4. **Skips** already excluded directories and directory symlinks. Repeated
+   calls leave `.Rbuildignore` untouched unless new exclusions are needed.
+
+The old `check` argument is accepted for compatibility and ignored.
 
 Example `.Rbuildignore`:
 
@@ -243,27 +271,54 @@ can cause portability issues.
 ### The Fix
 
 ```r
-pkgtools::fix_utf8_encoding()
+pkgtools::fix_utf8_encoding()       # current editor buffer, with merge review
+pkgtools::fix_utf8_encoding_bulk()  # R, tests/testthat and vignettes
 ```
 
-This function:
+Both functions parse source on demand and escape non-ASCII characters only
+inside R string literals, using `\uXXXX` or `\UXXXXXXXX`. They do not run
+`R CMD check`. Raw strings are converted to ordinary quoted strings when
+needed, with the same parsed value. R Markdown chunks and inline R, plus
+roxygen examples and unit blocks, are included.
 
-1. **Parses** the check output for "non-ASCII characters" messages
-2. **Escapes** non-ASCII characters in the affected files using
-   `\uXXXX` Unicode escapes
-3. **Writes** the modified files
+Vignette prose, YAML metadata, non-R code fences, code comments and roxygen
+prose are preserved. Keep prose in UTF-8 and declare `Encoding: UTF-8` in
+DESCRIPTION or `%\VignetteEncoding{UTF-8}` in vignette metadata. R Unicode
+escapes are for character strings, not documentation text. For PDF output,
+the LaTeX engine and fonts must support the characters used. R recommends
+avoiding non-ASCII code comments; those require editorial cleanup rather
+than string escaping. Non-ASCII identifiers are also left alone.
 
-The escaping uses a three-step process:
+See [Writing R Extensions: encoding issues](https://cran.r-project.org/doc/manuals/R-exts.html#Encoding-issues)
+and [vignette encodings](https://cran.r-project.org/doc/manuals/R-exts.html#Encodings-and-vignettes).
 
-1. Escape all Unicode with `stringi::stri_escape_unicode()`
-2. Mark UTF-8 characters with unique delimiters
-3. Unescape and replace markers with `\uXXXX` sequences
-
-This preserves the file's encoding while making it ASCII-compatible.
+The editor version uses unsaved contents and rejects changes to the buffer
+made during review. Bulk mode returns a per-file plan, asks before writing,
+records a Git safety point, and rejects stale source. If a write fails, earlier
+writes are restored. It does not modify DESCRIPTION or vignette metadata.
+Existing package-wide calls must use `fix_utf8_encoding_bulk(pkg)` rather than
+passing `pkg` or check results to the editor action.
 
 ## Interactive Fixing
 
 ### Per-File Fixing
+
+For one combined review of the current editor buffer, run:
+
+```r
+pkgtools::fix_check()
+```
+
+It qualifies explicit calls, adds function-local NULL declarations where
+eligible, and escapes Unicode strings. Each pass sees the preceding pass's
+proposed text, then one merge review presents the complete result against the
+original buffer. Cancel to keep the original; if the editor changes during
+review, the update aborts. Unsaved buffers are supported. This action changes
+only editor text: saving, `.Rbuildignore`, dependencies and Git commits belong
+to separate workflows. Vignettes retain prose and skip NULL declarations.
+
+The same action is available as the **Fix current file** RStudio addin.
+Previous package-wide `fix_check(pkg)` calls should become `fix_check_bulk(pkg)`.
 
 For individual files, use the interactive version:
 
@@ -342,7 +397,7 @@ A typical fix workflow might look like:
 ```r
 # 1. Make some changes to your package
 # 2. Run automated fixes
-pkgtools::fix_check()
+pkgtools::fix_check_bulk()
 
 # 3. If something went wrong, undo
 pkgtools::undo()
@@ -351,7 +406,7 @@ gert::git_stash_pop()
 # 4. Or continue with targeted fixes
 pkgtools::fix_unqualified_fns_bulk()
 pkgtools::fix_dependencies()
-pkgtools::fix_global_variables()
+pkgtools::fix_unresolved_symbols_bulk()
 
 # 5. Verify with qcheck
 pkgtools::qcheck()
@@ -369,13 +424,13 @@ fix code-level issues. `pkgtools`'s fix functions are complementary:
 | Tool | Fixes | Documentation |
 |------|-------|---------------|
 | `devtools::document()` | No | Yes (Rd files) |
-| `pkgtools::fix_check()` | Yes | No |
+| `pkgtools::fix_check_bulk()` | Yes | No |
 | `pkgtools::fix_unqualified_fns_bulk()` | Yes | No |
 
 Use both in your workflow:
 
 ```r
-pkgtools::fix_check()    # fix code issues
+pkgtools::fix_check_bulk()    # fix code issues
 devtools::document()     # regenerate documentation
 ```
 
@@ -406,20 +461,24 @@ Convert files to UTF-8 first.
 
 ### Globals in S3 Methods
 
-`fix_global_variables()` adds variables to `globals.R`, but S3 method
-dispatch uses different rules. Check the R CMD check output manually
-if you have S3 methods with undeclared variables.
+S3 methods are ordinary function bodies for the local declaration pass.
+Dynamic dispatch and externally supplied bindings still need review; inspect
+remaining check output and exercise the methods in tests.
 
 ## Related Functions
 
 | Function | Purpose |
 |----------|---------|
-| `fix_check()` | Run all fixes in sequence |
+| `fix_check_bulk()` | Run package fixes in sequence |
+| `fix_check()` | Review combined fixes in the active editor |
 | `fix_unqualified_fns_bulk()` | Add namespace prefixes |
 | `fix_unqualified_fns()` | Interactive per-file fixing |
 | `fix_dependencies()` | Fix Imports/Suggests |
-| `fix_global_variables()` | Update globals.R |
-| `fix_utf8_encoding()` | Escape non-ASCII characters |
+| `fix_unresolved_symbols()` | Review local declarations in the editor |
+| `fix_unresolved_symbols_bulk()` | Add function-local NULL declarations |
+| `fix_global_variables()` | Deprecated registry-based legacy helper |
+| `fix_utf8_encoding()` | Escape Unicode strings in the current editor |
+| `fix_utf8_encoding_bulk()` | Escape Unicode strings across source directories |
 | `fix_non_standard_files()` | Update .Rbuildignore |
 | `qcheck()` | Quick check without running code |
 | `undo()` | Roll back last pkgtools operation |

@@ -1,4 +1,37 @@
-# pkgtools (development version)
+# pkgtools 1.1.5
+
+- Added the `cycle_comments()` RStudio addin: cycle plain, regular and roxygen
+  comments in R, or toggle line-by-line HTML comments in Markdown prose.
+
+- `fix_check()` is now an editor action and RStudio addin, combining source
+  fixes into one guarded review. Package-wide callers should use
+  `fix_check_bulk(pkg)`, which no longer runs R CMD check.
+
+- Split Unicode fixing into editor `fix_utf8_encoding()` and package-wide
+  `fix_utf8_encoding_bulk()`. Both parse strings directly without a check,
+  preserve their values (including raw strings), and leave vignette prose,
+  documentation and comments unchanged. `fix_check_bulk()` uses the bulk action.
+
+- `fix_non_standard_files()` now scans against a fixed package-file allowlist
+  and adds extras to `.Rbuildignore` without running a package build or check.
+  Existing patterns are respected and repeated runs do not rewrite the file.
+
+- Added editor and bulk `fix_unresolved_symbols()` fixers that insert wrapped
+  function-local NULL declarations, including nested-function globals. Vignettes,
+  R Markdown and globals.R are excluded. Deprecated `fix_global_variables()`;
+  `fix_check()` now uses the replacement before checking rewritten source.
+
+- Added `fix_unqualified_fns_eager(using = c("stats", "utils"))` for selected
+  exported-function references alongside calls. Vignette qualification now
+  includes current-package public and private functions. Bulk qualification
+  uses the same framework and `using` argument, with snapshot checks and rollback.
+
+- Single-file `fix_unqualified_fns()` now uses Tree-sitter call candidates and
+  validated changesets against the editor buffer. It rechecks the original
+  document before replacement and aborts if its text or identity changed.
+
+- Added internal `apply_source_changes()` to validate analysis-derived edits
+  and prepare `new`/`old` line vectors for merge review without writing files.
 
 - Standalone YAML now accepts `suggests:`. Package R imports place those
   dependencies in Suggests; vignette imports treat both metadata fields as

@@ -64,13 +64,16 @@ the right tool.
 
 ```r
 # Run a full automated fix (fixes all common issues):
+pkgtools::fix_check_bulk()
+
+# Or review all source fixes in the current editor buffer:
 pkgtools::fix_check()
 
 # Or fix individual issues:
 pkgtools::fix_unqualified_fns_bulk()  # add namespace prefixes
 pkgtools::fix_dependencies()          # fix Imports/Suggests
-pkgtools::fix_global_variables()      # add globals.R entries
-pkgtools::fix_utf8_encoding()         # escape non-ASCII
+pkgtools::fix_unresolved_symbols_bulk() # declare unresolved symbols inside functions
+pkgtools::fix_utf8_encoding_bulk()    # escape Unicode strings
 pkgtools::fix_non_standard_files()    # update .Rbuildignore
 ```
 

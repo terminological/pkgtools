@@ -14,3 +14,13 @@ Name: Equals based test case
 Description: Generate an equality based test case for the currently selected expression
 Binding: switch_expect_equals
 Interactive: false
+
+Name: Fix current file
+Description: Review function qualification, local symbol declarations and Unicode string fixes in the active editor
+Binding: fix_check
+Interactive: true
+
+Name: Cycle comments
+Description: Cycle plain, regular and roxygen comments, or toggle HTML comments in Markdown prose
+Binding: cycle_comments
+Interactive: false

@@ -1,5 +1,213 @@
 # Function-reference evidence
 
+## Cycling editor comments — 2026-12-01
+
+Export `cycle_comments()` as a non-interactive RStudio text addin, with concept
+rstudio. Use the primary selection, expanded to complete touched lines; an end
+at column one excludes that last row. A collapsed selection uses the current
+line. Preserve indentation, trailing whitespace and blank lines. Cycle each
+nonblank R line independently through plain, `# `, `#' `, plain. The user
+confirmed the standard roxygen apostrophe prefix, correcting the initial `#.`.
+
+For .md, .Rmd and .qmd documents, use CommonMark source locations to distinguish
+prose from fenced/indented code, after masking YAML front matter. Prose toggles
+one-line HTML comments, including lines containing inline code. R code fences
+use the R cycle. Reject selected YAML, fence delimiters, unsupported language
+code blocks and incomplete/nested HTML comment markers before any edits.
+
+Apply one range replacement to the original editor document, then select the
+transformed complete lines for repeated shortcuts. Recheck document identity,
+path, text and selection before replacement. No code evaluation, file writes,
+Git operations or review gadget is needed. Preserve existing addin registrations.
+
+## Editor and bulk fix-check workflows — 2026-12-01
+
+Export `fix_check()` as a zero-argument editor action and move the package-wide
+workflow to `fix_check_bulk(pkg = ".")`. Editor mode composes the existing
+explicit-call qualification, unresolved-symbol and Unicode planners against
+successive in-memory snapshots, then presents one combined merge review. Keep
+the original buffer as the review baseline and perform one guarded editor
+write. A failure in any planning stage must leave the buffer untouched. Retain
+vignette behaviour from each planner, including no NULL declarations there.
+Do not write package metadata, files, or commits from editor mode.
+
+Bulk retains the pre-fix Git safety point and runs namespace qualification,
+local declarations, non-standard-file exclusions, Unicode fixes and dependency
+updates in that order. Remove qcheck and all check-result arguments, as
+requested; dependency inference already takes pkg alone. Retain the existing
+individual bulk review/confirmation boundaries rather than inventing a
+package-wide transaction. This resolves the recorded fix_dependencies caller
+mismatch. Explicit checks remain available through qcheck when wanted.
+
+Register `fix_check` as an interactive RStudio addin named “Fix current file”,
+with `@concept rstudio` so the function reference includes it under addins.
+Document the package API migration and shortcut setup. Do not assign a key
+binding on the user's behalf.
+
+## Editor and bulk Unicode string fixes — 2026-12-01
+
+Make `fix_utf8_encoding()` a current-buffer editor action and export
+`fix_utf8_encoding_bulk(pkg = ".", rDirectories = c("R", "tests/testthat",
+"vignettes"))`. Replace check-output discovery with on-demand Tree-sitter
+string-node discovery. Share review/snapshot safeguards and transactional bulk
+writes with the other source fixers. The package-wide fix-check pipeline calls
+the bulk API; the editor pipeline composes its planner in memory.
+
+Escape only string literals, including extracted R Markdown chunks/inline code
+and roxygen examples/unit blocks. Leave prose, YAML, non-R fences, comments,
+roxygen descriptions and identifiers untouched. Unicode in prose is meaningful:
+keep UTF-8 with package/vignette encoding declarations, not R escapes. No
+DESCRIPTION or vignette metadata updates are made automatically. Non-ASCII
+code comments still need editorial cleanup for portability; this is not a
+transliteration tool or a guarantee that an entire file becomes ASCII.
+
+Preserve ordinary string spelling when escaping literal non-ASCII retains its
+parsed value. For raw strings or incompatible byte escapes, serialize the
+parsed literal value as an ordinary quoted string with Unicode/control escapes.
+Never evaluate source. Preserve physical line counts for extracted roxygen
+strings, and map those edits through their actual source-comment nodes so
+comment prefixes remain intact. Reject malformed executable code before writes.
+
+References: [R encoding issues](https://cran.r-project.org/doc/manuals/R-exts.html#Encoding-issues)
+and [vignette encodings](https://cran.r-project.org/doc/manuals/R-exts.html#Encodings-and-vignettes).
+
+## Static non-standard-file discovery — 2026-12-01
+
+Replace check-output discovery with a fixed copy of R’s accepted top-level
+package names plus `.Rbuildignore` and `.Rinstignore`. Scan only top-level
+entries for non-standard names; inside allowed directories, ignore hidden
+entries except `.aspell` at root and `vignettes/.install_extras`. Preserve
+ordinary nested package resources. Prune excluded and already ignored
+directories and do not follow directory symlinks.
+
+Preserve existing ignore lines and match their Perl expressions case-insensitively,
+as R CMD build does. Append only uncovered, escaped, anchored relative paths,
+without duplicate rules; use the existing safe writer and leave no-op files
+untouched. Validate existing expressions before writing. Keep the old `check`
+argument as an ignored compatibility argument, never force it or run qcheck.
+
+## Function-local unresolved-symbol declarations — 2026-12-01
+
+Export `fix_unresolved_symbols(width = getOption("width", 80L))` for the editor
+and `fix_unresolved_symbols_bulk(pkg = ".", rDirectories = c("R",
+"tests/testthat"), width = getOption("width", 80L))` for files. Use the existing
+undefined-global extractor, including its base/stats/utils function-reference
+exclusions and lexical/package context. Do not add an eager variant.
+
+Group unresolved occurrences by their outermost syntactic function ancestor,
+using block and node positions rather than names. Deduplicate and sort names,
+and insert `a = b = NULL` as the first executable statement after leading
+comments/blank lines. Wrap long chains at assignment boundaries; quote
+nonsyntactic names. Merge an existing leading, uncommented NULL assignment
+chain when possible. Repeated runs must be no-ops.
+
+Make one body-node replacement per outermost function to avoid overlapping
+nested edits. Preserve existing braced bodies and comments; expand single-line
+bodies and wrap expression bodies in braces. For wrapped expression bodies,
+use indentation-only formatting, preserving literals and return semantics.
+Closure parameters and enclosing assignments must remain resolved; function
+generators are tested by executing controlled fixtures before and after edits.
+
+Only executable R-file function bodies are eligible. Exclude R Markdown and
+every file under vignettes, even if explicitly selected. Do not edit roxygen
+examples/unit text, existing globals.R files or top-level expressions. No globalVariables(),
+or .data rewrites are produced. Global declarations in other analyzed package
+R files remain available as context.
+
+Share editor snapshot/review/concurrency checks and bulk snapshot/commit/rollback
+machinery with qualification. Bulk does not modify DESCRIPTION. Deprecate
+`fix_global_variables()` through lifecycle in favour of the bulk replacement,
+retaining its legacy signature and behaviour behind the warning.
+Both fix-check workflows invoke local declarations after qualification. Neither
+pipeline now runs qcheck; callers can check the rewritten source separately.
+
+## Eager and bulk qualification — 2026-12-01
+
+Share one Tree-sitter changeset planner between editor and bulk workflows.
+Normal editor mode selects calls only; exported
+`fix_unqualified_fns_eager(using = c("stats", "utils"))` also selects unresolved
+function-value candidates matching exports of the specified installed packages.
+`using = character()` disables reference matching. Reference providers follow
+the supplied package order; calls retain existing provider preferences, with
+selected packages available as additional providers. Base and lexical bindings
+remain unqualified in every mode.
+
+For files beneath the package's vignettes directory, qualify known current-
+package functions too. Read R definitions and NAMESPACE statically: use `::`
+for explicit exports/exportPattern matches and `:::` otherwise. Do not load
+the examined package or evaluate NAMESPACE expressions. A current-package name
+takes precedence over an external name; local document bindings still win.
+Normal calls in R files keep package functions unqualified. Reference matching
+remains restricted to `using`, including in vignettes.
+
+Reuse analyzed package R files as shared context. The editor's snapshot replaces
+its saved counterpart, preserving the final ID/path/content guard in both editor
+modes. Bulk snapshots all selected source, creates and validates every changeset
+before confirmation, and rejects parse errors or stale source before writing.
+Keep existing confirmation and the pre-write Git revert point, with no pushes.
+
+Bulk gains `using = c("stats", "utils")` after existing arguments. The current
+qualification defaults include R, tests/testthat and vignettes, resolved relative
+to pkg; absolute paths continue to work. Read subdirectories and de-duplicate selections.
+Return a per-file report with old/planned contents, matches and changed status.
+Preserve the bulk dependency behaviour: add missing external packages to Imports
+while retaining existing Depends/Imports/Suggests declarations; never add self or
+base dependencies. Stage DESCRIPTION updates before writes. Recheck snapshots
+after confirmation and commit, and restore any files already written if a later
+write fails. No-op, declined and invalid operations perform no source writes.
+
+## Single-editor function qualification — 2026-12-01
+
+Use the initial RStudio source-document snapshot as the authoritative source
+for single-file `fix_unqualified_fns()`, regardless of saved-file differences.
+Parse a temporary copy of that snapshot using the existing block reader and
+remap block paths to the editor path for package-scope lookup. Select only
+syntactic calls using `filter_function_candidates()`, then exclude qualified,
+base, locally resolved, and package-defined functions with the existing filter.
+Possible bare function references never enter the changeset.
+
+Keep provider prioritisation, but add a static option to `.package_map()` that
+does not load the examined package. Package definitions come from analyzed
+source, including the editor's current definitions and other R files read on
+demand. Resolve the project root without requiring the target file on disk.
+This initial editor integration preceded the shared bulk implementation
+described above.
+
+Apply the resulting `replace` changeset with `apply_source_changes(code =
+snapshot$contents)`. Review its old/new lines through `merge_code()` unless
+punk mode is enabled. Immediately before setting the document, fetch the
+original document by ID and require unchanged ID, path, and exact contents.
+Abort on a mismatch or unavailable document. Selection changes are irrelevant;
+disk content is never an optimistic-concurrency check. Cancellation and no-op
+results perform no editor write. No project-file writes or import updates are added.
+
+## Source changes for merge review — 2026-12-01
+
+Implement internal `apply_source_changes(changeset, code = NULL, file = NULL)`.
+Accept a code vector, embedded newlines, or a file read with readr::read_lines;
+an existing file path may also be passed as `code` for positional convenience.
+Return `list(new = ..., old = ...)` of line vectors without writing a file.
+
+Require analysis line/column/byte positions, node objects, and scalar character
+`replace` values. Lines are one-based, UTF-8 byte columns zero-based, and ends
+exclusive. Normalize line endings for review, recomputing editing offsets from
+line/column coordinates. Supplied absolute bytes describe the original file,
+so account for CRLF normalization when validating their consistency.
+
+Validate the complete set before editing: schema, bounds, UTF-8 boundaries,
+nonoverlap, exact anchor text, and a fresh parse node at the same source range
+and of the same type. Reuse the existing roxygen/Markdown extraction mappings
+for embedded code. A multiline extracted node whose text omits document
+wrappers cannot anchor a replacement of different original-file text.
+
+Apply changes from last source position to first, assembling raw segments once.
+Replacement text can contain newlines, be empty for deletion, or include the
+original anchor to insert surrounding code. Empty anchors are rejected except
+for a single edit to entirely empty input with all six position fields zero;
+that edit may use an empty tree node or NULL. No final parse-validity gate is
+imposed on review text. File writes, fingerprints, and multi-file transactions
+remain separate future infrastructure.
+
 ## Standalone suggested package dependencies
 
 Accept a YAML `suggests:` list using the same package/version syntax as

@@ -6,29 +6,43 @@
 \usage{
 fix_unqualified_fns_bulk(
   pkg = ".",
-  rDirectories = c(here::here("R"), here::here("tests/testthat")),
+  rDirectories = c("R", "tests/testthat", "vignettes"),
   prioritise = c("dplyr", "rlang", "stringr", "forcats", "ggplot2", "purrr", "tidyr",
-    "readr", "stats", "utils")
+    "readr", "stats", "utils"),
+  using = c("stats", "utils")
 )
 }
 \arguments{
-\item{pkg}{the package (default \code{`.`} [character])}
+\item{pkg}{the package}
 
-\item{rDirectories}{the locations of the R code to fix (by default R scripts,
-tests, but not data-raw or vignettes) (default \code{`c(here::here("R"), here::here("tests/testthat"))`} [character])}
+\item{rDirectories}{Directories to scan recursively, relative to \code{pkg} or
+absolute. Defaults to \code{R}, \code{tests/testthat} and \code{vignettes}.}
 
-\item{prioritise}{a list of package names to pick from first (default \code{`c("dplyr", "rlang", "stringr", "forcats", "ggplot2", "purrr",      "tidyr", "readr", "stats", "utils")`} [character])}
+\item{prioritise}{Package preferences for explicit calls, passed to the
+existing provider lookup.}
+
+\item{using}{Installed packages whose exported function names should also be
+matched against unresolved references, in order. Use \code{character()} for calls
+only. This has the same reference semantics as \code{\link[=fix_unqualified_fns_eager]{fix_unqualified_fns_eager()}}.}
 }
 \value{
-a tibble with columns \code{path}, \code{pkg}, \code{name}, and \code{value} summarising
-which unqualified function calls were found in which files, or \code{NULL} if
-no fixes were needed.
+A per-file tibble with \code{path}, \code{content.old}, planned \code{content},
+\code{matches}, and \code{changed}. Each matches table has \code{name}, \code{pkg}, and \code{value}
+occurrence counts. A declined operation returns the plan without writing it;
+an empty selection returns an empty typed report.
 }
 \description{
-This is a code linting function and expected to be called at the console
-during package development. It will scan the files in the current project and
-replace unqualified references to e.g. \code{mutate} with ones to \code{dplyr::mutate}
-etc. All changes are made after a commit which can be reverted.
+Plans namespace edits using Tree-sitter calls and possible function references
+from \code{using}. Local and base bindings are left alone. Current-package functions
+remain unqualified in package R code; vignette files qualify known exports
+with \code{::} and private helpers with \code{:::}. No examined source is evaluated.
+}
+\details{
+All changes are validated before confirmation. After confirmation, a Git
+revert point is recorded before writing. Changed snapshots abort the operation;
+a later write failure restores files already written. Missing external package
+dependencies are added to Imports, preserving existing Depends, Imports and
+Suggests declarations. The current package is never added as its own dependency.
 }
 \examples{
 if (FALSE) {

@@ -7,7 +7,7 @@
 fix_global_variables(pkg = ".", check)
 }
 \arguments{
-\item{pkg}{the package location (default \code{`.`} [character])}
+\item{pkg}{the package location}
 
 \item{check}{the results of a \code{devtools::check} command
 (will check automatically if not provided)}
@@ -16,6 +16,8 @@ fix_global_variables(pkg = ".", check)
 nothing
 }
 \description{
-Adds global variables identified at \verb{R CMD check} to a \code{globals.R} file
+\strong{Deprecated since pkgtools 1.1.5.} Use \code{\link[=fix_unresolved_symbols_bulk]{fix_unresolved_symbols_bulk()}} for
+function-local declarations or \code{\link[=fix_unresolved_symbols]{fix_unresolved_symbols()}} for the editor.
+The legacy function retains its check-output-based globals.R behaviour.
 }
 \concept{usethis}

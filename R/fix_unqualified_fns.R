@@ -5,7 +5,22 @@
 #' currently open file in the RStudio and allows for interactive review of the
 #' proposed changes.
 #'
+#' The editor buffer is analyzed using Tree-sitter, including executable R
+#' blocks in R Markdown and roxygen examples/unit tags. Only explicit calls
+#' are qualified; bare values passed as callbacks or defaults are left alone.
+#' Locally resolved functions are excluded. Package functions remain unqualified
+#' in R code; files under the package's `vignettes/` directory qualify them too,
+#' using `::` for known exports and `:::` for private helpers. Other package R
+#' files are read on demand for scope, without loading the examined package.
+#'
+#' Unsaved editor text may differ from the file on disk. Immediately before
+#' replacing the buffer, the original document is fetched by ID and its path
+#' and contents must still match the starting snapshot. A changed or unavailable
+#' document aborts the update. This check also applies in punk mode. The source
+#' file on disk is not modified.
+#'
 #' @concept usethis
+#' @md
 #'
 #' @return nothing - called for side effects
 #' @export
@@ -15,48 +30,80 @@
 #'   fix_unqualified_fns()
 #' }
 fix_unqualified_fns = function() {
-  context = rstudioapi::getSourceEditorContext()
-  content = context$content
-  path = context$path
-  package_map = .package_map(path)
-  tmp = .process_content(content, package_map)
-  if (tmp$changed) {
-    if (!.punkmode()) {
-      merged = merge_code(content, tmp$new_content)
+  .fix_unqualified_editor()
+}
 
-      rstudioapi::setDocumentContents(
-        text = paste0(unlist(merged), collapse = "\n"),
-        context$id
-      )
-    } else {
-      rstudioapi::setDocumentContents(
-        text = paste0(tmp$new_content, collapse = "\n"),
-        context$id
-      )
-    }
-  } else {
-    message("No unqualified functions found.")
-  }
+#' Qualify calls and possible function references in the editor
+#'
+#' Uses the same review and editor-snapshot protection as [fix_unqualified_fns()],
+#' and also qualifies unresolved bare symbols matching function exports from
+#' `using`. Reference matching follows that package order and does not infer
+#' whether a matching symbol is a column or a callback. Locally resolved and
+#' base functions remain unqualified. In vignettes, known current-package calls
+#' are qualified with `::` for exported functions and `:::` for private helpers.
+#'
+#' @param using Installed packages whose exported function names should also be
+#'   matched against unresolved references. Use `character()` for calls only.
+#' @return Invisible NULL. Called for editor effects.
+#' @seealso [fix_unqualified_fns()], [fix_unqualified_fns_bulk()]
+#' @concept usethis
+#' @md
+#' @export
+fix_unqualified_fns_eager = function(using = c("stats", "utils")) {
+  .fix_unqualified_editor(using = using)
+}
+
+.fix_unqualified_editor = function(using = character()) {
+  .source_editor_fix(function(context) .qualify_editor_snapshot(context, using = using),
+    "No unqualified functions found.")
+}
+
+# Build an edit plan from editor text; the on-disk target is never parsed.
+.qualify_editor_snapshot = function(context, using = character()) {
+  path = if (nzchar(context$path)) .qualification_path(context$path) else NULL
+  directory = if (is.null(path)) getwd() else dirname(path)
+  root = tryCatch(rprojroot::find_root(rprojroot::is_r_package, path = directory),
+    error = function(err) NULL)
+  pkg = if (is.null(root)) NULL else devtools::as.package(root)
+
+  if (is.null(path)) path = .qualification_path(".pkgtools-untitled.R")
+  blocks = .qualification_blocks(context$contents, path)
+  result = .qualification_context(blocks, pkg)
+  settings = .qualification_settings(result, pkg, path, using)
+  changes = .qualification_changes(result, path, pkg, settings)
+  apply_source_changes(changes, code = context$contents)
 }
 
 
 #' Fix unqualified namespaced functions.
 #'
-#' This is a code linting function and expected to be called at the console
-#' during package development. It will scan the files in the current project and
-#' replace unqualified references to e.g. `mutate` with ones to `dplyr::mutate`
-#' etc. All changes are made after a commit which can be reverted.
+#' Plans namespace edits using Tree-sitter calls and possible function references
+#' from `using`. Local and base bindings are left alone. Current-package functions
+#' remain unqualified in package R code; vignette files qualify known exports
+#' with `::` and private helpers with `:::`. No examined source is evaluated.
+#'
+#' All changes are validated before confirmation. After confirmation, a Git
+#' revert point is recorded before writing. Changed snapshots abort the operation;
+#' a later write failure restores files already written. Missing external package
+#' dependencies are added to Imports, preserving existing Depends, Imports and
+#' Suggests declarations. The current package is never added as its own dependency.
 #'
 #' @concept usethis
 #'
 #' @param pkg the package
-#' @param rDirectories the locations of the R code to fix (by default R scripts,
-#'   tests, but not data-raw or vignettes)
-#' @param prioritise a list of package names to pick from first
+#' @param rDirectories Directories to scan recursively, relative to `pkg` or
+#'   absolute. Defaults to `R`, `tests/testthat` and `vignettes`.
+#' @param prioritise Package preferences for explicit calls, passed to the
+#'   existing provider lookup.
+#' @param using Installed packages whose exported function names should also be
+#'   matched against unresolved references, in order. Use `character()` for calls
+#'   only. This has the same reference semantics as [fix_unqualified_fns_eager()].
+#' @md
 #'
-#' @return a tibble with columns `path`, `pkg`, `name`, and `value` summarising
-#'   which unqualified function calls were found in which files, or `NULL` if
-#'   no fixes were needed.
+#' @return A per-file tibble with `path`, `content.old`, planned `content`,
+#'   `matches`, and `changed`. Each matches table has `name`, `pkg`, and `value`
+#'   occurrence counts. A declined operation returns the plan without writing it;
+#'   an empty selection returns an empty typed report.
 #' @export
 #' @examples
 #' if (FALSE) {
@@ -68,134 +115,62 @@ fix_unqualified_fns = function() {
 #' }
 fix_unqualified_fns_bulk = function(
   pkg = ".",
-  rDirectories = c(here::here("R"), here::here("tests/testthat")),
+  rDirectories = c("R", "tests/testthat", "vignettes"),
   prioritise = c(
-    "dplyr",
-    "rlang",
-    "stringr",
-    "forcats",
-    "ggplot2",
-    "purrr",
-    "tidyr",
-    "readr",
-    "stats",
-    "utils"
-  )
+    "dplyr", "rlang", "stringr", "forcats", "ggplot2", "purrr", "tidyr",
+    "readr", "stats", "utils"
+  ),
+  using = c("stats", "utils")
 ) {
+  name = NULL
   pkg = devtools::as.package(pkg)
-  description_file = fs::path(pkg$path, "DESCRIPTION")
-  rDirectories = rDirectories[fs::dir_exists(rDirectories)]
-  packageMap2 = .package_map(pkg, prioritise)
-  packages = levels(packageMap2$package)
+  # Validate using before returning an empty report, without loading this package.
+  source_selected_function_exports(setdiff(using, pkg$package))
+  paths = .qualification_files(rDirectories, pkg$path)
+  files = tibble::tibble(path = paths, content.old = vector("list", length(paths)),
+    content = vector("list", length(paths)), matches = vector("list", length(paths)),
+    changed = rep(FALSE, length(paths)))
+  if (!length(paths)) return(files)
 
-  # locate source files in the directories
-  files = dplyr::bind_rows(lapply(rDirectories, fs::dir_info)) %>%
-    dplyr::filter(fs::path_ext(path) %in% c("R", "Rmd")) %>%
-    # load all the content as a list column, make a copy
-    dplyr::mutate(content.old = purrr::map(path, ~ readr::read_lines(.x))) %>%
-    dplyr::mutate(content = content.old, matches = list(dplyr::tibble()))
-
-  # TODO: refactor to use .process_content consistently
-  for (packge in packages) {
-    functions = packageMap2 %>%
-      dplyr::filter(package == packge) %>%
-      dplyr::pull(function_name)
-
-    nsqualifier = sprintf("%s::", packge)
-
-    if (length(functions) > 0) {
-      functionNames = paste0(lapply(functions, .escape), collapse = "|")
-      # match a function as the start of line or a non alphanumeric, underscore or dot
-      # spaces are allowed between function name and bracket (who knew)
-      # but this creates a lot of false positives.
-      # functionNames = "testfn"
-      # stringr::str_detect(c("testfn(sdf)","testfn(sdf)","+testfn(sdf)","+testfn (sdf)"), functionRegex)
-      # stringr::str_detect(c("no_testfn(sdf)","another_testfn(sdf)","old.testfn(sdf)", "list$testfn(sdf)", "list@testfn(sdf)"), functionRegex)
-      functionRegex = paste0("(^|[^$@:a-zA-Z0-9\\._])(", functionNames, ")\\(")
-      replacement = paste0("\\1", packge, "::\\2(")
-      # c = files$content.old[[1]]
-      for (i in 1:nrow(files)) {
-        file = files %>% purrr::map(~ .x[[i]])
-        # fix the unqualifed
-        files$content[[i]] = file$content %>%
-          stringr::str_replace_all(functionRegex, replacement)
-        # which function matched we need to know which one was matched
-        tmp = stringr::str_match_all(file$content, functionRegex) %>%
-          purrr::map(~ .x[, 3]) %>%
-          unlist()
-        if (is.null(tmp)) {
-          tmp = character()
-        }
-        # count the number of matched in a file
-        tmp = dplyr::tibble(name = tmp) %>%
-          dplyr::group_by(name) %>%
-          dplyr::summarise(value = dplyr::n()) %>%
-          dplyr::mutate(pkg = packge)
-        # combine this with matches from previous packages
-        files$matches[[i]] = file$matches %>% dplyr::bind_rows(tmp)
-      }
-    }
+  snapshots = lapply(paths, .qualification_snapshot)
+  blocks = dplyr::bind_rows(lapply(seq_along(paths), function(i) {
+    .qualification_blocks(snapshots[[i]]$lines, paths[[i]])
+  }))
+  result = .qualification_context(blocks, pkg)
+  settings = .qualification_settings(result, pkg, paths, using, prioritise)
+  for (i in seq_along(paths)) {
+    changes = .qualification_changes(result, paths[[i]], pkg, settings)
+    review = apply_source_changes(changes, code = snapshots[[i]]$lines)
+    files$content.old[[i]] = review$old
+    files$content[[i]] = review$new
+    files$changed[[i]] = !identical(review$new, review$old)
+    files$matches[[i]] = if (nrow(changes)) {
+      dplyr::count(tibble::tibble(name = changes$name, pkg = changes$package),
+        name, pkg, name = "value")
+    } else tibble::tibble(name = character(), pkg = character(), value = integer())
+  }
+  if (!any(files$changed)) {
+    message("No unqualified functions found.")
+    return(files)
   }
 
-  files = files %>%
-    dplyr::mutate(
-      changed = purrr::map2_lgl(content.old, content, ~ any(.x != .y))
-    )
-  # get the summary of what was matched
-  tmp = files %>%
-    dplyr::select(path, matches) %>%
-    tidyr::unnest(matches)
+  description_path = file.path(pkg$path, "DESCRIPTION")
+  description_snapshot = .qualification_snapshot(description_path)
+  description = desc::desc(file = description_path)
+  declared = description$get_deps()
+  needed = unique(unlist(lapply(files$matches, function(matches) matches$pkg), use.names = FALSE))
+  needed = setdiff(needed, c("base", pkg$package,
+    declared$package[declared$type %in% c("Depends", "Imports", "Suggests")]))
+  if (length(needed)) {
+    for (package in needed) description$set_dep(package, type = "Imports")
+  } else description = NULL
 
-  if (any(files$changed)) {
-    message(
-      sum(tmp$value),
-      " function calls missing namespaces found: ",
-      paste0(unique(tmp$pkg), collapse = "; ")
-    )
-    files %>%
-      dplyr::filter(changed) %>%
-      purrr::pwalk(function(path, content.old, ...) message(path))
-
-    fixme = utils::askYesNo(
-      "Would you like me to fix these?"
-    )
-
-    if (fixme) {
-      .commit_if_needed(pkg$path, "unqualified function replacement")
-
-      tmp = files %>%
-        dplyr::filter(changed) %>%
-        purrr::pmap_chr(function(path, content, ...) {
-          .write_unsafe(content, path)
-        }) %>%
-        unname()
-
-      message(paste0(c("fixing namespace issues:", tmp), collapse = "\n\t"))
-
-      suggests = pkgload::parse_deps(pkg$suggests)$name
-      nsMissing = files %>%
-        tidyr::unnest(matches) %>%
-        dplyr::filter(!(pkg %in% c(imports, suggests))) %>%
-        dplyr::pull(pkg) %>%
-        unique()
-
-      if (length(nsMissing) > 0) {
-        message(
-          "fixing missing DESCRIPTION imports:\n",
-          paste0(nsMissing, collapse = ",")
-        )
-
-        desc = desc::desc(file = description_file)
-        x = apply(nsMissing, desc$set_dep, type = "Imports")
-        .write_unsafe(desc, file = description_file)
-      }
-    }
-  }
-
-  message(
-    "Done. Previous versions are in your commit history."
-  )
-  return(files)
+  message(sum(vapply(files$matches, function(matches) sum(matches$value), 0)),
+    " unqualified function calls or references found in ", sum(files$changed), " files.")
+  if (!isTRUE(utils::askYesNo("Would you like me to fix these?"))) return(files)
+  .qualification_write_bulk(files, snapshots, description, description_path, description_snapshot)
+  message("Done. Previous versions are in your commit history.")
+  files
 }
 
 
@@ -216,12 +191,14 @@ fix_unqualified_fns_bulk = function(
     "tidyr",
     "readr"
   ),
-  all = FALSE
+  all = FALSE,
+  load = TRUE
 ) {
-  pkg = .find_package(pkg)
+  package = function_name = NULL
+  pkg = if (is.null(pkg)) NULL else .find_package(pkg)
   if (!is.null(pkg)) {
     # get the dev version
-    suppressWarnings(devtools::load_all(path = pkg$path, quiet = TRUE))
+    if (load) suppressWarnings(devtools::load_all(path = pkg$path, quiet = TRUE))
     # the stated imports of the current project
     imports = pkgload::parse_deps(pkg$imports)$name
     cur_package = pkg$package
@@ -232,13 +209,14 @@ fix_unqualified_fns_bulk = function(
   # the currently loaded packages which will include utils, base
   loaded = (.packages())
   packages = unique(c(imports, loaded))
+  if (!load) packages = setdiff(packages, cur_package)
 
   # sort the packages first up being unqualified next being this package, and
   # base, then tidyverse if installed. The tidyverse package order. all of
   # tidyselect seems to be imported into dplyr
   tmp = unique(c(prioritise, .imports("tidyverse")))
   packages = forcats::as_factor(unique(c(
-    cur_package,
+    if (load) cur_package else NULL,
     "base",
     "utils",
     dplyr::intersect(packages, tmp),
@@ -258,7 +236,10 @@ fix_unqualified_fns_bulk = function(
   ) %>%
     dplyr::rowwise() %>%
     dplyr::mutate(
-      function_name = list(getNamespaceExports(as.character(package)))
+      function_name = list(
+        if (!load && !requireNamespace(as.character(package), quietly = TRUE)) character()
+        else getNamespaceExports(as.character(package))
+      )
     ) %>%
     tidyr::unnest(function_name)
 

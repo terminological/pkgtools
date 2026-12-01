@@ -2,20 +2,31 @@
 % Please edit documentation in R/fix_non_standard_files.R
 \name{fix_non_standard_files}
 \alias{fix_non_standard_files}
-\title{Adds non standard and hidden files to the .\code{Rbuildignore} file}
+\title{Add non-standard and hidden package files to .Rbuildignore}
 \usage{
 fix_non_standard_files(pkg = ".", check)
 }
 \arguments{
-\item{pkg}{the package location (default \code{`.`} [character])}
+\item{pkg}{The package location, accepted by \code{\link[devtools:as.package]{devtools::as.package()}}.}
 
-\item{check}{the results of a \code{devtools::check} command
-(will check automatically if not provided)}
+\item{check}{Ignored compatibility argument. No check result is needed and
+this argument is not evaluated.}
 }
 \value{
-nothing
+Invisible NULL, called for its effect on \code{.Rbuildignore}.
 }
 \description{
-Adds non standard and hidden files to the .\code{Rbuildignore} file
+Scans the package directly using a fixed list of standard top-level R package
+files and directories. Other top-level entries and hidden entries inside
+standard directories are added as escaped, anchored paths to \code{.Rbuildignore}.
+Standard hidden entries (\code{.Rbuildignore}, \code{.Rinstignore}, \code{.aspell} and
+\code{vignettes/.install_extras}) are retained. Ordinary nested resources are
+retained; directory symlinks are not followed.
+}
+\details{
+Existing ignore lines are preserved. Paths already covered by their
+case-insensitive Perl regular expressions are skipped, as are descendants of
+excluded directories. Repeated calls make no changes unless new files appear.
+No package build or check is run. Uses the existing Git safety-point writer.
 }
 \concept{usethis}

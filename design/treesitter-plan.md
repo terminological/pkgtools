@@ -80,6 +80,9 @@ transformation outputs have yet to be agreed.
 - [x] Preserve actual Tree-sitter nodes alongside file locations.
 - [x] Identify namespace-qualified calls and references, unqualified calls,
   candidate function values, and member or computed calls.
+- [x] Integrate explicit-call qualification in the single-editor fixer using
+  buffer snapshots, static package context, validated changesets, merge review,
+  and a final editor identity/content check (2026-12-01).
 - [x] Respect nearest lexical bindings when selecting function values,
   distinguish function evidence from binding origin, and keep known
   namespaced nonfunctions in variable findings (defect correction, 2026-11-30).
@@ -128,8 +131,9 @@ cannot prove that `amount` is a column and `cutoff` is an ambient value.
 Bare `filter()` may also resolve to a function other than dplyr's.
 
 Source directives are recorded rather than followed. A block with a syntax
-error currently yields diagnostics only. Existing fixers still use their
-previous analysis implementations.
+error currently yields diagnostics only. Editor and bulk qualification now use
+the shared infrastructure. Eager matching adds selected-package references;
+vignette calls also qualify current-package public and private functions.
 
 ### Source round-tripping and edits
 
@@ -154,6 +158,15 @@ text, and fresh analysis recognized the qualified calls. These checks establish
 feasibility; phase 5 still requires maintained fixture tests and an edit API.
 
 ## Proposed change-set infrastructure
+
+The first implemented consumer is `apply_source_changes(changeset, code = NULL,
+file = NULL)`, which prepares `new`/`old` line vectors for merge review. It
+uses the analysis position and node columns plus `replace`, validates all
+anchors against a fresh parse, and never writes a file. The 2026-12-01
+[architecture decision](adr.md#source-changes-for-merge-review--2026-12-01)
+narrows insertion semantics to nonempty node anchors, with a single all-zero
+insertion allowed for entirely empty input. The broader snapshot/writer
+proposal below remains future work.
 
 Provide a reusable source-edit layer independent of Tree-sitter. Analysis tools
 produce change sets; the edit layer validates and applies them without needing
@@ -334,7 +347,10 @@ pronoun change has enough evidence to preserve the intended lookup behavior.
 - [ ] Use single-pass segment assembly with reverse-order edit semantics,
   then freshly extract and parse affected files.
 - [ ] Apply edits consistently in R, roxygen bodies, Rmd chunks, and inline R.
-- [ ] Integrate the plan with `fix_unqualified_fns()` and its bulk entry point.
+- [x] Integrate the plan with single-editor `fix_unqualified_fns()`, qualifying
+  explicit calls and checking the original document immediately before writing.
+- [x] Integrate the plan with the bulk function-qualification entry point,
+  including selected-package references, source snapshots, and write rollback.
 - [ ] Test rollback/retry behavior when a multi-file operation fails.
 - [ ] Test idempotency and parse validity after changes.
 - [ ] Test byte-for-byte identity for no-op edits and preservation of comments,
