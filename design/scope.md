@@ -5,6 +5,16 @@ questions are consolidated in [the Tree-sitter roadmap](treesitter-plan.md).
 
 Status — awaiting review.
 
+## Hexagon label alignment
+
+- [x] Stage 1: add failing edge-justification, rendered-metrics and generator
+  radius/DPI regression tests; prototype text measurement and rotated offsets.
+- [x] Implement measured Magick text placement using shared edge geometry.
+- [x] Stage 2: add failing vertex numbering, angles, justification and routing
+  tests; prototype neighbour-chord positioning.
+- [x] Implement vertex placement in ggplot, Magick and generate_icon.
+- [x] Update help/design, verify full tests and static checks, and commit.
+
 ## Cycling editor comments
 
 - [x] Add failing tests for the R cycle, whitespace and selections, Markdown

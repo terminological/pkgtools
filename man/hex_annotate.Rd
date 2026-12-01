@@ -2,7 +2,7 @@
 % Please edit documentation in R/icon.R
 \name{hex_annotate}
 \alias{hex_annotate}
-\title{Add text along an edge of a hex sticker}
+\title{Add text along an edge or at a vertex of a hex sticker}
 \usage{
 hex_annotate(
   image,
@@ -12,7 +12,9 @@ hex_annotate(
   hjust = 0.5,
   size = 12,
   ...,
-  dpi = 300
+  dpi = 300,
+  radius = 1,
+  vertex = NULL
 )
 }
 \arguments{
@@ -24,13 +26,21 @@ hex_annotate(
 clockwise and wrap every six. (default \code{`1`} [numeric])}
 
 \item{vjust}{Radial position as a fraction of the radius. Use 1 at the
-edge and smaller values toward the centre. (default \code{`0.8`} [numeric])}
+selected edge or vertex and smaller values toward the centre. (default \code{`0.8`} [numeric])}
 
-\item{hjust}{Position along the edge, with 0.5 at its midpoint. (default \code{`0.5`} [numeric])}
+\item{hjust}{Position along the edge, or along the parallel line through
+the selected vertex. Use 0.5 to centre the anchor. (default \code{`0.5`} [numeric])}
 
 \item{size}{Font size in points. (default \code{`12`} [numeric])}
 
 \item{dpi}{Resolution of the sticker in pixels per inch. (default \code{`300`} [numeric])}
+
+\item{radius}{Reference hexagon radius in inches. For a frame annotation,
+use its inner radius. Includes the same rendering margin as \code{\link[=hex_frame]{hex_frame()}}. (default \code{`1`} [numeric])}
+
+\item{vertex}{Optional vertex number, overriding \code{edge}. Vertex 1 is at
+the top, increasing clockwise and wrapping every six. Text follows the
+chord from the preceding to following vertex, horizontal for vertex 1. (default \code{`NULL`} [NULL])}
 
 \item{...}{
   Additional named arguments passed on to \code{\link[magick:painting]{magick::image_annotate}}\describe{
@@ -63,8 +73,13 @@ The annotated Magick image.
 }
 \description{
 Positions text on a point-up hexagon centred in the image. The radius is
-one inch at the given resolution. The text follows the edge and stays
-upright.
+one inch by default. Text follows the edge (or a vertex's neighbour chord)
+and stays upright. Uses the same anchor and text-justification conventions
+as \code{\link[=geom_hexframe]{geom_hexframe()}}. It renders text onto transparency, measures its trimmed
+pixel bounds (including outlines), and rotates the justification-to-centre
+offset before compositing. Rotation retains a transparent background.
+Independent font renderers can differ slightly in glyph metrics and
+antialiasing; the placement convention is shared, not the exact pixels.
 }
 \examples{
 if (FALSE) {

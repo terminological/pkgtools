@@ -23,7 +23,13 @@ value between zero and \code{outer_radius}.}
 \code{colour}, \code{size}, and \code{size.unit}. Edge 1 is the upper-left edge.
 Edges advance clockwise and wrap every six. \code{hjust} positions the
 annotation along the edge and \code{vjust} sets its radial position, with 1
-on the edge and smaller numbers closer to the centre.}
+on the edge and smaller numbers closer to the centre. Alternatively,
+supply \code{vertex} (1 at the top, increasing clockwise and wrapping every
+six). It overrides \code{edge}; text follows the chord between neighbouring
+vertices. \code{vjust = 1} then places the anchor on the vertex, and \code{hjust}
+moves it along the parallel line through that vertex (\code{0.5} centres it).
+Tangential positions scale with \code{vjust}, as for edge labels. Text stays
+upright and uses the same justification convention on opposite sides.}
 \item{\code{...}}{
   Additional named arguments passed on to \code{\link[ggplot2:geom_polygon]{ggplot2::geom_polygon}}\describe{
     \item{\code{position}}{A position adjustment to use on the data for this layer. This

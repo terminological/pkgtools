@@ -1,4 +1,4 @@
-#' Draw a regular hexagon with an optional edge label
+#' Draw a regular hexagon with an optional edge or vertex label
 #'
 #' Coordinates use the plot's data units. Use `ggplot2::coord_fixed()` to
 #' keep the sides equal on the page.
@@ -10,9 +10,16 @@
 #'   `colour`, `size`, and `size.unit`. Edge 1 is the upper-left edge.
 #'   Edges advance clockwise and wrap every six. `hjust` positions the
 #'   annotation along the edge and `vjust` sets its radial position, with 1
-#'   on the edge and smaller numbers closer to the centre.
+#'   on the edge and smaller numbers closer to the centre. Alternatively,
+#'   supply `vertex` (1 at the top, increasing clockwise and wrapping every
+#'   six). It overrides `edge`; text follows the chord between neighbouring
+#'   vertices. `vjust = 1` then places the anchor on the vertex, and `hjust`
+#'   moves it along the parallel line through that vertex (`0.5` centres it).
+#'   Tangential positions scale with `vjust`, as for edge labels. Text stays
+#'   upright and uses the same justification convention on opposite sides.
 #' @return A ggplot2 polygon layer, or a list of the polygon and
 #'   annotation layers.
+#' @md
 #' @export
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {
@@ -48,7 +55,7 @@ geom_hexagon = function(radius, x = 0, y = 0, ..., annotation) {
 }
 
 
-#' Draw a regular hexagonal frame with an optional edge label
+#' Draw a regular hexagonal frame with an optional edge or vertex label
 #'
 #' Draws a filled ring with a transparent opening. Use
 #' `ggplot2::coord_fixed()` to keep the sides equal on the page.
@@ -60,7 +67,9 @@ geom_hexagon = function(radius, x = 0, y = 0, ..., annotation) {
 #' @inheritParams geom_hexagon
 #' @inheritDotParams ggplot2::geom_polygon -mapping -data -stat -inherit.aes -rule
 #' @return A ggplot2 polygon layer, or a list of the polygon and
-#'   annotation layers. Annotation positions are relative to the inner edge.
+#'   annotation layers. Annotation positions are relative to the inner edge
+#'   or inner vertex.
+#' @md
 #' @export
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {
@@ -127,13 +136,13 @@ hexagon_label = function(
   hjust = 0.05,
   geom = "text",
   angle = NA,
-  size.unit = "pt"
+  size.unit = "pt",
+  vertex = NULL
 ) {
   # angle just to consume and ignore provided aesthetics
-  edge = trunc(edge)
   dots = rlang::list2(...)
 
-  position = hexagon_edge(radius, x, y, edge, hjust, vjust)
+  position = hexagon_edge(radius, x, y, edge, hjust, vjust, vertex = vertex)
   annotation = do.call(ggplot2::annotate, c(list(
     geom = geom,
     x = position$x,
@@ -180,7 +189,12 @@ hexagon_label = function(
 #'   outlined text.
 #' @param label_size Label size in points.
 #' @param label_edge,label_vjust,label_hjust Edge number, radial position,
-#'   and position along the edge. See [geom_hexagon()] for the convention.
+#'   and position along the edge. Both label backends use the inner frame
+#'   radius and requested DPI. See [geom_hexagon()] for the convention.
+#' @param label_vertex Optional vertex number (1 at the top, then clockwise).
+#'   Overrides `label_edge`. Text follows the line between the neighbouring
+#'   vertices; `label_vjust = 1` anchors at the vertex and `label_hjust = 0.5`
+#'   centres it. Defaults to NULL for edge labels.
 #' @param label_font Font family for the label.
 #' @param image_scale Positive multiplier for the artwork. A ggplot source
 #'   starts at 66 percent of the scale used for an image file.
@@ -189,6 +203,7 @@ hexagon_label = function(
 #' @param dpi Raster resolution in pixels per inch.
 #' @return A Magick image. Returned visibly for `preview = TRUE` and
 #'   invisibly after saving or declining to save.
+#' @md
 #' @export
 #' @examples
 #' if (FALSE) {
@@ -213,6 +228,7 @@ generate_icon = function(
   label_linewidth = NA,
   label_size = 12,
   label_edge = 1,
+  label_vertex = NULL,
   label_vjust = 0.95,
   label_hjust = 0.5,
   label_font = "sans",
@@ -267,6 +283,7 @@ generate_icon = function(
   if (is.na(label_linewidth)) {
     out = bg_image %>% hex_frame(
       outer_radius = 1,
+      dpi = dpi,
       inner_radius = (1 - frame_width),
       fill = frame_fill,
       colour = frame_colour,
@@ -274,6 +291,7 @@ generate_icon = function(
         label = label,
         colour = label_fill,
         edge = label_edge,
+        vertex = label_vertex,
         vjust = label_vjust,
         hjust = label_hjust,
         family = label_font,
@@ -284,17 +302,21 @@ generate_icon = function(
     out = bg_image %>%
       hex_frame(
         outer_radius = 1,
+        dpi = dpi,
         inner_radius = (1 - frame_width),
         fill = frame_fill,
         colour = frame_colour
       ) %>%
       hex_annotate(
         label = label,
+        dpi = dpi,
+        radius = 1 - frame_width,
         color = label_fill,
         strokecolor = label_colour,
         strokewidth = label_linewidth,
         size = label_size,
         edge = label_edge,
+        vertex = label_vertex,
         vjust = label_vjust,
         hjust = label_hjust,
         font = label_font
@@ -364,14 +386,33 @@ hexagon_vertices = function(radius, x = 0, y = 0) {
   )
 }
 
-hexagon_edge = function(radius, x, y, edge, hjust, vjust, flip_y = FALSE) {
+hexagon_edge = function(radius, x, y, edge, hjust, vjust, flip_y = FALSE, vertex = NULL) {
+  for (name in c("radius", "x", "y", "hjust", "vjust", if (is.null(vertex)) "edge" else "vertex")) {
+    value = get(name)
+    if (!is.numeric(value) || length(value) != 1L || is.na(value) || !is.finite(value)) {
+      cli::cli_abort("{.arg {name}} must be one finite number.")
+    }
+  }
   vertices = hexagon_vertices(radius)
-  start = vertices[(edge - 1) %% 6 + 1L, ]
-  finish = vertices[edge %% 6 + 1L, ]
-  offset = finish - start
+  if (is.null(vertex)) {
+    edge = trunc(edge)
+    start = vertices[(edge - 1) %% 6 + 1L, ]
+    finish = vertices[edge %% 6 + 1L, ]
+    offset = finish - start
+    origin = start
+  } else {
+    # Polygon rows start upper-left for backwards compatibility; numbered
+    # vertices start at the top and advance clockwise.
+    vertices = vertices[c(2L, 3L, 4L, 5L, 6L, 1L), ]
+    vertex = (trunc(vertex) - 1) %% 6 + 1L
+    previous = vertices[(vertex - 2) %% 6 + 1L, ]
+    following = vertices[vertex %% 6 + 1L, ]
+    offset = following - previous
+    origin = vertices[vertex, ] - offset / 2
+  }
   angle = atan2(offset$y, offset$x) * 180 / pi
   poshjust = if (angle > 90 || angle < -90) 1 - hjust else hjust
-  anchor = (start + poshjust * offset) * vjust
+  anchor = (origin + poshjust * offset) * vjust
   vjust = vjust / 2 + 0.5
   if (angle > 90 || angle < -90) {
     angle = if (angle > 90) angle - 180 else angle + 180
@@ -384,23 +425,35 @@ hexagon_edge = function(radius, x, y, edge, hjust, vjust, flip_y = FALSE) {
   }
 }
 
-#' Add text along an edge of a hex sticker
+#' Add text along an edge or at a vertex of a hex sticker
 #'
 #' Positions text on a point-up hexagon centred in the image. The radius is
-#' one inch at the given resolution. The text follows the edge and stays
-#' upright.
+#' one inch by default. Text follows the edge (or a vertex's neighbour chord)
+#' and stays upright. Uses the same anchor and text-justification conventions
+#' as [geom_hexframe()]. It renders text onto transparency, measures its trimmed
+#' pixel bounds (including outlines), and rotates the justification-to-centre
+#' offset before compositing. Rotation retains a transparent background.
+#' Independent font renderers can differ slightly in glyph metrics and
+#' antialiasing; the placement convention is shared, not the exact pixels.
 #'
 #' @param image A Magick image containing a hex sticker.
 #' @param label Annotation text.
 #' @param edge Edge number. Edge 1 is the upper-left edge. Edges advance
 #'   clockwise and wrap every six.
+#' @param vertex Optional vertex number, overriding `edge`. Vertex 1 is at
+#'   the top, increasing clockwise and wrapping every six. Text follows the
+#'   chord from the preceding to following vertex, horizontal for vertex 1.
 #' @param vjust Radial position as a fraction of the radius. Use 1 at the
-#'   edge and smaller values toward the centre.
-#' @param hjust Position along the edge, with 0.5 at its midpoint.
+#'   selected edge or vertex and smaller values toward the centre.
+#' @param hjust Position along the edge, or along the parallel line through
+#'   the selected vertex. Use 0.5 to centre the anchor.
+#' @param radius Reference hexagon radius in inches. For a frame annotation,
+#'   use its inner radius. Includes the same rendering margin as [hex_frame()].
 #' @param size Font size in points.
 #' @inheritDotParams magick::image_annotate -image -text -gravity -location -degrees -size
 #' @param dpi Resolution of the sticker in pixels per inch.
 #' @return The annotated Magick image.
+#' @md
 #' @export
 #' @examples
 #' if (FALSE) {
@@ -421,26 +474,71 @@ hex_annotate = function(
   hjust = 0.5,
   size = 12,
   ...,
-  dpi = 300
+  dpi = 300,
+  radius = 1,
+  vertex = NULL
 ) {
+  if (!is.character(label) || length(label) != 1L || is.na(label)) {
+    cli::cli_abort("{.arg label} must be one character string.")
+  }
+  for (name in c("dpi", "size", "radius")) {
+    value = get(name)
+    if (!is.numeric(value) || length(value) != 1L || is.na(value) || !is.finite(value) || value <= 0) {
+      cli::cli_abort("{.arg {name}} must be one positive finite number.")
+    }
+  }
+  if (!nzchar(label)) return(image)
   pos = hexagon_edge(
-    dpi,
+    radius * dpi * dpi / (dpi + 2),
     0,
     0,
     edge = edge,
     vjust = vjust,
     hjust = hjust,
+    vertex = vertex,
     flip_y = TRUE
   )
-  magick::image_annotate(
-    image,
-    text = label,
-    gravity = "center",
-    location = magick::geometry_point(pos$x, pos$y),
-    degrees = pos$angle,
-    size = size * dpi / 72,
-    ...
-  )
+  text = hexagon_text_image(label, size = size * dpi / 72, ...)
+  if (is.null(text)) return(image)
+  bounds = magick::image_info(text)
+  centre = hexagon_text_centre(pos, bounds$width, bounds$height)
+  text = magick::image_background(text, "none", flatten = FALSE)
+  rotated = magick::image_repage(magick::image_rotate(text, pos$angle))
+  magick::image_composite(image, rotated, operator = "over", gravity = "center",
+    offset = magick::geometry_point(centre$x, centre$y))
+}
+
+hexagon_text_centre = function(position, width, height) {
+  angle = position$angle * pi / 180
+  dx = (0.5 - position$hjust) * width
+  dy = (position$vjust - 0.5) * height
+  list(x = position$x + dx * cos(angle) - dy * sin(angle),
+    y = position$y + dx * sin(angle) + dy * cos(angle))
+}
+
+hexagon_text_image = function(label, size, ...) {
+  dots = rlang::list2(...)
+  lines = strsplit(label, "\n", fixed = TRUE)[[1L]]
+  characters = max(c(1L, nchar(lines, type = "width")))
+  stroke = abs(dots$strokewidth %||% 0)
+  kerning = abs(dots$kerning %||% 0)
+  width = max(16L, ceiling(2 * characters * size + characters * kerning + 4 * (size + stroke)))
+  height = max(16L, ceiling(3 * (length(lines) + 1L) * size + 4 * stroke))
+  for (attempt in seq_len(5L)) {
+    canvas = magick::image_blank(width, height, "none")
+    text = do.call(magick::image_annotate, c(list(image = canvas, text = label,
+      size = size, gravity = "center", location = "+0+0", degrees = 0), dots))
+    alpha = magick::image_data(text, channels = "a")[1L, , ]
+    ink = which(alpha != as.raw(0), arr.ind = TRUE)
+    if (!nrow(ink)) return(NULL)
+    if (min(ink[, 1L]) > 1L && max(ink[, 1L]) < width &&
+      min(ink[, 2L]) > 1L && max(ink[, 2L]) < height) {
+      return(magick::image_repage(magick::image_trim(text)))
+    }
+    width = width * 2L
+    height = height * 2L
+  }
+  cli::cli_abort("Could not measure the label without clipping; reduce the text size or outline width.")
 }
 
 #' Overlay a frame on a hex sticker
@@ -454,6 +552,7 @@ hex_annotate = function(
 #' @param dpi Frame resolution in pixels per inch.
 #' @param outer_radius Distance from the centre to a frame vertex, in inches.
 #' @return The framed Magick image.
+#' @md
 #' @export
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {
@@ -500,6 +599,7 @@ hex_frame = function(image, ..., dpi = 300, outer_radius = 1) {
 #' @param background Fill behind the artwork inside the hexagon.
 #' @param dpi Canvas resolution in pixels per inch.
 #' @return The cropped Magick image.
+#' @md
 #' @export
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {

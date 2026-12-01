@@ -2,7 +2,7 @@
 % Please edit documentation in R/icon.R
 \name{geom_hexframe}
 \alias{geom_hexframe}
-\title{Draw a regular hexagonal frame with an optional edge label}
+\title{Draw a regular hexagonal frame with an optional edge or vertex label}
 \usage{
 geom_hexframe(
   outer_radius,
@@ -29,7 +29,13 @@ value between zero and \code{outer_radius}. (default \code{`outer_radius * 0.9`}
 \code{colour}, \code{size}, and \code{size.unit}. Edge 1 is the upper-left edge.
 Edges advance clockwise and wrap every six. \code{hjust} positions the
 annotation along the edge and \code{vjust} sets its radial position, with 1
-on the edge and smaller numbers closer to the centre.}
+on the edge and smaller numbers closer to the centre. Alternatively,
+supply \code{vertex} (1 at the top, increasing clockwise and wrapping every
+six). It overrides \code{edge}; text follows the chord between neighbouring
+vertices. \code{vjust = 1} then places the anchor on the vertex, and \code{hjust}
+moves it along the parallel line through that vertex (\code{0.5} centres it).
+Tangential positions scale with \code{vjust}, as for edge labels. Text stays
+upright and uses the same justification convention on opposite sides.}
 
 \item{...}{
   Additional named arguments passed on to \code{\link[ggplot2:geom_polygon]{ggplot2::geom_polygon}}\describe{
@@ -88,7 +94,8 @@ but unobserved levels are omitted.}
 }
 \value{
 A ggplot2 polygon layer, or a list of the polygon and
-annotation layers. Annotation positions are relative to the inner edge.
+annotation layers. Annotation positions are relative to the inner edge
+or inner vertex.
 }
 \description{
 Draws a filled ring with a transparent opening. Use

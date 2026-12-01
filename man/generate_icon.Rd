@@ -20,12 +20,14 @@ generate_icon(
   label_linewidth = NA,
   label_size = 12,
   label_edge = 1,
+  label_vertex = NULL,
   label_vjust = 0.95,
   label_hjust = 0.5,
   label_font = "sans",
   image_scale = 1,
   image_nudge_x = 0,
   image_nudge_y = 0,
+  image_background = NA,
   dpi = 300
 )
 }
@@ -65,7 +67,13 @@ outlined text. (default \code{`NA`} [logical])}
 \item{label_size}{Label size in points. (default \code{`12`} [numeric])}
 
 \item{label_edge, label_vjust, label_hjust}{Edge number, radial position,
-and position along the edge. See \code{\link[=geom_hexagon]{geom_hexagon()}} for the convention. (default \code{`1`} [numeric])}
+and position along the edge. Both label backends use the inner frame
+radius and requested DPI. See \code{\link[=geom_hexagon]{geom_hexagon()}} for the convention. (default \code{`1`} [numeric])}
+
+\item{label_vertex}{Optional vertex number (1 at the top, then clockwise).
+Overrides \code{label_edge}. Text follows the line between the neighbouring
+vertices; \code{label_vjust = 1} anchors at the vertex and \code{label_hjust = 0.5}
+centres it. Defaults to NULL for edge labels. (default \code{`NULL`} [NULL])}
 
 \item{label_font}{Font family for the label. (default \code{`sans`} [character])}
 

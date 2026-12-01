@@ -217,20 +217,21 @@ test_that("generate_icon accepts a local SVG source", {
 
 test_that("hex_annotate places and sizes the label at the requested DPI", {
   image <- magick::image_blank(250, 288, "white")
+  annotate <- magick::image_annotate
   local_mocked_bindings(
     image_annotate = function(image, text, gravity, location, degrees, size, ...) {
       expect_identical(text, "Example")
       expect_identical(gravity, "center")
-      expect_equal(degrees, 330)
+      expect_equal(degrees, 0)
       expect_equal(size, 24)
       expect_identical(list(...)$strokecolor, "navy")
-      image
+      annotate(image, text, gravity, location, degrees, size, ...)
     },
     .package = "magick"
   )
 
-  expect_identical(
-    hex_annotate(image, "Example", edge = 7, dpi = 144, strokecolor = "navy"),
-    image
-  )
+  result <- hex_annotate(image, "Example", edge = 7, dpi = 144, strokecolor = "navy")
+  expect_identical(magick::image_info(result)[c("width", "height")],
+    magick::image_info(image)[c("width", "height")])
+  expect_false(identical(magick::image_data(result), magick::image_data(image)))
 })

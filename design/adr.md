@@ -1,5 +1,37 @@
 # Function-reference evidence
 
+## Shared hexagon annotation geometry — 2026-12-01
+
+Keep the existing edge numbering and upright text angles. In stage 1, render
+Magick annotations unrotated on a transparent, generously sized canvas. Check
+for clipping, trim to visible text (including outline/box), and measure actual
+pixel width/height. Rotate the offset from the text justification point to its
+centre, then rotate/composite that isolated image at the shared geometric
+anchor. Do not estimate dimensions from character counts for placement.
+Character counts only seed the measurement canvas; grow it if ink touches its
+boundary. Empty/transparent text leaves the image unchanged.
+
+Add a radius argument to hex_annotate in inches. Match hex_frame's existing
+small rendering margin when converting data units to pixels. Pass the actual
+DPI and frame inner radius from generate_icon to both annotation backends.
+Use the same geometric helper for ggplot and Magick. Raster font metrics may
+differ by a few pixels across rendering engines; tests verify geometric anchors,
+rotated justification and comparable rendered positions without requiring
+identical antialiasing or glyphs.
+
+Stage 2 adds vertex = NULL to label/annotation geometry and hex_annotate, and
+label_vertex = NULL to generate_icon. When supplied, vertex takes precedence
+over edge. Vertex 1 is the top, then clockwise; indices wrap every six. Its
+text direction follows the chord from the preceding to following vertex. The
+anchor is vertex * vjust plus (hjust - .5) times that chord * vjust (reversing
+hjust for upright text on the opposite side), so hjust=.5/vjust=1 anchors on
+the vertex. Keep the existing edge justification convention, including its
+upright flips, and use the same angle/bounds offset for both backends. Existing
+edge-only calls and polygon vertex order must remain compatible.
+
+References: [ImageMagick text bounds](https://usage.imagemagick.org/text/#bounds)
+and [magick annotation](https://docs.ropensci.org/magick/reference/painting.html).
+
 ## Cycling editor comments — 2026-12-01
 
 Export `cycle_comments()` as a non-interactive RStudio text addin, with concept

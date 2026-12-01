@@ -1,3 +1,11 @@
+# pkgtools 1.1.6
+
+- Magick hex labels now use measured text bounds and rotated justification
+  offsets to match ggplot placement. Both generator paths use the requested
+  DPI and inner frame radius.
+- Hex annotations accept `vertex` (top vertex is 1, then clockwise), and
+  `generate_icon()` accepts `label_vertex`, with text following neighbour chords.
+
 # pkgtools 1.1.5
 
 - Added the `cycle_comments()` RStudio addin: cycle plain, regular and roxygen

@@ -84,11 +84,20 @@ selecting the minimum requirement.
 
 `roclet_process.roclet_pkgtools_rd()` aligns its `inheritDotParams` flags with topics by position, although roxygen does not produce one topic per source block. This can remove an unrelated `@param ...` entry. The earlier `hex_crop()` help omitted `...` despite an explicit tag in the source. Associate the flags with the topic they describe.
 
+## hex_crop computes a square crop but never composites it
+
+`hex_crop()` creates a centred square `crop`, then composites the earlier
+`scaled` image instead. The crop is unused (also reported by codetools), so
+non-square artwork does not follow that apparent cropping step. Confirm the
+intended treatment of non-square artwork, then either composite `crop` or
+remove the redundant operation and clarify the help. This predates the label
+alignment changes and is left unchanged.
+
 ## The logo help omits the new image_background parameter
 
 The current `generate_icon()` signature includes `image_background`, but its
-Rd usage and argument documentation have not yet been regenerated for that
-parameter. R CMD check reports the mismatch.
+argument documentation has not been added for that parameter. The regenerated
+usage includes it, but R CMD check still reports the missing argument entry.
 
 ## The static-analysis fixture contains an intentional build-ignore file
 
