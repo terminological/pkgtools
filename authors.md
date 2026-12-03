@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/terminological/pkgtools/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/terminological/pkgtools/blob/1.2.1/DESCRIPTION)
 
 Challen R (2026). *pkgtools: Code generation and linting functions for R
 packages*. R package version 1.2.1,

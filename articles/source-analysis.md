@@ -23,7 +23,7 @@ blocks[c("block_id", "kind", "label")]
     ## # A tibble: 2 × 3
     ##   block_id kind     label             
     ##      <int> <chr>    <chr>             
-    ## 1        1 r        file231813db335c.R
+    ## 1        1 r        file235b75df52b3.R
     ## 2        2 examples examples
 
 ``` r
