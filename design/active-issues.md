@@ -1,5 +1,19 @@
 # Active Issues
 
+## Project startup patch prevents clean CI dependency installation
+
+The root `.Rprofile` unconditionally calls `asNamespace("jquerylib")` and
+replaces the private `expand_version()` function. The pkgdown run 47154619560
+fails during setup-r-dependencies because jquerylib is not installed yet.
+This workaround predates the new workflow (introduced in commit 49862cd).
+
+The patch handles Debian/Ubuntu's system-jQuery version lookup when
+`libjs-jquery` is absent; it is not pkgtools functionality. Its fallback assumes
+bundled version 3.6.1, whereas the local jquerylib installation contains 3.7.1.
+Recommended fix: remove the project-wide startup patch and keep any necessary
+distribution-specific workaround in local configuration. Verify clean R startup
+and website generation before committing. Left unchanged pending agreement.
+
 ## Dependency inference ignores NAMESPACE imports
 
 `fix_dependencies()` classifies analyzed function uses by source context but
