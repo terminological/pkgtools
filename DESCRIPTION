@@ -1,6 +1,6 @@
 Package: pkgtools
 Title: Code generation and linting functions for R packages
-Version: 1.1.6
+Version: 1.2.0
 Authors@R: person(
   given = "Robert",
   family = "Challen",
@@ -19,6 +19,7 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
 Config/Needs/build: terminological/pkgtools
+Language: en-GB
 Imports: 
     bslib,
     cli,

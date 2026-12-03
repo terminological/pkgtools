@@ -59,6 +59,7 @@ export(use_standalone)
 export(use_standalone_vignette)
 export(use_template)
 export(what_has_changed)
+importFrom(fastmap,faststack)
 importFrom(magrittr,"%>%")
 importFrom(rlang,.data)
 importFrom(roxygen2,
@@ -69,4 +70,3 @@ importFrom(roxygen2,
   roxy_tag_parse,
   roxy_tag_rd
 )
-importFrom(testthat,expect_equal)

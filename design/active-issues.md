@@ -1,5 +1,18 @@
 # Active Issues
 
+## Dependency inference ignores NAMESPACE imports
+
+`fix_dependencies()` classifies analyzed function uses by source context but
+never reads NAMESPACE import/importFrom directives or their roxygen tags. It
+can therefore move a package to Suggests even while its namespace is imported
+unconditionally, making R CMD check require Imports/Depends.
+
+The project-specific testthat conflict has been corrected for 1.2.0: the unused
+`@importFrom testthat expect_equal` tag and generated namespace import were
+removed, keeping testthat in Suggests. The general inference gap remains:
+mandatory namespace imports should influence dependency inference, or stale
+imports should be flagged for review instead of contradicting NAMESPACE.
+
 ## Legacy call-provider preferences do not preserve prioritise order
 
 `.package_map()` builds its preferred group with
@@ -92,16 +105,3 @@ non-square artwork does not follow that apparent cropping step. Confirm the
 intended treatment of non-square artwork, then either composite `crop` or
 remove the redundant operation and clarify the help. This predates the label
 alignment changes and is left unchanged.
-
-## The logo help omits the new image_background parameter
-
-The current `generate_icon()` signature includes `image_background`, but its
-argument documentation has not been added for that parameter. The regenerated
-usage includes it, but R CMD check still reports the missing argument entry.
-
-## The static-analysis fixture contains an intentional build-ignore file
-
-R CMD check notes `tests/fixtures/package/defective/.Rbuildignore` in the
-source archive. It is an intentional fixture input. Decide whether to
-retain the source-archive note or arrange for tests to create that input
-from a plain text template.

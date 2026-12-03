@@ -83,6 +83,9 @@ starts at 66 percent of the scale used for an image file. (default \code{`1`} [n
 \item{image_nudge_x, image_nudge_y}{Horizontal and vertical offsets in
 units of the outer radius. Positive values move right and up. (default \code{`0`} [numeric])}
 
+\item{image_background}{If a colour is given the input image will have this
+colour reverted to transparent before it is used in the icon. (default \code{`NA`} [logical])}
+
 \item{dpi}{Raster resolution in pixels per inch. (default \code{`300`} [numeric])}
 }
 \value{

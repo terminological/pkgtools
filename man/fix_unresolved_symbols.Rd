@@ -8,7 +8,7 @@ fix_unresolved_symbols(width = .get_width())
 }
 \arguments{
 \item{width}{Maximum display width for declaration lines. A single name too
-long to fit is kept intact. Defaults to the R display-width option. (default \code{`.get_width()`})}
+long to fit is kept intact. Defaults to the R display-width option. (default \code{`.get_width()`} [integer])}
 }
 \value{
 Invisible NULL, called for editor effects.

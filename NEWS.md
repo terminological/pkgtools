@@ -1,20 +1,55 @@
-# pkgtools (development version)
+# pkgtools 1.2.0
 
-- Unresolved-symbol fixers no longer exclude bare variables merely because
-  they share a name with a base/stats/utils function, including `offset`.
-  Scope resolution and eager qualification are unchanged.
+## Namespace qualification and diagnostics
 
-- Vignette qualification resolves functions defined in earlier runnable chunks.
-  Remaining unmatched vignette functions use one informational summary per
-  invocation, retaining detailed diagnostics and prominent private-API warnings.
+- Function-call qualification searches installed Depends, Imports and Suggests
+  and loaded package namespaces in every source context. Dependency type does
+  not restrict provider discovery; eager bare-reference matching remains
+  restricted to the packages supplied in `using`.
+- Public documentation qualifies current-package exports with `::`. Private
+  package API use in vignettes and examples produces prominent, located warnings
+  and remains unchanged. No internal namespace operators are inserted. Private
+  helpers remain valid and unqualified in package code, tests and `@unit` blocks.
+- Unresolved literal calls outside vignettes produce classed warnings. Bulk
+  reports retain structured diagnostics, including when no safe edits are
+  available. Editor updates retain snapshot protection in normal and punk modes.
+- Vignettes resolve top-level functions defined in earlier runnable chunks of
+  the same document, including calls from inline R. Explicit `eval = FALSE`
+  chunks do not supply bindings. Remaining unmatched vignette names produce one
+  deduplicated informational message per invocation, retaining all locations in
+  diagnostics. Recursive `source()` resolution remains deferred.
+- Namespace qualification leaves DESCRIPTION unchanged. Run `fix_dependencies()`
+  afterward to repair Imports/Suggests placement; `fix_check_bulk()` runs these
+  passes in sequence without invoking R CMD check.
 
-- Namespace qualification now searches installed dependency packages and loaded
-  namespaces in all source contexts, independently of Imports/Suggests placement.
-- Private package API use in vignettes/examples and unresolved literal calls
-  outside vignettes produce classed warnings with source locations. Unsafe expressions remain
-  unchanged; qualification never inserts internal namespace operators.
-- Bulk reports include structured diagnostics and no longer modify DESCRIPTION.
-  Run `fix_dependencies()` afterward to repair dependency declarations.
+## Local declarations and formatting
+
+- `style_text()` converts local `<-` assignments to `=` by default. Set
+  `options(pkgtools.equals_for_assigment = FALSE)` to preserve assignment
+  operators. Superassignment (`<<-`) is unchanged.
+- Unresolved-symbol fixers no longer exclude variables merely because their
+  names match exported base/stats/utils functions. Columns such as `offset`,
+  `mean` and `head`, and unresolved bare callback values, remain eligible for
+  local NULL declarations. Actual scope bindings, function calls and qualified
+  values remain protected; eager qualification is unchanged.
+- Formatting and declaration wrapping use `pkgtools.width` when set, then the
+  RStudio margin preference, with a fallback to the smaller of 80 and R's display
+  width. The preference lookup handles unavailable editor preferences.
+- Standalone dependency-version parsing returns consistent character columns
+  for versioned and unversioned dependencies.
+
+## Maintenance and documentation
+
+- Removed the unused testthat namespace import, keeping testthat in Suggests.
+  Dependency inference's general lack of NAMESPACE import inspection remains a
+  documented follow-up.
+- Removed the unused hidden `.Rbuildignore` from the defective package fixture.
+- Documented `generate_icon(image_background = ...)`.
+- Generated website files in `docs/` are no longer tracked. The standard pkgdown
+  GitHub Action builds the site and publishes it to `gh-pages`, retaining local
+  builds for previews.
+- Declared British English in package metadata and simplified CI to current R
+  release checks on macOS/Windows and release/development checks on Linux.
 
 # pkgtools 1.1.6
 

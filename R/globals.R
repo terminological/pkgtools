@@ -36,5 +36,4 @@ utils::globalVariables(c(
 ))
 
 #' @importFrom rlang .data
-#' @importFrom testthat expect_equal
 NULL

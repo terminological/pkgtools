@@ -1,5 +1,19 @@
 # Function-reference evidence
 
+## Generated site belongs on gh-pages — 2026-12-03
+
+Untrack the generated docs directory and ignore /docs/ in the development
+branch, retaining local output for previews. Use usethis::use_pkgdown() and
+usethis::use_github_action("pkgdown", ref = "v2") to configure the standard
+r-lib pkgdown workflow. It builds pull requests without deploying, and deploys
+main/master pushes, releases and manual invocations to the gh-pages branch.
+Keep package sources, vignettes, man pages, NEWS and pkgdown config tracked.
+Do not call the full GitHub Pages helper here: it creates remote branch content
+and changes repository Pages settings, while project pushes belong to the user.
+After the first deployed build, Pages must serve gh-pages from its root.
+The current repository setting is main /docs and gh-pages does not yet exist;
+switch the Pages source after pushing and the first successful deployment.
+
 ## Unresolved declarations do not guess function values by name — 2026-12-03
 
 The unresolved-symbol editor/bulk planners call filter_undefined_globals with

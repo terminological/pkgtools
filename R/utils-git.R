@@ -66,6 +66,7 @@
   return(c(tmp, local = root))
 }
 
+#' @importFrom fastmap faststack
 .commits = fastmap::faststack()
 
 #' Undo a bulk `pkgtools` operation

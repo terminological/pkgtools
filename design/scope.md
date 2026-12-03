@@ -5,6 +5,12 @@ questions are consolidated in [the Tree-sitter roadmap](treesitter-plan.md).
 
 Status — awaiting review.
 
+## Release 1.2.0 and generated-site workflow
+
+- [x] Update version/release notes and resolve the assignment-default test/help mismatch.
+- [x] Configure the standard pkgdown action; untrack and ignore generated docs.
+- [x] Validate tests, static checks and workflow, then commit the release.
+
 ## Remove guessed function-name exclusions from local declarations
 
 - [x] Add and fail editor/bulk regressions for offset, base/utils collisions,

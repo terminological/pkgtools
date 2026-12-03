@@ -200,6 +200,8 @@ hexagon_label = function(
 #'   starts at 66 percent of the scale used for an image file.
 #' @param image_nudge_x,image_nudge_y Horizontal and vertical offsets in
 #'   units of the outer radius. Positive values move right and up.
+#' @param image_background If a colour is given the input image will have this
+#'   colour reverted to transparent before it is used in the icon.
 #' @param dpi Raster resolution in pixels per inch.
 #' @return A Magick image. Returned visibly for `preview = TRUE` and
 #'   invisibly after saving or declining to save.

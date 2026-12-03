@@ -39,9 +39,9 @@ fix_unresolved_symbols = function(width = .get_width()) {
       rstudioapi::readRStudioPreference(
         "margin_column",
         fallback
-      )
-    ),
-    error = function(e) fallback
+      ),
+      error = function(e) fallback
+    )
   )
 }
 

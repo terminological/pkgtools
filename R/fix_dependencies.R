@@ -7,6 +7,7 @@
 #' @return nothing
 #' @export
 fix_dependencies = function(pkg = ".") {
+  block_kind = function_name = package = qualification = source_kind = NULL
   pkg = devtools::as.package(pkg)
 
   desc_path = fs::path(pkg$path, "DESCRIPTION")

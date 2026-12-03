@@ -41,8 +41,9 @@ that it will break apart long lines regardless of their initial line breaks
 to try and fit them into a set width. It does not unbreak lines.
 }
 \details{
-Assignment operators are preserved by default. Set
-\code{options(pkgtools.equals_for_assigment = TRUE)} to convert \verb{<-} to \code{=}.
+Local assignment operators \verb{<-} are converted to \code{=} by default. Set
+\code{options(pkgtools.equals_for_assigment = FALSE)} to preserve them.
+Superassignment (\verb{<<-}) is left unchanged.
 }
 \examples{
 if (FALSE) {
