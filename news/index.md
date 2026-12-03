@@ -1,5 +1,13 @@
 # Changelog
 
+## pkgtools 1.2.1
+
+- Generate `@unit` test files under the package’s `tests/testthat`
+  directory on Windows and when the package is nested under a directory
+  named `R`.
+- Make package checks independent of the runner’s Git identity and
+  source checkout layout.
+
 ## pkgtools 1.2.0
 
 ### Namespace qualification and diagnostics

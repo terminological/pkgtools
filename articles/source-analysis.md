@@ -21,9 +21,9 @@ blocks[c("block_id", "kind", "label")]
 ```
 
     ## # A tibble: 2 × 3
-    ##   block_id kind     label            
-    ##      <int> <chr>    <chr>            
-    ## 1        1 r        file25817297ded.R
+    ##   block_id kind     label             
+    ##      <int> <chr>    <chr>             
+    ## 1        1 r        file231813db335c.R
     ## 2        2 examples examples
 
 ``` r

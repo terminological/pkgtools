@@ -53,10 +53,10 @@ roxygen2::roc_proc_text(pkgtools_unit(), fn_definition)
 #> [1] TRUE
 #> 
 #> [[1]]$file
-#> [1] "<text>"
+#> <text>
 #> 
 #> [[1]]$relpath
-#> [1] NA
+#> R/<text>
 #> 
 #> [[1]]$line
 #> [1] 6
