@@ -1,0 +1,150 @@
+# Draw a regular hexagonal frame with an optional edge or vertex label
+
+Draws a filled ring with a transparent opening. Use
+[`ggplot2::coord_fixed()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)
+to keep the sides equal on the page.
+
+## Usage
+
+``` r
+geom_hexframe(
+  outer_radius,
+  inner_radius = outer_radius * 0.9,
+  x = 0,
+  y = 0,
+  fill = "grey",
+  colour = "black",
+  ...,
+  annotation
+)
+```
+
+## Arguments
+
+- outer_radius:
+
+  Distance from the centre to an outer vertex.
+
+- inner_radius:
+
+  Distance from the centre to an inner vertex. Use a value between zero
+  and `outer_radius`. (default `` `outer_radius * 0.9` ``)
+
+- x, y:
+
+  Coordinates of the centre.
+
+- fill, colour:
+
+  Colours of the frame fill and edges. (default `` `grey` ``
+  \[character\])
+
+- annotation:
+
+  Optional named list with `label` and aesthetics such as `colour`,
+  `size`, and `size.unit`. Edge 1 is the upper-left edge. Edges advance
+  clockwise and wrap every six. `hjust` positions the annotation along
+  the edge and `vjust` sets its radial position, with 1 on the edge and
+  smaller numbers closer to the centre. Alternatively, supply `vertex`
+  (1 at the top, increasing clockwise and wrapping every six). It
+  overrides `edge`; text follows the chord between neighbouring
+  vertices. `vjust = 1` then places the anchor on the vertex, and
+  `hjust` moves it along the parallel line through that vertex (`0.5`
+  centres it). Tangential positions scale with `vjust`, as for edge
+  labels. Text stays upright and uses the same justification convention
+  on opposite sides.
+
+- ...:
+
+  Additional named arguments passed on to
+  [`ggplot2::geom_polygon`](https://ggplot2.tidyverse.org/reference/geom_polygon.html)
+
+  `position`
+
+  :   A position adjustment to use on the data for this layer. This can
+      be used in various ways, including to prevent overplotting and
+      improving the display. The position argument accepts the
+      following:
+
+      The result of calling a position function, such as
+      position_jitter(). This method allows for passing extra arguments
+      to the position. A string naming the position adjustment. To give
+      the position as a string, strip the function name of the
+      position\_ prefix. For example, to use position_jitter(), give the
+      position as "jitter". For more information and other ways to
+      specify the position, see the layer position documentation.
+
+  `...`
+
+  :   Other arguments passed on to layer()'s params argument. These
+      arguments broadly fall into one of 4 categories below. Notably,
+      further arguments to the position argument, or aesthetics that are
+      required can not be passed through .... Unknown arguments that are
+      not part of the 4 categories below are ignored.
+
+      Static aesthetics that are not mapped to a scale, but are at a
+      fixed value and apply to the layer as a whole. For example, colour
+      = "red" or linewidth = 3. The geom's documentation has an
+      Aesthetics section that lists the available options. The
+      'required' aesthetics cannot be passed on to the params. Please
+      note that while passing unmapped aesthetics as vectors is
+      technically possible, the order and required length is not
+      guaranteed to be parallel to the input data. When constructing a
+      layer using a stat\_\*() function, the ... argument can be used to
+      pass on parameters to the geom part of the layer. An example of
+      this is stat_density(geom = "area", outline.type = "both"). The
+      geom's documentation lists which parameters it can accept.
+      Inversely, when constructing a layer using a geom\_\*() function,
+      the ... argument can be used to pass on parameters to the stat
+      part of the layer. An example of this is geom_area(stat =
+      "density", adjust = 0.5). The stat's documentation lists which
+      parameters it can accept. The key_glyph argument of layer() may
+      also be passed on through .... This can be one of the functions
+      described as key glyphs, to change the display of the layer in the
+      legend.
+
+  `lineend`
+
+  :   Line end style (round, butt, square).
+
+  `linejoin`
+
+  :   Line join style (round, mitre, bevel).
+
+  `linemitre`
+
+  :   Line mitre limit (number greater than 1).
+
+  `na.rm`
+
+  :   If FALSE, the default, missing values are removed with a warning.
+      If TRUE, missing values are silently removed.
+
+  `show.legend`
+
+  :   logical. Should this layer be included in the legends? NA, the
+      default, includes if any aesthetics are mapped. FALSE never
+      includes, and TRUE always includes. It can also be a named logical
+      vector to finely select the aesthetics to display. To include
+      legend keys for all levels, even when no data exists, use TRUE. If
+      NA, all levels are shown in legend, but unobserved levels are
+      omitted.
+
+## Value
+
+A ggplot2 polygon layer, or a list of the polygon and annotation layers.
+Annotation positions are relative to the inner edge or inner vertex.
+
+## Examples
+
+``` r
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  ggplot2::ggplot() +
+    geom_hexframe(
+      1,
+      fill = "steelblue",
+      annotation = list(label = "Example", size = 12)
+    ) +
+    ggplot2::coord_fixed()
+}
+```
