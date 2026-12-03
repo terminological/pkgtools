@@ -13,8 +13,8 @@ Description: Perform common tasks and fix common errors in project and
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE, packages = "pkgtools", roclets = c("collate", "pkgtools::pkgtools_rd", "pkgtools::pkgtools_unit", "namespace"))
-URL: https://terminological.github.io/pkgtools/index.html, https://github.com/terminological/pkgtools
-BugReports: https://github.com/terminological/pkgtools/issues
+URL: https://terminological.github.io/pkgtools/index.html, https://github.com/terminological/pkgtools/
+BugReports: https://github.com/terminological/pkgtools/issues/
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
@@ -73,4 +73,5 @@ Imports:
     yaml
 Suggests:
     codetools,
-    testthat
+    testthat,
+    knitr
