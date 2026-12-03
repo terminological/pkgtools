@@ -55,14 +55,14 @@
 }
 
 test_that("pkgtools_unit roclet writes test files from @unit tags", {
-  fix_dir = file.path(
-    tempdir(),
-    sprintf("pkgtools-unit-fixture-basic-%d", as.integer(runif(1, 0, 1e9)))
-  )
-  on.exit(unlink(fix_dir, recursive = TRUE), add = TRUE)
+  # A directory named R above the package must not affect the output path.
+  fix_dir = file.path(withr::local_tempdir(), "R", "fixturepkg")
   .make_unit_fixture(fix_dir)
+  source_file = file.path(fix_dir, "R", "one.R")
+  original_source = readLines(source_file)
 
   roxygen2::roxygenise(fix_dir)
+  expect_identical(readLines(source_file), original_source)
 
   # 1. The generated testthat file exists with the expected fence and code.
   test_file = file.path(fix_dir, "tests", "testthat", "test-unit-one.R")

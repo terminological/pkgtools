@@ -338,7 +338,7 @@ test_that('bulk declarations retain function-name collisions without guessing ca
     '  stats::rnorm(1); mean(x)', '}'))
   unresolved_bulk()
   report <- fix_unresolved_symbols_bulk(fixture$root)
-  index <- match(fixture$path, report$path)
+  index <- match(normalizePath(fixture$path, mustWork = TRUE), report$path)
   expect_setequal(report$matches[[index]]$name, c('offset', 'head', 'mean', 'rnorm'))
   expect_match(paste(readr::read_lines(fixture$path), collapse = '\n'),
     'head = mean = offset = rnorm = NULL', fixed = TRUE)

@@ -1,5 +1,14 @@
 # Function-reference evidence
 
+## Tests use portable fixtures
+
+Run the same assertions from a checkout and an installed package. Read addin
+metadata through package resource lookup, analyze the loaded CodeMirror
+function as source, and give each Git fixture its own temporary repository
+and identity. Compare canonical paths where the code resolves filesystem
+aliases. Build generated unit-test paths from the package root and source
+filename so writing tests cannot target the source file.
+
 ## Generated site belongs on gh-pages — 2026-12-03
 
 Untrack the generated docs directory and ignore /docs/ in the development

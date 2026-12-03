@@ -50,7 +50,8 @@ test_that("namespaced nonfunctions stay variables while callable values retain e
 test_that("the CodeMirror gadget does not mistake parameters or tags for functions", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
-  result <- analyze_r_blocks(read_r_blocks(test_path("..", "..", "R", "codemirror5-diff.R")))
+  fixture <- codemirror_test_project()
+  result <- analyze_r_blocks(read_r_blocks(fixture$path))
   refs <- subset(result$functions, role == "reference")
   expect_false(any(refs$name %in% c("css", "mode", "tags")))
   expect_identical(subset(refs, name == "server")$function_evidence, "function_definition")

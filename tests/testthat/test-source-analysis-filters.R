@@ -103,10 +103,11 @@ test_that("local resolution is always excluded without hiding unrelated names", 
 })
 
 test_that("CodeMirror local helpers never require namespace qualification", {
-  result <- analyze_r_blocks(read_r_blocks(test_path("..", "..", "R", "codemirror5-diff.R")))
+  fixture <- codemirror_test_project()
+  result <- analyze_r_blocks(read_r_blocks(fixture$path))
   flags <- expand.grid(include_base = c(FALSE, TRUE), include_package = c(FALSE, TRUE))
   for (i in seq_len(nrow(flags))) {
-    functions <- filter_unqualified_functions(result, pkg = test_path("..", ".."),
+    functions <- filter_unqualified_functions(result, pkg = fixture$root,
       include_base = flags$include_base[i], include_package = flags$include_package[i])
     expect_false(any(functions$name %in% c("inclJs", "inclCss", "server")))
   }

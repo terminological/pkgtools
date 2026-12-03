@@ -5,6 +5,12 @@ questions are consolidated in [the Tree-sitter roadmap](treesitter-plan.md).
 
 Status — awaiting review.
 
+## Cross-platform package checks
+
+- [x] Identify the test failures in the Linux, macOS, and Windows CI jobs.
+- [x] Make fixture paths and Git setup independent of the runner.
+- [x] Verify that unit generation leaves its input source intact and run the package checks on Linux.
+
 ## Release 1.2.0 and generated-site workflow
 
 - [x] Update version/release notes and resolve the assignment-default test/help mismatch.

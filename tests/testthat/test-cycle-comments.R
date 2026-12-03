@@ -127,7 +127,7 @@ test_that('stale document text or selection aborts the range replacement', {
 
 test_that('cycle_comments is exported and registered as a fast text addin', {
   expect_true('cycle_comments' %in% getNamespaceExports('pkgtools'))
-  addins <- read.dcf(test_path('..', '..', 'inst', 'rstudio', 'addins.dcf'))
+  addins <- read.dcf(system.file('rstudio', 'addins.dcf', package = 'pkgtools', mustWork = TRUE))
   entry <- addins[addins[, 'Binding'] == 'cycle_comments', , drop = FALSE]
   expect_equal(nrow(entry), 1L)
   expect_identical(unname(entry[1L, 'Name']), 'Cycle comments')

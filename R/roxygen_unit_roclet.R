@@ -184,6 +184,7 @@ roclet_clean.roclet_pkgtools_unit = function(x, base_path) {
     return(NULL)
   }
 
+  source_file = fs::path(block$file)
   list(
     # Fence name = the topic being documented.
     topic = topic,
@@ -191,10 +192,10 @@ roclet_clean.roclet_pkgtools_unit = function(x, base_path) {
     # the generated test.
     is_fn = !is.null(block$object) && !is.null(block$object$topic),
     # Absolute source file path, e.g. "/abs/path/pkg/R/foo.R".
-    file = block$file,
+    file = source_file,
     # Package-relative path ("R/foo.R") used for the srcref source link in
     # the generated failure message.
-    relpath = stringr::str_extract(block$file, "^(.*?/)(R/.*)$", 2),
+    relpath = fs::path("R", fs::path_file(source_file)),
     # Line of the @unit tag in the source file (for the same link).
     line = tag$line,
     # The raw @unit body - the user's test code.
@@ -259,13 +260,14 @@ roclet_clean.roclet_pkgtools_unit = function(x, base_path) {
 # @param base_path the package root directory
 .write_unit_tests = function(specs, env, base_path) {
   pkg = unname(getNamespaceName(env))
-  test_meta = fs::path(base_path, "tests", "testthat", "unit-test-metadata.csv")
+  test_dir = fs::path(base_path, "tests", "testthat")
+  test_meta = fs::path(test_dir, "unit-test-metadata.csv")
   metadata = .read_unit_metadata(test_meta)
   wrote = FALSE
 
   for (spec in specs) {
     # R/foo.R -> tests/testthat/test-unit-foo.R
-    test_path = gsub("/R/", "/tests/testthat/test-unit-", spec$file)
+    test_path = fs::path(test_dir, paste0("test-unit-", fs::path_file(spec$file)))
     # The metadata CSV stores home-relative paths so it stays portable
     # across machines (see design/active-issues.md #1).
     test_path_rel = fs::path_rel(path = test_path, start = fs::path_home())

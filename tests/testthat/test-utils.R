@@ -40,8 +40,7 @@ test_that(".punkmode returns option value", {
 })
 
 test_that(".move_safe creates backup", {
-  test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
-  dir.create(test_dir)
+  test_dir <- withr::local_tempdir()
 
   src <- file.path(test_dir, "test.txt")
   dest <- file.path(test_dir, "test.new.txt")
@@ -53,13 +52,10 @@ test_that(".move_safe creates backup", {
   expect_true(file.exists(new_dest))
   expect_false(file.exists(src))
   expect_equal(readLines(new_dest), "original content")
-
-  unlink(test_dir, recursive = TRUE)
 })
 
 test_that(".move_safe backs up existing targets", {
-  test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
-  dir.create(test_dir)
+  test_dir <- withr::local_tempdir()
 
   src1 <- file.path(test_dir, "test.txt")
   dest <- file.path(test_dir, "test.new.txt")
@@ -74,8 +70,6 @@ test_that(".move_safe backs up existing targets", {
   # .move_safe should have backed up dest first to dest.old
   dest_bak <- paste0(dest, ".old")
   expect_true(file.exists(dest_bak))
-
-  unlink(test_dir, recursive = TRUE)
 })
 
 test_that(".escape_utf8 escapes non-ASCII characters", {

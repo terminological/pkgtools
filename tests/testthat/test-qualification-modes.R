@@ -150,7 +150,7 @@ test_that("bulk planning fixes calls and references and reports dependencies wit
     "eagerfixture::public(1); private(1); utils::head(1)", "```"))
   expect_identical(readr::read_lines(test_file), "test <- function(x) public(x)")
   expect_true(all(c("path", "content.old", "content", "matches", "changed") %in% names(result)))
-  matches <- result$matches[[match(path, result$path)]]
+  matches <- result$matches[[match(normalizePath(path, mustWork = TRUE), result$path)]]
   expect_setequal(matches$name, c("rnorm", "head", "median"))
   deps <- desc::desc_get_deps(file = file.path(root, "DESCRIPTION"))
   expect_setequal(deps$package[deps$type == "Imports"], "stats")
@@ -172,7 +172,7 @@ test_that("bulk using can disable references and defaults are relative to pkg", 
   qualification_modes_bulk()
   result <- fix_unqualified_fns_bulk(pkg = root, using = character())
   expect_identical(readr::read_lines(path), "f <- function(x, rng = rnorm) stats::median(x)")
-  expect_true(vignette %in% result$path)
+  expect_true(normalizePath(vignette, mustWork = TRUE) %in% result$path)
   expect_identical(readr::read_lines(vignette), c("```{r}", "eagerfixture::public(1)", "```"))
 })
 
@@ -257,8 +257,9 @@ test_that("bulk rechecks all snapshots after the safety commit", {
 
 test_that("editor source paths retain identity through a symlinked package directory", {
   root <- qualification_modes_project()
-  alias <- withr::local_tempfile()
+  alias <- tempfile()
   skip_if_not(file.symlink(root, alias), "Directory symlinks are unavailable")
+  withr::defer(fs::link_delete(alias))
   path <- file.path(root, "vignettes", "example.Rmd")
   writeLines("saved prose", path)
   state <- qualification_modes_editor(file.path(alias, "vignettes", "example.Rmd"),
@@ -315,7 +316,7 @@ test_that('bulk vignette fixes preserve optional dependency declarations', {
   local_mocked_bindings(.packages = function(...) setdiff(packages(...), 'purrr'), .package = 'base')
   report <- fix_unqualified_fns_bulk(root, using = character())
   expect_equal(sum(grepl('purrr::map_dfr', readr::read_lines(path), fixed = TRUE)), 2L)
-  index <- match(path, report$path)
+  index <- match(normalizePath(path, mustWork = TRUE), report$path)
   expect_true(report$changed[[index]])
   matches <- report$matches[[index]]
   expect_equal(matches$value[matches$name == 'map_dfr' & matches$pkg == 'purrr'], 2L)
@@ -355,5 +356,5 @@ test_that('suggested providers also resolve runtime R-file calls', {
   local_mocked_bindings(.packages = function(...) setdiff(packages(...), 'purrr'), .package = 'base')
   report <- fix_unqualified_fns_bulk(root, using = character())
   expect_identical(readr::read_lines(path), 'f <- function(x) purrr::map_dfr(x, identity)')
-  expect_true(report$changed[match(path, report$path)])
+  expect_true(report$changed[match(normalizePath(path, mustWork = TRUE), report$path)])
 })

@@ -66,7 +66,8 @@ test_that("unstable warns and installs a previously absent package", {
     result <- unstable(project),
     class = "lifecycle_warning_deprecated"
   )
-  expect_identical(installed_paths, project)
+  expect_identical(normalizePath(installed_paths, mustWork = TRUE),
+    normalizePath(project, mustWork = TRUE))
   expect_identical(result$package, "pkgtoolsunstablefixture")
   expect_identical(result$version, "0.0.1")
 })

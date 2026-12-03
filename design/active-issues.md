@@ -1,5 +1,13 @@
 # Active Issues
 
+## Rendered edge-label comparison depends on the default font
+
+On Debian 13 with the conda-forge R graphics stack, the `sans` font defaults
+produce a 5.5-pixel difference between ggplot and Magick. The test requires
+less than 5 pixels. Both renderers stay within 2.5 pixels when configured
+to use the same Liberation Sans font. Using a shared font fixture would
+make this comparison independent of the runner's font defaults.
+
 ## Project startup patch prevents clean CI dependency installation
 
 The root `.Rprofile` unconditionally calls `asNamespace("jquerylib")` and

@@ -103,7 +103,8 @@ test_that('bulk retains package fixes in order with no check or editor access', 
     calls <<- c(calls, name)
   }
   local_mocked_bindings(.commit_if_needed = function(path, message) {
-    expect_identical(as.character(path), fixture$root)
+    expect_identical(normalizePath(path, mustWork = TRUE),
+      normalizePath(fixture$root, mustWork = TRUE))
     calls <<- c(calls, 'commit')
   }, fix_unqualified_fns_bulk = record('qualify'), fix_unresolved_symbols_bulk = record('symbols'),
     fix_non_standard_files = record('files'), fix_utf8_encoding_bulk = record('encoding'),
@@ -116,7 +117,7 @@ test_that('bulk retains package fixes in order with no check or editor access', 
 test_that('the editor fix-check is an exported interactive RStudio addin', {
   expect_length(formals(fix_check), 0L)
   expect_true('fix_check_bulk' %in% getNamespaceExports('pkgtools'))
-  addins <- read.dcf(test_path('..', '..', 'inst', 'rstudio', 'addins.dcf'))
+  addins <- read.dcf(system.file('rstudio', 'addins.dcf', package = 'pkgtools', mustWork = TRUE))
   entry <- addins[addins[, 'Binding'] == 'fix_check', , drop = FALSE]
   expect_equal(nrow(entry), 1L)
   expect_identical(unname(entry[1L, 'Name']), 'Fix current file')

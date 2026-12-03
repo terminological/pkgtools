@@ -1,15 +1,21 @@
+init_replace_repo <- function(path) {
+  gert::git_init(path)
+  gert::git_config_set("user.name", "pkgtools tests", repo = path)
+  gert::git_config_set("user.email", "pkgtools@example.invalid", repo = path)
+  gert::git_add(".", repo = path)
+  gert::git_commit("init", repo = path)
+}
+
 test_that("find_and_replace finds and replaces in code", {
-  test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
-  dir.create(file.path(test_dir, "R"), recursive = TRUE)
+  test_dir <- withr::local_tempdir()
+  dir.create(file.path(test_dir, "R"))
 
   writeLines(c("Package: testpkg", "Title: Test", "Version: 0.0.1"),
     file.path(test_dir, "DESCRIPTION")
   )
   file.create(file.path(test_dir, ".Rbuildignore"))
 
-  gert::git_init(test_dir)
-  gert::git_add(".", repo = test_dir)
-  gert::git_commit("init", repo = test_dir)
+  init_replace_repo(test_dir)
 
   r_file <- file.path(test_dir, "R", "test.R")
   writeLines(c("old_func <- function(x) {", "  x + 1", "}"), r_file)
@@ -24,22 +30,18 @@ test_that("find_and_replace finds and replaces in code", {
   content <- readLines(r_file, warn = FALSE)
   expect_true(any(grepl("new_func", content)))
   expect_true(!any(grepl("old_func", content)))
-
-  unlink(test_dir, recursive = TRUE)
 })
 
 test_that("find_and_replace does nothing when no match", {
-  test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
-  dir.create(file.path(test_dir, "R"), recursive = TRUE)
+  test_dir <- withr::local_tempdir()
+  dir.create(file.path(test_dir, "R"))
 
   writeLines(c("Package: testpkg", "Title: Test", "Version: 0.0.1"),
     file.path(test_dir, "DESCRIPTION")
   )
   file.create(file.path(test_dir, ".Rbuildignore"))
 
-  gert::git_init(test_dir)
-  gert::git_add(".", repo = test_dir)
-  gert::git_commit("init", repo = test_dir)
+  init_replace_repo(test_dir)
 
   r_file <- file.path(test_dir, "R", "test.R")
   writeLines("existing_func <- function(x) { x }", r_file)
@@ -53,21 +55,17 @@ test_that("find_and_replace does nothing when no match", {
 
   new_content <- readLines(r_file, warn = FALSE)
   expect_equal(new_content, original_content)
-
-  unlink(test_dir, recursive = TRUE)
 })
 
 test_that("find_and_replace supports regex patterns", {
-  test_dir <- file.path(tempdir(), sprintf("pkgtools-test-%s", substr(as.character(Sys.time()), 1, 8)))
-  dir.create(file.path(test_dir, "R"), recursive = TRUE)
+  test_dir <- withr::local_tempdir()
+  dir.create(file.path(test_dir, "R"))
 
   writeLines(c("Package: testpkg", "Title: Test", "Version: 0.0.1"),
     file.path(test_dir, "DESCRIPTION")
   )
 
-  gert::git_init(test_dir)
-  gert::git_add(".", repo = test_dir)
-  gert::git_commit("init", repo = test_dir)
+  init_replace_repo(test_dir)
 
   r_file <- file.path(test_dir, "R", "test.R")
   writeLines(c("old_a <- 1", "old_b <- 2", "keep_this <- 3"), r_file)
@@ -82,6 +80,4 @@ test_that("find_and_replace supports regex patterns", {
   expect_true(any(grepl("^new_a", content)))
   expect_true(any(grepl("^new_b", content)))
   expect_true(any(grepl("^keep_this", content)))
-
-  unlink(test_dir, recursive = TRUE)
 })
