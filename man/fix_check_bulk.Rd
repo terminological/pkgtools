@@ -7,7 +7,7 @@
 fix_check_bulk(pkg = ".")
 }
 \arguments{
-\item{pkg}{The package to fix.}
+\item{pkg}{The package to fix. (default \code{`.`} [character])}
 }
 \value{
 Invisible NULL, called for package file effects.

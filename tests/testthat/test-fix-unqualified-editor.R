@@ -127,7 +127,8 @@ test_that("bare function values, cancelled reviews and rejected proposals do not
   state <- mock_qualification_editor(fixture$context)
   mock_qualification_providers()
   withr::local_options(pkgtools.punk_mode = FALSE)
-  expect_message(fix_unqualified_fns(), "No unqualified functions found")
+  expect_warning(expect_message(fix_unqualified_fns(), "No automatic namespace edits"),
+    class = "pkgtools_unresolved_function_warning")
   expect_length(state$writes, 0L)
   expect_length(state$reads, 1L)
 

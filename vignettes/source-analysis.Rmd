@@ -205,28 +205,70 @@ Matching references follow the supplied package order; explicit calls retain
 the existing provider preferences. `using = character()` selects calls only.
 Base and locally resolved bindings remain unqualified.
 
-In files under the package's `vignettes/` directory, known current-package calls
-are qualified as well: `pkg::public_function()` for exports and
-`pkg:::private_function()` for other helpers. Definitions and NAMESPACE are read
-statically, so the package need not be loaded. Reference matching remains
-restricted to `using`.
+Namespace discovery is independent of Imports versus Suggests. Calls can use
+function exports from installed Depends, Imports and Suggests, plus loaded
+package namespaces, in every source context. Existing provider preferences
+still apply. No examined project is loaded, no packages are attached, and
+missing optional dependencies are skipped. Bare references remain restricted
+to `using`.
+
+Package functions stay unqualified in runtime R code, tests and `@unit` blocks.
+In public documentation (vignettes, R Markdown and `@examples`), exported
+package functions use `pkg::function()`. A private helper stays unchanged and
+produces a prominent warning. The fixer never inserts an internal namespace
+operator. Existing internal access in public documentation is warned about,
+including already qualified expressions.
+
+The qualifier also recognizes top-level function assignments in earlier runnable
+chunks of the same R Markdown document. These bindings stay unqualified and
+shadow package candidates, including in later inline R. Definitions in chunks
+explicitly marked `eval = FALSE` (or `#| eval: false`) are excluded. Nested or
+later chunk definitions do not become earlier document bindings. Raw
+`analyze_r_blocks()` output remains block-local; this additional context belongs
+to the qualification planner.
+
+Remaining unmatched vignette names produce one informational message per
+invocation, such as `Unmatched vignette functions: helper_a, helper_b`.
+Repeated occurrences and names across bulk vignette inputs are deduplicated
+for that summary, while all source locations remain in diagnostics. Functions
+provided by `source()` or standalone setup scripts are not recursively resolved
+and may appear here; those files are never executed by the fixer.
+
+Unmatched calls in package R code, tests, examples and unit blocks still warn
+with source locations. Private API use in public documentation also retains
+prominent warnings. Computed/member calls and arbitrary unknown bare values
+are outside these diagnostics. Resolution remains best effort for conditional
+execution, dynamic chunk options and externally created bindings.
 
 Bulk qualification uses the same planner:
 
 ```{r, eval=FALSE}
-fix_unqualified_fns_bulk(
+report <- fix_unqualified_fns_bulk(
   pkg = ".", rDirectories = c("R", "tests/testthat", "vignettes"),
   using = c("stats", "utils")
 )
+report$diagnostics
 ```
 
 Directories are resolved relative to `pkg`, and missing directories are skipped.
-The bulk tool plans and validates all changes before confirmation, records the
-existing Git safety point, and verifies source snapshots before writing. If a
-later write fails, earlier writes are restored. It returns per-file old/planned
-contents and occurrence counts. New external dependencies are added to Imports
-unless already declared in Depends, Imports or Suggests; self dependencies are
-excluded.
+The bulk tool plans and validates all changes and emits warnings and one
+vignette summary as appropriate before confirmation or writing. It records the existing Git safety point and
+verifies source snapshots before writing. If a later write fails, earlier
+writes are restored. It returns per-file old/planned contents, occurrence
+counts and structured diagnostics. Problematic expressions stay unchanged
+while other safe edits can proceed. The warning classes are
+`pkgtools_private_function_warning` and `pkgtools_unresolved_function_warning`,
+both inheriting from `pkgtools_qualification_warning`; each carries a
+`diagnostics` table. The informational vignette summary has class
+`pkgtools_vignette_unmatched_message` and carries its detailed table too.
+Setting `options(warn = 2)` makes warnings abort before any writes; it does
+not turn vignette informational messages into errors.
+
+Qualification does not modify DESCRIPTION. Run `fix_dependencies()` afterward:
+the project's conservative policy puts dependencies used in R code/examples
+in Imports, while tests and vignettes can use Suggests. It does not infer gates
+around optional example code. This is intentionally stricter than the
+[conditional example guidance](https://r-pkgs.org/dependencies-in-practice.html#sec-dependencies-in-suggests-in-examples-and-vignettes).
 
 The unresolved-symbol fixers use the third extraction view. In the editor, run
 `fix_unresolved_symbols(width = 80)`; for package files, use
@@ -235,6 +277,13 @@ gets a declaration such as `column1 = column2 = plot_x = plot_y = NULL` as its
 first executable statement after leading comments. Long chains wrap at
 assignment boundaries. An existing leading uncommented NULL chain is extended
 when possible, and repeated runs make no further edits.
+
+The fixers use `filter_undefined_globals(..., packages = character())`, so
+export-name matching does not suppress columns such as `offset`, `mean` or
+`head`. Bare callback values such as `rnorm` remain eligible too. Explicit
+function calls and namespaced values are unaffected; parameters, local/package
+bindings and base constants remain resolved. The configurable analysis
+extractor keeps its existing default, and eager qualification is unchanged.
 
 Names used in nested functions are grouped under the outermost parent.
 Parameters and enclosing assignments remain resolved: a generator such as

@@ -8,10 +8,30 @@
 #' The editor buffer is analyzed using Tree-sitter, including executable R
 #' blocks in R Markdown and roxygen examples/unit tags. Only explicit calls
 #' are qualified; bare values passed as callbacks or defaults are left alone.
-#' Locally resolved functions are excluded. Package functions remain unqualified
-#' in R code; files under the package's `vignettes/` directory qualify them too,
-#' using `::` for known exports and `:::` for private helpers. Other package R
-#' files are read on demand for scope, without loading the examined package.
+#' Local and base bindings remain unqualified. Package functions remain
+#' unqualified in runtime R code, tests and unit blocks. Public documentation
+#' (vignettes, R Markdown and examples) qualifies known package exports with
+#' `::`; private helpers are left unchanged with prominent warnings.
+#'
+#' Providers are discovered from installed Depends, Imports and Suggests plus
+#' loaded package namespaces, regardless of source context. The examined project
+#' is read statically and never loaded. Dependency placement is repaired
+#' separately with [fix_dependencies()]. No internal namespace operator is added.
+#'
+#' Top-level functions defined in earlier runnable chunks of the same R Markdown
+#' document are treated as document-local, including for later inline R. Chunks
+#' explicitly disabled with `eval = FALSE` or `#| eval: false` do not supply
+#' bindings. Nested/later definitions and recursively sourced files are not
+#' inferred. Conditional execution and dynamic options remain best effort.
+#'
+#' Unmatched vignette calls produce one informational message per invocation,
+#' listing distinct names. Other unresolved literal calls and private API use
+#' in public documentation retain classed warnings with source locations.
+#' Detailed occurrences remain in diagnostics. Problematic expressions are
+#' unchanged; safe edits can still be reviewed. Warnings converted to errors
+#' prevent editor updates, while vignette informational messages do not.
+#' Computed/member calls and arbitrary unknown bare values are not diagnosed as
+#' unresolved function names.
 #'
 #' Unsaved editor text may differ from the file on disk. Immediately before
 #' replacing the buffer, the original document is fetched by ID and its path
@@ -35,12 +55,12 @@ fix_unqualified_fns = function() {
 
 #' Qualify calls and possible function references in the editor
 #'
-#' Uses the same review and editor-snapshot protection as [fix_unqualified_fns()],
-#' and also qualifies unresolved bare symbols matching function exports from
-#' `using`. Reference matching follows that package order and does not infer
-#' whether a matching symbol is a column or a callback. Locally resolved and
-#' base functions remain unqualified. In vignettes, known current-package calls
-#' are qualified with `::` for exported functions and `:::` for private helpers.
+#' Uses the same discovery, warnings, review and editor-snapshot protection as
+#' [fix_unqualified_fns()], and also qualifies unresolved bare symbols matching
+#' function exports from `using`. Reference matching follows that package order
+#' and does not infer whether a matching symbol is a column or a callback.
+#' Local and base bindings remain unqualified. Package exports in public
+#' documentation use `::`; private helper use warns and is not rewritten.
 #'
 #' @param using Installed packages whose exported function names should also be
 #'   matched against unresolved references. Use `character()` for calls only.
@@ -71,22 +91,36 @@ fix_unqualified_fns_eager = function(using = c("stats", "utils")) {
   result = .qualification_context(blocks, pkg)
   settings = .qualification_settings(result, pkg, path, using)
   changes = .qualification_changes(result, path, pkg, settings)
-  apply_source_changes(changes, code = context$contents)
+  diagnostics = attr(changes, "diagnostics")
+  .qualification_warn(diagnostics, pkg)
+  review = apply_source_changes(changes, code = context$contents)
+  if (nrow(diagnostics)) review$message = if (.qualification_has_warnings(diagnostics, pkg))
+    "No automatic namespace edits available; resolve the qualification warnings." else FALSE
+  review
 }
 
 
-#' Fix unqualified namespaced functions.
+#' Qualify function calls and selected references across package files
 #'
 #' Plans namespace edits using Tree-sitter calls and possible function references
-#' from `using`. Local and base bindings are left alone. Current-package functions
-#' remain unqualified in package R code; vignette files qualify known exports
-#' with `::` and private helpers with `:::`. No examined source is evaluated.
+#' from `using`. Call providers include installed dependency packages and loaded
+#' namespaces in every source context. Bare references remain restricted to
+#' `using`. No examined source is evaluated.
+#'
+#' Local/base bindings remain unqualified. Package functions remain unqualified
+#' in runtime R files, tests and unit blocks. In public documentation, only known
+#' package exports are qualified with `::`. Private API use and unresolved calls
+#' produce diagnostics before confirmation, including when no automatic edits
+#' are available. Private API use and non-vignette unresolved calls warn;
+#' unmatched vignette calls produce one informational summary. Earlier runnable
+#' chunks supply document-local functions, as in [fix_unqualified_fns()].
+#' Problematic source expressions remain unchanged.
+#' Internal namespace operators are never inserted.
 #'
 #' All changes are validated before confirmation. After confirmation, a Git
 #' revert point is recorded before writing. Changed snapshots abort the operation;
-#' a later write failure restores files already written. Missing external package
-#' dependencies are added to Imports, preserving existing Depends, Imports and
-#' Suggests declarations. The current package is never added as its own dependency.
+#' a later write failure restores files already written. DESCRIPTION is never
+#' modified: use [fix_dependencies()] afterward to repair Imports/Suggests.
 #'
 #' @concept usethis
 #'
@@ -103,7 +137,14 @@ fix_unqualified_fns_eager = function(using = c("stats", "utils")) {
 #' @return A per-file tibble with `path`, `content.old`, planned `content`,
 #'   `matches`, and `changed`. Each matches table has `name`, `pkg`, and `value`
 #'   occurrence counts. A declined operation returns the plan without writing it;
-#'   an empty selection returns an empty typed report.
+#'   an empty selection returns an empty typed report. `diagnostics` contains
+#'   per-file tables with kind, function name, package, file, block kind and
+#'   analysis source positions (zero-based UTF-8 byte columns). Warnings have
+#'   class `pkgtools_private_function_warning` or
+#'   `pkgtools_unresolved_function_warning`, both inheriting from
+#'   `pkgtools_qualification_warning`, and carry their table in `$diagnostics`.
+#'   The vignette summary has class `pkgtools_vignette_unmatched_message` and
+#'   also carries the detailed table.
 #' @export
 #' @examples
 #' if (FALSE) {
@@ -129,6 +170,7 @@ fix_unqualified_fns_bulk = function(
   paths = .qualification_files(rDirectories, pkg$path)
   files = tibble::tibble(path = paths, content.old = vector("list", length(paths)),
     content = vector("list", length(paths)), matches = vector("list", length(paths)),
+    diagnostics = vector("list", length(paths)),
     changed = rep(FALSE, length(paths)))
   if (!length(paths)) return(files)
 
@@ -140,6 +182,7 @@ fix_unqualified_fns_bulk = function(
   settings = .qualification_settings(result, pkg, paths, using, prioritise)
   for (i in seq_along(paths)) {
     changes = .qualification_changes(result, paths[[i]], pkg, settings)
+    files$diagnostics[[i]] = attr(changes, "diagnostics")
     review = apply_source_changes(changes, code = snapshots[[i]]$lines)
     files$content.old[[i]] = review$old
     files$content[[i]] = review$new
@@ -149,26 +192,21 @@ fix_unqualified_fns_bulk = function(
         name, pkg, name = "value")
     } else tibble::tibble(name = character(), pkg = character(), value = integer())
   }
+  diagnostics = dplyr::bind_rows(.qualification_diagnostic_template(), files$diagnostics)
+  .qualification_warn(diagnostics, pkg)
   if (!any(files$changed)) {
-    message("No unqualified functions found.")
+    if (!nrow(diagnostics) || .qualification_has_warnings(diagnostics, pkg)) {
+      message(if (nrow(diagnostics)) "No automatic namespace edits available; resolve the qualification warnings." else "No unqualified functions found.")
+    }
     return(files)
   }
 
   description_path = file.path(pkg$path, "DESCRIPTION")
   description_snapshot = .qualification_snapshot(description_path)
-  description = desc::desc(file = description_path)
-  declared = description$get_deps()
-  needed = unique(unlist(lapply(files$matches, function(matches) matches$pkg), use.names = FALSE))
-  needed = setdiff(needed, c("base", pkg$package,
-    declared$package[declared$type %in% c("Depends", "Imports", "Suggests")]))
-  if (length(needed)) {
-    for (package in needed) description$set_dep(package, type = "Imports")
-  } else description = NULL
-
   message(sum(vapply(files$matches, function(matches) sum(matches$value), 0)),
     " unqualified function calls or references found in ", sum(files$changed), " files.")
   if (!isTRUE(utils::askYesNo("Would you like me to fix these?"))) return(files)
-  .qualification_write_bulk(files, snapshots, description, description_path, description_snapshot)
+  .qualification_write_bulk(files, snapshots, NULL, description_path, description_snapshot)
   message("Done. Previous versions are in your commit history.")
   files
 }

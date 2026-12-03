@@ -63,8 +63,8 @@ marked with the Rd \code{donttest} tag when examples are enabled.
 }
 \examples{
 if (FALSE) {
-  check <- qcheck()
-  print(names(check))  # warnings, notes, errors, etc.
+  check = qcheck()
+  print(names(check)) # warnings, notes, errors, etc.
 }
 }
 \concept{usethis}

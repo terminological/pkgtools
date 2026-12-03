@@ -5,6 +5,37 @@ questions are consolidated in [the Tree-sitter roadmap](treesitter-plan.md).
 
 Status — awaiting review.
 
+## Remove guessed function-name exclusions from local declarations
+
+- [x] Add and fail editor/bulk regressions for offset, base/utils collisions,
+  actual bindings, explicit calls, qualified references and bare callbacks.
+- [x] Prototype the no-function-catalog extractor mode and update the planner.
+- [x] Update help/design and pass affected tests, the full suite and static checks.
+
+## Vignette chunk bindings and reporting
+
+- [x] Add and fail tests for earlier chunk resolution, provider/private-name
+  shadowing, inline R, eval exclusions, file isolation and summary reporting.
+- [x] Prototype static chunk-option parsing and source-ordered bindings.
+- [x] Implement document-local resolution and one-message vignette diagnostics.
+- [x] Update earlier expectations and help/design; pass full tests and static checks.
+
+## Qualification availability and diagnostics
+
+- [x] Add failing regressions for context-independent providers, no generated
+  internal namespaces, private API warnings and unmatched calls in every context.
+- [x] Prototype public-context classification and structured diagnostics.
+- [x] Implement shared provider discovery, safe edits and aggregated warnings.
+- [x] Update earlier expectations/help/design; pass full tests and static checks.
+
+## Suggested-package vignette calls
+
+- [x] Add and fail regressions for the reported map_dfr omission in editor and
+  bulk modes, plus scope, provider precedence and unavailable dependencies.
+- [x] Prototype supplementing the call-provider catalog with suggested exports.
+- [x] Implement a vignette-only fallback shared by all qualification workflows.
+- [x] Update help/design and pass affected tests, full tests and static checks.
+
 ## Hexagon label alignment
 
 - [x] Stage 1: add failing edge-justification, rendered-metrics and generator

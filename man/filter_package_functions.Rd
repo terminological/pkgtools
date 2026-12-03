@@ -9,7 +9,7 @@ filter_package_functions(result, pkg = ".")
 \arguments{
 \item{result}{A result from \code{\link[=analyze_r_blocks]{analyze_r_blocks()}}.}
 
-\item{pkg}{A package path or object accepted by \code{\link[devtools:as.package]{devtools::as.package()}}.}
+\item{pkg}{A package path or object accepted by \code{\link[devtools:as.package]{devtools::as.package()}}. (default \code{`.`} [character])}
 }
 \value{
 A tibble retaining the original definition columns, nodes and order.

@@ -2,20 +2,17 @@
 % Please edit documentation in R/fix_dependencies.R
 \name{fix_dependencies}
 \alias{fix_dependencies}
-\title{Fixes dependencies in the namespace file using the output of R CMD check.}
+\title{Fixes dependencies in the namespace file.}
 \usage{
-fix_dependencies(pkg = ".", check)
+fix_dependencies(pkg = ".")
 }
 \arguments{
 \item{pkg}{the package to scan (default \code{`.`} [character])}
-
-\item{check}{output of a \code{devtools::check()} command
-(will check automatically if not provided)}
 }
 \value{
 nothing
 }
 \description{
-Fixes dependencies in the namespace file using the output of R CMD check.
+Fixes dependencies in the namespace file.
 }
 \concept{usethis}

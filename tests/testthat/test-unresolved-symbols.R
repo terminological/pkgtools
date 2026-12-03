@@ -129,15 +129,15 @@ test_that("inline bodies, unusual names and multiline string values remain valid
   expect_identical(env$f(), "hello\nworld")
 })
 
-test_that("package context and possible references are excluded from globals", {
+test_that("actual bindings are excluded but bare callback names remain unresolved", {
   code <- c("f <- function(x) {", "  local_value <- 1", "  lapply(x, rnorm)",
     "  known_constant + local_value + x + only_column", "}", "top_level <- outside_body")
   fixture <- unresolved_fixture(code)
   state <- unresolved_editor(fixture$context)
   withr::local_options(pkgtools.punk_mode = TRUE)
   fix_unresolved_symbols()
-  expect_match(state$writes[[1]], "  only_column = NULL", fixed = TRUE)
-  expect_false(grepl("rnorm =|known_constant =|outside_body =|local_value =", state$writes[[1]]))
+  expect_match(state$writes[[1]], "  only_column = rnorm = NULL", fixed = TRUE)
+  expect_false(grepl("known_constant =|outside_body =|local_value =", state$writes[[1]]))
 })
 
 test_that("declarations suppress ordinary codetools globals and retain mask results", {
@@ -308,4 +308,50 @@ test_that("a callback default can resolve through an otherwise empty parent body
     expect_message(fix_unresolved_symbols(), "No unresolved symbols")
     expect_length(state$writes, 1L)
   }
+})
+
+test_that('column names matching stats, base and utils functions are declared', {
+  code <- c('f <- function(data, bound_parameter) {',
+    '  bound_local <- 1',
+    '  dplyr::mutate(data, result = offset + mean + head + bound_parameter + bound_local + known_constant + pi)',
+    '}')
+  fixture <- unresolved_fixture(code)
+  state <- unresolved_editor(fixture$context)
+  withr::local_options(pkgtools.punk_mode = TRUE)
+  fix_unresolved_symbols()
+  expect_match(state$writes[[1]], '  head = mean = offset = NULL', fixed = TRUE)
+  expect_false(grepl('bound_parameter =|bound_local = NULL|known_constant =|pi =', state$writes[[1]]))
+  before <- new.env(parent = baseenv()); after <- new.env(parent = baseenv())
+  before$known_constant <- after$known_constant <- 42
+  eval(parse(text = code), before)
+  eval(parse(text = state$writes[[1]]), after)
+  data <- data.frame(offset = c(1, 2), mean = c(3, 4), head = c(5, 6))
+  expect_identical(after$f(data, 2), before$f(data, 2))
+  expect_message(fix_unresolved_symbols(), 'No unresolved symbols')
+  expect_length(state$writes, 1L)
+})
+
+test_that('bulk declarations retain function-name collisions without guessing callback intent', {
+  fixture <- unresolved_fixture(c('f <- function(x) {',
+    '  offset + head + mean', '  lapply(x, rnorm)',
+    '  list(stats::offset, stats::rnorm, utils::head, base::mean)',
+    '  stats::rnorm(1); mean(x)', '}'))
+  unresolved_bulk()
+  report <- fix_unresolved_symbols_bulk(fixture$root)
+  index <- match(fixture$path, report$path)
+  expect_setequal(report$matches[[index]]$name, c('offset', 'head', 'mean', 'rnorm'))
+  expect_match(paste(readr::read_lines(fixture$path), collapse = '\n'),
+    'head = mean = offset = rnorm = NULL', fixed = TRUE)
+  expect_message(again <- fix_unresolved_symbols_bulk(fixture$root), 'No unresolved symbols')
+  expect_false(any(again$changed))
+})
+
+test_that('function calls and qualified function values alone do not produce declarations', {
+  fixture <- unresolved_fixture(c('f <- function(x, rnorm) {',
+    '  list(stats::offset, stats::rnorm, utils::head, base::mean)',
+    '  mean(x); rnorm(1)', '}'))
+  state <- unresolved_editor(fixture$context)
+  withr::local_options(pkgtools.punk_mode = TRUE)
+  expect_message(fix_unresolved_symbols(), 'No unresolved symbols')
+  expect_length(state$writes, 0L)
 })

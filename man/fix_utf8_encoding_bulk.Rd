@@ -10,9 +10,9 @@ fix_utf8_encoding_bulk(
 )
 }
 \arguments{
-\item{pkg}{A package location accepted by \code{\link[devtools:as.package]{devtools::as.package()}}.}
+\item{pkg}{A package location accepted by \code{\link[devtools:as.package]{devtools::as.package()}}. (default \code{`.`} [character])}
 
-\item{rDirectories}{Source directories, relative to \code{pkg} or absolute.}
+\item{rDirectories}{Source directories, relative to \code{pkg} or absolute. (default \code{`c("R", "tests/testthat", "vignettes")`} [character])}
 }
 \value{
 A per-file tibble with \code{path}, \code{content.old}, planned \code{content},

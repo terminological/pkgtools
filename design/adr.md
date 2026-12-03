@@ -1,5 +1,91 @@
 # Function-reference evidence
 
+## Unresolved declarations do not guess function values by name — 2026-12-03
+
+The unresolved-symbol editor/bulk planners call filter_undefined_globals with
+packages = character(). Do not exclude a bare variable merely because base,
+stats or utils export a function with that name. Columns such as offset must
+be eligible for local NULL declarations. Keep actual lexical/package bindings,
+base constants, source-context restrictions and explicit namespace/member
+references protected. Explicit function calls are not bare variable uses.
+
+A bare callback such as rnorm is also eligible when it has no actual analyzed
+binding; explicitly qualified stats::rnorm is protected. Do not implement new
+higher-order-function, wildcard or regex heuristics yet. Eager qualification
+and the configurable extractor's existing default contract remain unchanged.
+
+## Vignette-local chunk bindings and quiet unmatched diagnostics — 2026-12-02
+
+Qualification supplements block-local analysis with top-level literal function
+assignments in earlier runnable R chunks of the same R Markdown document.
+Use source positions and file identity; never share bindings across documents
+or propagate nested functions. Earlier document bindings shadow package/export
+candidates for both calls and references. Inline R may use earlier chunk
+bindings. Existing same-chunk lexical resolution remains unchanged.
+
+Exclude definitions in chunks explicitly marked eval = FALSE, whether in a
+literal chunk-header option or a #| eval: false directive. Parse literal header
+options without evaluation; do not mistake strings containing eval=FALSE for
+options. Conditional execution and dynamic options remain best effort. No
+function bodies, source() files, setup scripts or standalone imports are run
+or recursively inspected. Later chunk definitions do not resolve earlier calls.
+
+Unresolved vignette calls (R Markdown chunks/inline code and R scripts under
+vignettes) yield one sorted, deduplicated informational message per invocation:
+Unmatched vignette functions: x, y, z. Keep all detailed per-occurrence records
+in bulk diagnostics and attach them to the classed message. Private API use
+continues to warn prominently in public documentation; unresolved calls in R,
+tests, examples and units retain warnings. Mixed bulk runs emit the appropriate
+warnings plus one combined vignette summary. Summary-only no-op runs avoid a
+second, misleading no-fixes message. The combined editor action follows the
+same reporting rules. Recursive source resolution is deferred.
+
+## Qualification availability and prominent diagnostics — 2026-12-02
+
+Vignette reporting and document-local scope are subsequently refined by the
+chunk-bindings decision above.
+
+Namespace discovery is independent of deployment dependency type. Supplement
+the established provider order with installed Depends/Imports/Suggests and all
+loaded package namespaces in every source context. Do not attach packages or
+load the examined project. Keep `using` as the exclusive bare-reference catalog.
+Qualification never writes DESCRIPTION. Dependency repair remains separate:
+runtime R code and examples use Imports;
+tests, unit blocks and vignettes may use Suggests. Do not add conditional-gate
+inference to this change.
+
+Never generate `:::`. Statically read current-package definitions and NAMESPACE
+exports. Qualify current-package exports with `::` in public documentation:
+roxygen examples, R Markdown code/inline blocks and vignette R scripts. Keep
+private helpers unqualified and warn prominently there, including existing
+internal namespace access and lexically unresolved private helper references.
+In runtime R files, tests and @unit, package functions remain valid unqualified
+bindings, private or exported. Local definitions/parameters always take priority.
+A private current-package name must not fall back to another package's export.
+
+Warn prominently for unresolved literal function calls in every context,
+including missing namespaced calls. Do not label computed/member calls or
+unknown bare values as proven unresolved functions. Warnings include source
+file, line, column, block kind and function name, with separate classed groups
+for private API exposure and unresolved calls. Leave problematic expressions
+unchanged, proceed with other safe edits, and emit warnings before any review,
+confirmation or write, even if no automatic edits are available. Warnings
+converted to errors must prevent writes.
+
+Store structured diagnostic tables alongside bulk reports and aggregate each
+warning category once per invocation. The combined editor action must preserve
+these warnings and avoid a misleading no-fixes message. Existing `:::` is never
+silently rewritten or removed. Static NAMESPACE export uncertainty is treated
+as private/unknown, not permission to expose internals.
+
+Guidance: [R Packages dependency contexts](https://r-pkgs.org/dependencies-in-practice.html#sec-dependencies-in-suggests-in-examples-and-vignettes).
+
+## Suggested-package providers for vignette calls — 2026-12-02 (superseded)
+
+The initial map_dfr regression fix extended provider lookup only in vignettes.
+The qualification availability decision above supersedes that restriction:
+all source contexts now consult installed dependencies and loaded namespaces.
+
 ## Shared hexagon annotation geometry — 2026-12-01
 
 Keep the existing edge numbering and upright text angles. In stage 1, render
@@ -123,8 +209,9 @@ argument as an ignored compatibility argument, never force it or run qcheck.
 Export `fix_unresolved_symbols(width = getOption("width", 80L))` for the editor
 and `fix_unresolved_symbols_bulk(pkg = ".", rDirectories = c("R",
 "tests/testthat"), width = getOption("width", 80L))` for files. Use the existing
-undefined-global extractor, including its base/stats/utils function-reference
-exclusions and lexical/package context. Do not add an eager variant.
+undefined-global extractor with packages = character() and lexical/package
+context. Name-based function-reference exclusions are superseded by the
+2026-12-03 decision above. Do not add an eager variant.
 
 Group unresolved occurrences by their outermost syntactic function ancestor,
 using block and node positions rather than names. Deduplicate and sort names,
@@ -166,7 +253,7 @@ remain unqualified in every mode.
 
 For files beneath the package's vignettes directory, qualify known current-
 package functions too. Read R definitions and NAMESPACE statically: use `::`
-for explicit exports/exportPattern matches and `:::` otherwise. Do not load
+for explicit exports/exportPattern matches; warn and leave private uses unchanged. Do not load
 the examined package or evaluate NAMESPACE expressions. A current-package name
 takes precedence over an external name; local document bindings still win.
 Normal calls in R files keep package functions unqualified. Reference matching
@@ -182,9 +269,8 @@ Bulk gains `using = c("stats", "utils")` after existing arguments. The current
 qualification defaults include R, tests/testthat and vignettes, resolved relative
 to pkg; absolute paths continue to work. Read subdirectories and de-duplicate selections.
 Return a per-file report with old/planned contents, matches and changed status.
-Preserve the bulk dependency behaviour: add missing external packages to Imports
-while retaining existing Depends/Imports/Suggests declarations; never add self or
-base dependencies. Stage DESCRIPTION updates before writes. Recheck snapshots
+Dependency edits are now deferred to fix_dependencies; qualification preserves
+DESCRIPTION, as specified by the newer diagnostics decision. Recheck snapshots
 after confirmation and commit, and restore any files already written if a later
 write fails. No-op, declined and invalid operations perform no source writes.
 

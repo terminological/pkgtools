@@ -8,10 +8,14 @@
 #' final snapshot guard.
 #'
 #' Each pass retains its individual rules: local/base functions remain
-#' unqualified, current-package calls are qualified in vignettes, and unresolved
+#' unqualified, package exports are qualified in vignettes/examples, and unresolved
 #' symbols are not declared in vignettes. Unicode changes target R strings,
 #' preserving prose and comments. Bare possible function references are not
-#' eagerly qualified. Package R files may be read for lexical context.
+#' eagerly qualified. Package R files may be read for lexical context. Private
+#' API use in public documentation and unresolved calls outside vignettes warn
+#' before review. Unmatched vignette calls use one informational summary, after
+#' resolving functions defined in earlier runnable chunks. Problematic expressions
+#' are unchanged. No internal namespaces are inserted.
 #'
 #' Available as the RStudio **Fix current file** addin, which can be assigned a
 #' keyboard shortcut. Does not save the file, create commits or update package
@@ -27,16 +31,20 @@ fix_check = function() {
   .source_editor_fix(.fix_check_snapshot, "No source fixes needed.")
 }
 
-.fix_check_snapshot <- function(context) {
-  qualified <- .qualify_editor_snapshot(context)
-  context$contents <- qualified$new
-  width <- getOption("width", 80L)
+.fix_check_snapshot = function(context) {
+  qualified = .qualify_editor_snapshot(context)
+  context$contents = qualified$new
+  width = .get_width()
   .unresolved_width(width)
-  declared <- .unresolved_editor_snapshot(context, width)
-  context$contents <- declared$new
-  path <- if (nzchar(context$path)) context$path else ".pkgtools-untitled.R"
-  encoded <- .utf8_review(context$contents, path)
-  list(old = qualified$old, new = encoded$new)
+  declared = .unresolved_editor_snapshot(context, width)
+  context$contents = declared$new
+  path = if (nzchar(context$path)) context$path else ".pkgtools-untitled.R"
+  encoded = .utf8_review(context$contents, path)
+  list(
+    old = qualified$old,
+    new = encoded$new,
+    message = qualified$message
+  )
 }
 
 #' Fix common source and package metadata issues in bulk

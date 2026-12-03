@@ -4,11 +4,11 @@
 \alias{fix_unresolved_symbols}
 \title{Declare unresolved symbols locally in the active editor}
 \usage{
-fix_unresolved_symbols(width = getOption("width", 80L))
+fix_unresolved_symbols(width = .get_width())
 }
 \arguments{
 \item{width}{Maximum display width for declaration lines. A single name too
-long to fit is kept intact. Defaults to the R display-width option.}
+long to fit is kept intact. Defaults to the R display-width option. (default \code{`.get_width()`})}
 }
 \value{
 Invisible NULL, called for editor effects.
@@ -21,8 +21,12 @@ Expression bodies are wrapped in braces without changing return semantics.
 A leading uncommented NULL chain is extended when possible.
 }
 \details{
-Possible function references from base, stats and utils are excluded, as in
-\code{\link[=filter_undefined_globals]{filter_undefined_globals()}}. R Markdown, vignette files, globals.R,
+Names are not excluded because they match exported functions: columns such
+as \code{offset}, \code{mean} and \code{head} remain candidates. Bare callback values such
+as \code{rnorm} are also eligible unless bound in the analyzed scope or explicitly
+qualified. Actual function calls are not variable candidates. Uses
+\code{\link[=filter_undefined_globals]{filter_undefined_globals()}} with \code{packages = character()}.
+R Markdown, vignette files, globals.R,
 roxygen examples/unit text and top-level expressions are left alone. No globalVariables
 registration or .data rewriting is performed. Names are static candidates;
 the normal merge review and editor snapshot checks apply.

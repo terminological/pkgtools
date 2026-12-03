@@ -8,7 +8,9 @@
   }
   review = planner(context)
   if (identical(review$new, review$old)) {
-    message(if (is.null(review$message)) no_changes_message else review$message)
+    if (!identical(review$message, FALSE)) {
+      message(if (is.null(review$message)) no_changes_message else review$message)
+    }
     return(invisible(NULL))
   }
   merged = if (.punkmode()) review$new else merge_code(value = review$old, new = review$new)

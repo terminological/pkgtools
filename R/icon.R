@@ -330,10 +330,7 @@ generate_icon = function(
   if (is.na(preview)) {
     print(out)
     proceed = utils::askYesNo(
-      paste(
-        "Save this 2 x 2 inch logo, update the README,",
-        "and send the logo to RealFaviconGenerator through pkgdown?"
-      ),
+      "Save logo, update README, and update favicons?",
       default = FALSE
     )
     if (!isTRUE(proceed)) {
@@ -386,8 +383,24 @@ hexagon_vertices = function(radius, x = 0, y = 0) {
   )
 }
 
-hexagon_edge = function(radius, x, y, edge, hjust, vjust, flip_y = FALSE, vertex = NULL) {
-  for (name in c("radius", "x", "y", "hjust", "vjust", if (is.null(vertex)) "edge" else "vertex")) {
+hexagon_edge = function(
+  radius,
+  x,
+  y,
+  edge,
+  hjust,
+  vjust,
+  flip_y = FALSE,
+  vertex = NULL
+) {
+  for (name in c(
+    "radius",
+    "x",
+    "y",
+    "hjust",
+    "vjust",
+    if (is.null(vertex)) "edge" else "vertex"
+  )) {
     value = get(name)
     if (!is.numeric(value) || length(value) != 1L || is.na(value) || !is.finite(value)) {
       cli::cli_abort("{.arg {name}} must be one finite number.")
@@ -487,7 +500,9 @@ hex_annotate = function(
       cli::cli_abort("{.arg {name}} must be one positive finite number.")
     }
   }
-  if (!nzchar(label)) return(image)
+  if (!nzchar(label)) {
+    return(image)
+  }
   pos = hexagon_edge(
     radius * dpi * dpi / (dpi + 2),
     0,
@@ -499,21 +514,30 @@ hex_annotate = function(
     flip_y = TRUE
   )
   text = hexagon_text_image(label, size = size * dpi / 72, ...)
-  if (is.null(text)) return(image)
+  if (is.null(text)) {
+    return(image)
+  }
   bounds = magick::image_info(text)
   centre = hexagon_text_centre(pos, bounds$width, bounds$height)
   text = magick::image_background(text, "none", flatten = FALSE)
   rotated = magick::image_repage(magick::image_rotate(text, pos$angle))
-  magick::image_composite(image, rotated, operator = "over", gravity = "center",
-    offset = magick::geometry_point(centre$x, centre$y))
+  magick::image_composite(
+    image,
+    rotated,
+    operator = "over",
+    gravity = "center",
+    offset = magick::geometry_point(centre$x, centre$y)
+  )
 }
 
 hexagon_text_centre = function(position, width, height) {
   angle = position$angle * pi / 180
   dx = (0.5 - position$hjust) * width
   dy = (position$vjust - 0.5) * height
-  list(x = position$x + dx * cos(angle) - dy * sin(angle),
-    y = position$y + dx * sin(angle) + dy * cos(angle))
+  list(
+    x = position$x + dx * cos(angle) - dy * sin(angle),
+    y = position$y + dx * sin(angle) + dy * cos(angle)
+  )
 }
 
 hexagon_text_image = function(label, size, ...) {
@@ -526,11 +550,19 @@ hexagon_text_image = function(label, size, ...) {
   height = max(16L, ceiling(3 * (length(lines) + 1L) * size + 4 * stroke))
   for (attempt in seq_len(5L)) {
     canvas = magick::image_blank(width, height, "none")
-    text = do.call(magick::image_annotate, c(list(image = canvas, text = label,
-      size = size, gravity = "center", location = "+0+0", degrees = 0), dots))
+    text = do.call(magick::image_annotate, c(list(
+      image = canvas,
+      text = label,
+      size = size,
+      gravity = "center",
+      location = "+0+0",
+      degrees = 0
+    ), dots))
     alpha = magick::image_data(text, channels = "a")[1L, , ]
     ink = which(alpha != as.raw(0), arr.ind = TRUE)
-    if (!nrow(ink)) return(NULL)
+    if (!nrow(ink)) {
+      return(NULL)
+    }
     if (min(ink[, 1L]) > 1L && max(ink[, 1L]) < width &&
       min(ink[, 2L]) > 1L && max(ink[, 2L]) < height) {
       return(magick::image_repage(magick::image_trim(text)))

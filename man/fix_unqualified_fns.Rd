@@ -19,10 +19,30 @@ proposed changes.
 The editor buffer is analyzed using Tree-sitter, including executable R
 blocks in R Markdown and roxygen examples/unit tags. Only explicit calls
 are qualified; bare values passed as callbacks or defaults are left alone.
-Locally resolved functions are excluded. Package functions remain unqualified
-in R code; files under the package's \verb{vignettes/} directory qualify them too,
-using \code{::} for known exports and \code{:::} for private helpers. Other package R
-files are read on demand for scope, without loading the examined package.
+Local and base bindings remain unqualified. Package functions remain
+unqualified in runtime R code, tests and unit blocks. Public documentation
+(vignettes, R Markdown and examples) qualifies known package exports with
+\code{::}; private helpers are left unchanged with prominent warnings.
+
+Providers are discovered from installed Depends, Imports and Suggests plus
+loaded package namespaces, regardless of source context. The examined project
+is read statically and never loaded. Dependency placement is repaired
+separately with \code{\link[=fix_dependencies]{fix_dependencies()}}. No internal namespace operator is added.
+
+Top-level functions defined in earlier runnable chunks of the same R Markdown
+document are treated as document-local, including for later inline R. Chunks
+explicitly disabled with \code{eval = FALSE} or \verb{#| eval: false} do not supply
+bindings. Nested/later definitions and recursively sourced files are not
+inferred. Conditional execution and dynamic options remain best effort.
+
+Unmatched vignette calls produce one informational message per invocation,
+listing distinct names. Other unresolved literal calls and private API use
+in public documentation retain classed warnings with source locations.
+Detailed occurrences remain in diagnostics. Problematic expressions are
+unchanged; safe edits can still be reviewed. Warnings converted to errors
+prevent editor updates, while vignette informational messages do not.
+Computed/member calls and arbitrary unknown bare values are not diagnosed as
+unresolved function names.
 
 Unsaved editor text may differ from the file on disk. Immediately before
 replacing the buffer, the original document is fetched by ID and its path

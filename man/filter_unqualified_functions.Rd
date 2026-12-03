@@ -15,11 +15,11 @@ filter_unqualified_functions(
 \item{result}{A result from \code{\link[=analyze_r_blocks]{analyze_r_blocks()}}.}
 
 \item{pkg}{A package path or object accepted by \code{\link[devtools:as.package]{devtools::as.package()}}, or
-\code{NULL} to omit package context for a non-package analysis.}
+\code{NULL} to omit package context for a non-package analysis. (default \code{`.`} [character])}
 
-\item{include_base}{Include base functions? Defaults to \code{FALSE}.}
+\item{include_base}{Include base functions? Defaults to \code{FALSE}. (default \code{`FALSE`} [logical])}
 
-\item{include_package}{Include package-defined functions? Defaults to \code{FALSE}.}
+\item{include_package}{Include package-defined functions? Defaults to \code{FALSE}. (default \code{`FALSE`} [logical])}
 }
 \value{
 A tibble retaining the original function columns, nodes and order.

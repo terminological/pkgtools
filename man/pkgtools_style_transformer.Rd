@@ -4,10 +4,10 @@
 \alias{pkgtools_style_transformer}
 \title{A code transformer for use with \code{\link[styler:style_text]{styler::style_text()}}}
 \usage{
-pkgtools_style_transformer(..., width = 70)
+pkgtools_style_transformer(..., width = .get_width())
 }
 \arguments{
-\item{width}{the max width of the code (excludes indent hence approximate) (default \code{`70`} [numeric])}
+\item{width}{the max width of the code (excludes indent hence approximate) (default \code{`.get_width()`})}
 }
 \description{
 This transformer is adapted from \verb{https://github.com/gadenbuie/grkstyle}

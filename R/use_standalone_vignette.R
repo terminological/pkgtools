@@ -259,7 +259,7 @@ write_vignette_import = function(plan, setup, description) {
 
 vignette_setup_lines = function(requirements, r_files, vignette_files, package) {
   # Serialize data as R literals rather than interpolating raw filenames.
-  c(
+  style_text(c(
     "local({",
     paste0("  requirements <- ", deparse1(requirements)),
     paste0("  r_files <- ", deparse1(r_files)),
@@ -295,7 +295,7 @@ vignette_setup_lines = function(requirements, r_files, vignette_files, package) 
     "  for (file in vignette_files) sys.source(file, envir = standalone_env)",
     "  list2env(as.list(standalone_env, all.names = TRUE), envir = target)",
     "})"
-  )
+  ))
 }
 
 # Reduce duplicate bounds and reject genuinely contradictory requirements.

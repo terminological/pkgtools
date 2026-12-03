@@ -7,14 +7,14 @@
 fix_unresolved_symbols_bulk(
   pkg = ".",
   rDirectories = c("R", "tests/testthat"),
-  width = getOption("width", 80L)
+  width = .get_width()
 )
 }
 \arguments{
-\item{pkg}{A package path or object accepted by \code{\link[devtools:as.package]{devtools::as.package()}}.}
+\item{pkg}{A package path or object accepted by \code{\link[devtools:as.package]{devtools::as.package()}}. (default \code{`.`} [character])}
 
 \item{rDirectories}{Directories relative to \code{pkg} or absolute, scanned
-recursively. Defaults to \code{R} and \code{tests/testthat}.}
+recursively. Defaults to \code{R} and \code{tests/testthat}. (default \code{`c("R", "tests/testthat")`} [character])}
 
 \item{width}{Maximum display width for declaration lines. A single name too
 long to fit is kept intact. Defaults to the R display-width option.}

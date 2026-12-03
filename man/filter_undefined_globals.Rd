@@ -10,7 +10,7 @@ filter_undefined_globals(result, packages = c("base", "stats", "utils"))
 \item{result}{A result from \code{\link[=analyze_r_blocks]{analyze_r_blocks()}}.}
 
 \item{packages}{Installed packages used to exclude possible function
-references, as in \code{\link[=filter_function_references]{filter_function_references()}}.}
+references, as in \code{\link[=filter_function_references]{filter_function_references()}}. (default \code{`c("base", "stats", "utils")`} [character])}
 }
 \value{
 A tibble with original variable finding columns, nodes and locations.

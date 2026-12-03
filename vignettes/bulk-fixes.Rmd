@@ -35,11 +35,17 @@ pkgtools::fix_check_bulk()
 
 This calls, in order:
 
-1. `fix_unqualified_fns_bulk()` — add namespace prefixes
+1. `fix_unqualified_fns_bulk()` — add safe namespace prefixes and warn about unresolved/private API use
 2. `fix_unresolved_symbols_bulk()` — declare unresolved names inside functions
 3. `fix_non_standard_files()` — update `.Rbuildignore`
 4. `fix_utf8_encoding_bulk()` — escape Unicode in R string literals
 5. `fix_dependencies()` — fix Imports/Suggests in `DESCRIPTION`
+
+Qualification leaves DESCRIPTION untouched; dependency placement is repaired
+by the final dependency pass. Private API calls in documentation and unmatched
+calls outside vignettes warn with locations. Vignettes resolve earlier chunk
+functions and summarize remaining unmatched names once per invocation.
+Problematic expressions remain unchanged; no internal namespaces are inserted.
 
 All passes inspect source or package files directly; the pipeline does not run
 `R CMD check`. Run `qcheck()` separately when you want to validate the results.
@@ -98,16 +104,20 @@ This function:
 
 1. **Parses** source blocks using Tree-sitter and finds explicit calls plus
    possible exported-function references from `using`.
-2. **Resolves** call providers from package imports and attached packages,
+2. **Resolves** call providers from installed dependency packages and loaded namespaces,
    while reference providers follow the order in `using`.
 3. **Plans and validates** node replacements before confirmation, then records
    a Git safety point and checks file snapshots before writing.
-4. **Reports** each file's original/planned contents and matching occurrences.
+4. **Reports** each file's original/planned contents, matching occurrences and
+   structured diagnostics for unresolved calls or private API use.
 
 Local and base functions remain unqualified. Package functions remain
-unqualified in R code, while vignette calls use `pkg::function()` for known
-exports and `pkg:::function()` for private helpers. New external dependencies
-are added to Imports unless already declared. Use `using = character()` to
+unqualified in runtime R code, tests and unit blocks. Public documentation uses
+`pkg::function()` for known exports; private helpers remain unchanged with
+prominent warnings. Internal namespace operators are never inserted.
+Unresolved calls outside vignettes warn; unmatched vignette names use one
+informational summary after resolving earlier chunk functions. DESCRIPTION is unchanged; run
+`fix_dependencies()` afterward. Use `using = character()` to
 disable reference matching. The editor equivalents are `fix_unqualified_fns()`
 for calls only and `fix_unqualified_fns_eager()` for selected references too.
 
@@ -115,7 +125,7 @@ for calls only and `fix_unqualified_fns_eager()` for selected references too.
 
 When a function name exists in multiple packages (e.g., `lag()` is in both
 `stats` and `dplyr`), explicit calls use the existing provider lookup over
-imports and attached packages. Base bindings are excluded, and current-package
+installed dependencies and loaded namespaces. Base bindings are excluded, and current-package
 bindings are handled before external providers. The lookup prefers utils and
 the preferred package group over remaining providers; within the preferred
 group, its legacy ordering currently follows discovery order. Utils functions
@@ -207,9 +217,12 @@ can be extended with new names.
 
 Vignettes and R Markdown are skipped even when their directories are selected.
 Roxygen example/unit text, top-level expressions and globals.R are also left
-alone. No global registry or `.data` pronoun rewriting is used. Possible
-function references from base, stats and utils are excluded from this globals
-view. Review the edits and use tests to assess any names resolved dynamically.
+alone. No global registry or `.data` pronoun rewriting is used. Names matching
+exported functions are not excluded: columns such as `offset`, `head` and `mean`
+are included when unresolved. Bare callback values such as `rnorm` are also
+eligible unless locally/package bound or explicitly qualified; actual function
+calls and qualified values such as `stats::rnorm` are not variable candidates.
+Review the edits and use tests to assess any names resolved dynamically.
 
 `fix_global_variables()` is deprecated. It retains its legacy check-output and
 globals.R behaviour for existing callers; new workflows use the local fixers.

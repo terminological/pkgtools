@@ -7,7 +7,7 @@
 fix_non_standard_files(pkg = ".", check)
 }
 \arguments{
-\item{pkg}{The package location, accepted by \code{\link[devtools:as.package]{devtools::as.package()}}.}
+\item{pkg}{The package location, accepted by \code{\link[devtools:as.package]{devtools::as.package()}}. (default \code{`.`} [character])}
 
 \item{check}{Ignored compatibility argument. No check result is needed and
 this argument is not evaluated.}

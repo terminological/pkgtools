@@ -8,18 +8,18 @@ fix_unqualified_fns_eager(using = c("stats", "utils"))
 }
 \arguments{
 \item{using}{Installed packages whose exported function names should also be
-matched against unresolved references. Use \code{character()} for calls only.}
+matched against unresolved references. Use \code{character()} for calls only. (default \code{`c("stats", "utils")`} [character])}
 }
 \value{
 Invisible NULL. Called for editor effects.
 }
 \description{
-Uses the same review and editor-snapshot protection as \code{\link[=fix_unqualified_fns]{fix_unqualified_fns()}},
-and also qualifies unresolved bare symbols matching function exports from
-\code{using}. Reference matching follows that package order and does not infer
-whether a matching symbol is a column or a callback. Locally resolved and
-base functions remain unqualified. In vignettes, known current-package calls
-are qualified with \code{::} for exported functions and \code{:::} for private helpers.
+Uses the same discovery, warnings, review and editor-snapshot protection as
+\code{\link[=fix_unqualified_fns]{fix_unqualified_fns()}}, and also qualifies unresolved bare symbols matching
+function exports from \code{using}. Reference matching follows that package order
+and does not infer whether a matching symbol is a column or a callback.
+Local and base bindings remain unqualified. Package exports in public
+documentation use \code{::}; private helper use warns and is not rewritten.
 }
 \seealso{
 \code{\link[=fix_unqualified_fns]{fix_unqualified_fns()}}, \code{\link[=fix_unqualified_fns_bulk]{fix_unqualified_fns_bulk()}}

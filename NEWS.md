@@ -1,3 +1,21 @@
+# pkgtools (development version)
+
+- Unresolved-symbol fixers no longer exclude bare variables merely because
+  they share a name with a base/stats/utils function, including `offset`.
+  Scope resolution and eager qualification are unchanged.
+
+- Vignette qualification resolves functions defined in earlier runnable chunks.
+  Remaining unmatched vignette functions use one informational summary per
+  invocation, retaining detailed diagnostics and prominent private-API warnings.
+
+- Namespace qualification now searches installed dependency packages and loaded
+  namespaces in all source contexts, independently of Imports/Suggests placement.
+- Private package API use in vignettes/examples and unresolved literal calls
+  outside vignettes produce classed warnings with source locations. Unsafe expressions remain
+  unchanged; qualification never inserts internal namespace operators.
+- Bulk reports include structured diagnostics and no longer modify DESCRIPTION.
+  Run `fix_dependencies()` afterward to repair dependency declarations.
+
 # pkgtools 1.1.6
 
 - Magick hex labels now use measured text bounds and rotated justification

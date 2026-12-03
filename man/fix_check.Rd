@@ -19,10 +19,14 @@ final snapshot guard.
 }
 \details{
 Each pass retains its individual rules: local/base functions remain
-unqualified, current-package calls are qualified in vignettes, and unresolved
+unqualified, package exports are qualified in vignettes/examples, and unresolved
 symbols are not declared in vignettes. Unicode changes target R strings,
 preserving prose and comments. Bare possible function references are not
-eagerly qualified. Package R files may be read for lexical context.
+eagerly qualified. Package R files may be read for lexical context. Private
+API use in public documentation and unresolved calls outside vignettes warn
+before review. Unmatched vignette calls use one informational summary, after
+resolving functions defined in earlier runnable chunks. Problematic expressions
+are unchanged. No internal namespaces are inserted.
 
 Available as the RStudio \strong{Fix current file} addin, which can be assigned a
 keyboard shortcut. Does not save the file, create commits or update package

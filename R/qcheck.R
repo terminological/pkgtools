@@ -18,25 +18,43 @@
 #' @export
 #' @examples
 #' if (FALSE) {
-#'   check <- qcheck()
-#'   print(names(check))  # warnings, notes, errors, etc.
+#'   check = qcheck()
+#'   print(names(check)) # warnings, notes, errors, etc.
 #' }
-qcheck <- function(pkg = ".", ..., args = "", quiet = FALSE) {
-  pkg <- devtools::as.package(pkg)
+qcheck = function(pkg = ".", ..., args = "", quiet = FALSE) {
+  pkg = devtools::as.package(pkg)
   if (quiet) {
     message("running R CMD check...", appendLF = FALSE)
-    check <- suppressMessages(devtools::check(
+    check = suppressMessages(devtools::check(
       pkg = pkg$path,
       ...,
-      args = c("--no-examples", "--no-tests", "--ignore-vignettes", args),
-      quiet = quiet
+      args = c(
+        "--no-examples",
+        "--no-tests",
+        "--no-manual",
+        "--no-vignettes",
+        "--ignore-vignettes",
+        args
+      ),
+      quiet = quiet,
+      vignettes = FALSE,
+      manual = FALSE
     ))
     message("COMPLETE")
   } else {
-    check <- devtools::check(
+    check = devtools::check(
       pkg = pkg$path,
       ...,
-      args = c("--no-examples", "--no-tests", "--ignore-vignettes", args)
+      args = c(
+        "--no-examples",
+        "--no-tests",
+        "--no-manual",
+        "--no-vignettes",
+        "--ignore-vignettes",
+        args
+      ),
+      vignettes = FALSE,
+      manual = FALSE
     )
   }
   if (requireNamespace("spelling", quietly = TRUE)) {

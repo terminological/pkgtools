@@ -36,10 +36,10 @@
     paste0(fs::path_abs(.qualification_path(pkg$path)), "/vignettes/"))
 }
 
-# Only inspect literal export directives. Conditional or computed directives
-# conservatively use :::, which also works for exported namespace bindings.
+# Only inspect literal export directives. Unknown exports are treated as
+# private; never grant access by generating an internal namespace operator.
 .qualification_current_map <- function(result, pkg) {
-  empty <- tibble::tibble(package = character(), nsqualifier = character(), function_name = character())
+  empty <- tibble::tibble(package = character(), nsqualifier = character(), function_name = character(), exported = logical())
   if (is.null(pkg)) return(empty)
   functions <- unique(filter_package_functions(result, pkg)$name)
   exports <- patterns <- character()
@@ -64,20 +64,37 @@
   }
   for (pattern in patterns) exports <- union(exports, functions[grepl(pattern, functions)])
   tibble::tibble(package = rep(pkg$package, length(functions)),
-    nsqualifier = paste0(pkg$package, ifelse(functions %in% exports, "::", ":::")),
-    function_name = functions)
+    nsqualifier = ifelse(functions %in% exports, paste0(pkg$package, "::"), NA_character_),
+    function_name = functions, exported = functions %in% exports)
+}
+
+.qualification_available_map <- function(pkg) {
+  declared <- if (is.null(pkg)) character() else unique(unlist(lapply(
+    c("depends", "imports", "suggests"), function(field) {
+      value <- pkg[[field]]
+      if (!length(value) || !nzchar(value)) character() else pkgload::parse_deps(value)$name
+    }), use.names = FALSE))
+  own <- if (is.null(pkg)) character() else pkg$package
+  declared <- setdiff(declared, c("R", "base", own))
+  invisible(vapply(declared, requireNamespace, logical(1), quietly = TRUE))
+  packages <- setdiff(unique(c(declared, loadedNamespaces())), c("R", own))
+  packages <- packages[vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
+  exports <- source_selected_function_exports(packages)
+  empty <- tibble::tibble(package = character(), nsqualifier = character(), function_name = character())
+  dplyr::bind_rows(empty, lapply(names(exports), function(provider) {
+    functions <- exports[[provider]]
+    tibble::tibble(package = rep(provider, length(functions)),
+      nsqualifier = rep(paste0(provider, "::"), length(functions)), function_name = functions)
+  }))
 }
 
 .qualification_settings <- function(result, pkg, paths, using = character(), prioritise = NULL) {
-  # Validate even an empty selection. Inspect the current package statically.
   own_using <- !is.null(pkg) && pkg$package %in% using
   external_using <- if (is.null(pkg)) using else setdiff(using, pkg$package)
   exports <- source_selected_function_exports(external_using)
-  current <- if (own_using || any(vapply(paths, .qualification_is_vignette, logical(1), pkg))) {
-    .qualification_current_map(result, pkg)
-  } else tibble::tibble(package = character(), nsqualifier = character(), function_name = character())
+  current <- .qualification_current_map(result, pkg)
   if (own_using) {
-    exports[[pkg$package]] <- current$function_name[current$nsqualifier == paste0(pkg$package, "::")]
+    exports[[pkg$package]] <- current$function_name[current$exported]
     exports <- exports[unique(using)]
   }
   providers <- if (is.null(prioritise)) .package_map(pkg, load = FALSE) else
@@ -85,51 +102,63 @@
   extra <- dplyr::bind_rows(lapply(names(exports), function(provider) {
     symbols <- exports[[provider]]
     tibble::tibble(package = rep(provider, length(symbols)),
-      nsqualifier = rep(paste0(provider, "::"), length(symbols)),
-      function_name = symbols)
+      nsqualifier = rep(paste0(provider, "::"), length(symbols)), function_name = symbols)
   }))
-  providers <- dplyr::bind_rows(providers, extra)
+  available <- .qualification_available_map(pkg)
+  # Existing preferences retain precedence, but nonfunction exports are not
+  # providers for syntactic calls. Availability ignores deployment field types.
+  keys <- paste(available$package, available$function_name, sep = "::")
+  providers <- providers[paste(providers$package, providers$function_name, sep = "::") %in% keys, ]
+  providers <- dplyr::bind_rows(providers, extra, available)
   providers <- providers[!providers$package %in% c("base", if (!is.null(pkg)) pkg$package), ]
   providers <- providers[!duplicated(providers$function_name), ]
   calls <- filter_function_candidates(result)
-  list(exports = exports, providers = providers, current = current,
-    calls = calls[calls$role == "call", ])
+  list(exports = exports, providers = providers, current = current, available = available,
+    document = .qualification_document_bindings(result), calls = calls[calls$role == "call", ])
 }
 
 .qualification_changes <- function(result, path, pkg, settings) {
   view <- result
   calls <- settings$calls[settings$calls$file == path, ]
+  calls <- calls[!.qualification_document_bound(calls, settings$document), ]
   view$variables <- result$variables[result$variables$file == path, ]
+  view$variables <- view$variables[!.qualification_document_bound(view$variables, settings$document), ]
   references <- source_function_references(view, settings$exports)
   references <- references[, names(result$functions)]
   view$functions <- dplyr::bind_rows(calls, references)
-  vignette <- .qualification_is_vignette(path, pkg)
-  changes <- filter_unqualified_functions(view, pkg = pkg, include_package = vignette)
-  providers <- if (vignette) dplyr::bind_rows(settings$current, settings$providers) else settings$providers
-  indices <- match(changes$name, providers$function_name)
-  package <- as.character(providers$package[indices])
-  qualifier <- providers$nsqualifier[indices]
-  # Reference intent is restricted to using; call-provider preferences do not
-  # override the explicitly selected reference providers.
-  for (i in which(changes$role == "reference")) {
-    own <- if (vignette) match(changes$name[[i]], settings$current$function_name) else NA_integer_
-    if (!is.na(own)) {
-      package[[i]] <- settings$current$package[[own]]
-      qualifier[[i]] <- settings$current$nsqualifier[[own]]
-    } else {
-      candidates <- names(settings$exports)[vapply(settings$exports,
-        function(exports) changes$name[[i]] %in% exports, logical(1))]
-      if (length(candidates)) {
-        package[[i]] <- candidates[[1L]]
-        qualifier[[i]] <- paste0(candidates[[1L]], "::")
-      }
+  changes <- filter_unqualified_functions(view, pkg = pkg, include_package = TRUE)
+  public <- .qualification_public(changes, pkg)
+  own_index <- match(changes$name, settings$current$function_name)
+  own <- !is.na(own_index)
+  exported <- rep(FALSE, nrow(changes))
+  exported[own] <- settings$current$exported[own_index[own]]
+  indices <- match(changes$name, settings$providers$function_name)
+  package <- as.character(settings$providers$package[indices])
+  qualifier <- settings$providers$nsqualifier[indices]
+  package[own] <- settings$current$package[own_index[own]]
+  qualifier[own] <- NA_character_
+  safe_own <- own & public & exported
+  qualifier[safe_own] <- paste0(package[safe_own], "::")
+  # References remain restricted to using; preserve its namespace order.
+  for (i in which(changes$role == "reference" & !own)) {
+    candidates <- names(settings$exports)[vapply(settings$exports,
+      function(exports) changes$name[[i]] %in% exports, logical(1))]
+    if (length(candidates)) {
+      package[[i]] <- candidates[[1L]]
+      qualifier[[i]] <- paste0(candidates[[1L]], "::")
     }
   }
-  found <- which(!is.na(package) & !is.na(qualifier))
+  private <- changes[own & public & !exported, ]
+  if (nrow(private)) private$package <- rep(pkg$package, nrow(private))
+  unresolved <- changes[!own & changes$role == "call" & is.na(indices), ]
+  diagnostics <- .qualification_issues(result, path, pkg, settings, private, unresolved)
+  found <- which(!is.na(package) & !is.na(qualifier) & !grepl(":::", qualifier, fixed = TRUE))
   changes <- changes[found, ]
   changes$package <- package[found]
   changes$replace <- paste0(qualifier[found], vapply(changes$node, treesitter::node_text, ""))
-  changes[order(changes$start_byte), ]
+  changes <- changes[order(changes$start_byte), ]
+  attr(changes, "diagnostics") <- diagnostics
+  changes
 }
 
 .qualification_files <- function(directories, root) {

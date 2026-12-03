@@ -2,7 +2,7 @@
 % Please edit documentation in R/fix_unqualified_fns.R
 \name{fix_unqualified_fns_bulk}
 \alias{fix_unqualified_fns_bulk}
-\title{Fix unqualified namespaced functions.}
+\title{Qualify function calls and selected references across package files}
 \usage{
 fix_unqualified_fns_bulk(
   pkg = ".",
@@ -13,36 +13,52 @@ fix_unqualified_fns_bulk(
 )
 }
 \arguments{
-\item{pkg}{the package}
+\item{pkg}{the package (default \code{`.`} [character])}
 
 \item{rDirectories}{Directories to scan recursively, relative to \code{pkg} or
-absolute. Defaults to \code{R}, \code{tests/testthat} and \code{vignettes}.}
+absolute. Defaults to \code{R}, \code{tests/testthat} and \code{vignettes}. (default \code{`c("R", "tests/testthat", "vignettes")`} [character])}
 
 \item{prioritise}{Package preferences for explicit calls, passed to the
-existing provider lookup.}
+existing provider lookup. (default \code{`c("dplyr", "rlang", "stringr", "forcats", "ggplot2", "purrr",      "tidyr", "readr", "stats", "utils")`} [character])}
 
 \item{using}{Installed packages whose exported function names should also be
 matched against unresolved references, in order. Use \code{character()} for calls
-only. This has the same reference semantics as \code{\link[=fix_unqualified_fns_eager]{fix_unqualified_fns_eager()}}.}
+only. This has the same reference semantics as \code{\link[=fix_unqualified_fns_eager]{fix_unqualified_fns_eager()}}. (default \code{`c("stats", "utils")`} [character])}
 }
 \value{
 A per-file tibble with \code{path}, \code{content.old}, planned \code{content},
 \code{matches}, and \code{changed}. Each matches table has \code{name}, \code{pkg}, and \code{value}
 occurrence counts. A declined operation returns the plan without writing it;
-an empty selection returns an empty typed report.
+an empty selection returns an empty typed report. \code{diagnostics} contains
+per-file tables with kind, function name, package, file, block kind and
+analysis source positions (zero-based UTF-8 byte columns). Warnings have
+class \code{pkgtools_private_function_warning} or
+\code{pkgtools_unresolved_function_warning}, both inheriting from
+\code{pkgtools_qualification_warning}, and carry their table in \verb{$diagnostics}.
+The vignette summary has class \code{pkgtools_vignette_unmatched_message} and
+also carries the detailed table.
 }
 \description{
 Plans namespace edits using Tree-sitter calls and possible function references
-from \code{using}. Local and base bindings are left alone. Current-package functions
-remain unqualified in package R code; vignette files qualify known exports
-with \code{::} and private helpers with \code{:::}. No examined source is evaluated.
+from \code{using}. Call providers include installed dependency packages and loaded
+namespaces in every source context. Bare references remain restricted to
+\code{using}. No examined source is evaluated.
 }
 \details{
+Local/base bindings remain unqualified. Package functions remain unqualified
+in runtime R files, tests and unit blocks. In public documentation, only known
+package exports are qualified with \code{::}. Private API use and unresolved calls
+produce diagnostics before confirmation, including when no automatic edits
+are available. Private API use and non-vignette unresolved calls warn;
+unmatched vignette calls produce one informational summary. Earlier runnable
+chunks supply document-local functions, as in \code{\link[=fix_unqualified_fns]{fix_unqualified_fns()}}.
+Problematic source expressions remain unchanged.
+Internal namespace operators are never inserted.
+
 All changes are validated before confirmation. After confirmation, a Git
 revert point is recorded before writing. Changed snapshots abort the operation;
-a later write failure restores files already written. Missing external package
-dependencies are added to Imports, preserving existing Depends, Imports and
-Suggests declarations. The current package is never added as its own dependency.
+a later write failure restores files already written. DESCRIPTION is never
+modified: use \code{\link[=fix_dependencies]{fix_dependencies()}} afterward to repair Imports/Suggests.
 }
 \examples{
 if (FALSE) {

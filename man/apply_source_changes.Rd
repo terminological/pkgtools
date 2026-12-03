@@ -13,9 +13,9 @@ plus scalar character \code{replace} values, which may contain newlines.}
 
 \item{code}{A character vector of source lines, possibly containing embedded
 newlines. A single existing file path is also accepted. Supply either
-\code{code} or \code{file}.}
+\code{code} or \code{file}. (default \code{`NULL`} [NULL])}
 
-\item{file}{An existing source file, read using \code{\link[readr:read_lines]{readr::read_lines()}}.}
+\item{file}{An existing source file, read using \code{\link[readr:read_lines]{readr::read_lines()}}. (default \code{`NULL`} [NULL])}
 }
 \value{
 A list with \code{new} and \code{old} character vectors of normalized lines.

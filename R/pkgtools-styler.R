@@ -18,7 +18,7 @@
 #' if (FALSE) {
 #'   style_text("my_function(very_long_argument_name = some_value)")
 #' }
-style_text <- function(
+style_text = function(
   text,
   ...,
   transformers = pkgtools_style_transformer(...)
@@ -45,7 +45,7 @@ style_text <- function(
 #' # style_text('testthat::expect_equal(iris[1, ], structure(list(Sepal.Length = 5.1, Sepal.Width = 3.5, Petal.Length = 1.4, Petal.Width = 0.2, Species = structure(1L, levels = c("setosa", "versicolor", "virginica"), class = "factor")), row.names = 1L, class = "data.frame"))', width=80)
 pkgtools_style_transformer = function(
   ...,
-  width = 70
+  width = .get_width()
 ) {
   use_tabs = use_tabs()
 
@@ -58,10 +58,13 @@ pkgtools_style_transformer = function(
     package = "pkgtools"
   ))
 
-  if (isTRUE(getOption("pkgtools.equals_for_assigment", FALSE))) {
+  if (isTRUE(getOption("pkgtools.equals_for_assigment", TRUE))) {
     # Keep styler's cache separate for the two assignment modes.
     tidy_style$style_guide_name = sub(
-      "@", "-equals@", tidy_style$style_guide_name, fixed = TRUE
+      "@",
+      "-equals@",
+      tidy_style$style_guide_name,
+      fixed = TRUE
     )
     tidy_style$token$force_assignment_op = function(pd) {
       to_replace = pd$token == "LEFT_ASSIGN" & pd$text == "<-"
@@ -190,9 +193,9 @@ pkgtools_style_transformer = function(
   tidy_style
 }
 
-use_tabs <- function(use_tabs = NULL) {
+use_tabs = function(use_tabs = NULL) {
   if (is.null(use_tabs)) {
-    root <- tryCatch(
+    root = tryCatch(
       rprojroot::find_rstudio_root_file(),
       error = function(...) NULL
     )
@@ -201,26 +204,26 @@ use_tabs <- function(use_tabs = NULL) {
       return(use_tabs(TRUE))
     }
 
-    rproj <- file.path(root, dir(root, pattern = "[.]Rproj$"))
-    rproj <- readLines(rproj, warn = FALSE)
+    rproj = file.path(root, dir(root, pattern = "[.]Rproj$"))
+    rproj = readLines(rproj, warn = FALSE)
 
     if (any(grepl("^UseSpacesForTab: No$", rproj))) {
       return(use_tabs(TRUE))
     }
 
-    indent_by_chr <- grep("^NumSpacesForTab: \\d+", rproj, value = TRUE)
+    indent_by_chr = grep("^NumSpacesForTab: \\d+", rproj, value = TRUE)
     if (!length(indent_by_chr)) {
       return(use_tabs(FALSE))
     }
 
-    indent_by <- as.numeric(sub("NumSpacesForTab: ", "", indent_by_chr))
+    indent_by = as.numeric(sub("NumSpacesForTab: ", "", indent_by_chr))
     return(use_tabs(list(indent_by = indent_by, indent_character = " ")))
   }
 
   if (isTRUE(use_tabs)) {
-    use_tabs <- list(indent_by = 1L, indent_character = "\t")
+    use_tabs = list(indent_by = 1L, indent_character = "\t")
   } else if (identical(use_tabs, FALSE)) {
-    use_tabs <- list(indent_by = 2L, indent_character = " ")
+    use_tabs = list(indent_by = 2L, indent_character = " ")
   } else if (!setequal(c("indent_by", "indent_character"), names(use_tabs))) {
     stop(
       "`use_tabs` should be one of `TRUE`, `FALSE`, or a list containing ",

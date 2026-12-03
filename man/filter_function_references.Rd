@@ -9,7 +9,7 @@ filter_function_references(result, packages = c("base", "stats", "utils"))
 \arguments{
 \item{result}{A result from \code{\link[=analyze_r_blocks]{analyze_r_blocks()}}.}
 
-\item{packages}{Installed packages whose function exports should be matched.}
+\item{packages}{Installed packages whose function exports should be matched. (default \code{`c("base", "stats", "utils")`} [character])}
 }
 \value{
 A tibble retaining original locations and nodes, with
