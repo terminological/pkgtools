@@ -67,7 +67,10 @@ fix_dependencies = function(pkg = ".") {
   required_suggests = needed %>%
     dplyr::filter(source_kind %in% c("tests", "vignettes")) %>%
     dplyr::select(package) %>%
-    dplyr::distinct()
+    dplyr::distinct() 
+  
+  required_suggests = tibble::tibble(package = unique(c(required_suggests$package,pkg$vignettebuilder)))
+  
   required_suggests = required_suggests %>% dplyr::anti_join(required_imports, by = "package")
 
   changes = dplyr::bind_rows(
