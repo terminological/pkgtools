@@ -7,7 +7,7 @@
 <!-- badges: end -->
 
 A set of tools to help develop R packages and to maintain non-package analysis
-code in package like formats.
+code in package-like formats.
 
 `pkgtools` stable releases from `r-universe` by: 
 
